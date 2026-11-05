@@ -5,7 +5,7 @@
 // event; here we drive every ordering the race can produce and assert the app
 // never signs the user out on a non-SIGNED_OUT event.
 import { describe, it, expect } from 'vitest'
-import { decideAuthAction, isPublicPath, AUTH_CLEARING_EVENTS } from '../src/authState.js'
+import { decideAuthAction, isPublicPath, AUTH_CLEARING_EVENTS, AUTH_SCREENS, postSignInNavigation } from '../src/authState.js'
 
 const USER = { user: { id: 'u1', email: 'kim@example.com' } }
 const NONE = null
@@ -139,5 +139,54 @@ describe('isPublicPath — /references is a public page', () => {
   it('existing public paths unchanged', () => {
     for (const p of ['/about', '/contact', '/blog', '/blog/x', '/recipes/x', '/recipe/x']) expect(isPublicPath(p)).toBe(true)
     for (const p of ['/', '/pricing', '/success', '/auth/callback']) expect(isPublicPath(p)).toBe(false)
+  })
+})
+
+// App Review 2.1(a), build 8, 2026-11-05: "we remained on the login screen after
+// tapping Sign in". The reviewer opened a homepage recipe quick view (URL becomes
+// /recipes/:slug), tapped "Get Started Free" inside it, then Sign In. Supabase
+// logs show five successful password sign-ins in 32 seconds; the app loaded the
+// profile each time but never left the Sign In screen.
+describe('App Review 2.1(a) 2026-11-05 — signing in from the Sign In screen always enters the app', () => {
+  const QUICK_VIEW_PATH = '/recipes/insulin-friendly-cherry-bounty-bars'
+
+  it('Sign In / Create Account are the auth screens', () => {
+    expect(AUTH_SCREENS.has('login')).toBe(true)
+    expect(AUTH_SCREENS.has('signup')).toBe(true)
+    expect(AUTH_SCREENS.has('home')).toBe(false)
+    expect(AUTH_SCREENS.has('splash')).toBe(false)
+  })
+
+  it('the exact reviewer state: Sign In screen showing, URL left on a public recipe path → enter the app and reset the URL', () => {
+    expect(postSignInNavigation({ pathname: QUICK_VIEW_PATH, onAuthScreen: true })).toBe('enter-app-reset-url')
+    for (const p of ['/blog', '/blog/some-post', '/about', '/contact', '/references', '/recipes/x']) {
+      expect(postSignInNavigation({ pathname: p, onAuthScreen: true })).toBe('enter-app-reset-url')
+    }
+  })
+
+  it('normal sign-in at / enters the app', () => {
+    expect(postSignInNavigation({ pathname: '/', onAuthScreen: true })).toBe('enter-app')
+    expect(postSignInNavigation({ pathname: '/', onAuthScreen: false })).toBe('enter-app')
+  })
+
+  it('a signed-in visitor reading a public page is still never pulled into the app', () => {
+    expect(postSignInNavigation({ pathname: QUICK_VIEW_PATH, onAuthScreen: false })).toBe('stay')
+    expect(postSignInNavigation({ pathname: '/blog', onAuthScreen: false })).toBe('stay')
+  })
+
+  it('a repeat SIGNED_IN while the Sign In screen is showing navigates (was a silent refresh-user)', () => {
+    // First tap on Sign In.
+    expect(decideAuthAction('SIGNED_IN', USER, { appInitialized: false, onAuthScreen: true }).type).toBe('sign-in-navigate')
+    // Second and later taps: the app was already marked initialized by the first.
+    expect(decideAuthAction('SIGNED_IN', USER, { appInitialized: true, onAuthScreen: true }).type).toBe('sign-in-navigate')
+  })
+
+  it('a repeat SIGNED_IN inside the app (token refresh on refocus) still does not re-navigate', () => {
+    expect(decideAuthAction('SIGNED_IN', USER, { appInitialized: true, onAuthScreen: false }).type).toBe('refresh-user')
+    expect(decideAuthAction('TOKEN_REFRESHED', USER, { appInitialized: true, onAuthScreen: true }).type).toBe('refresh-user')
+  })
+
+  it('a callback exchange in flight still owns navigation', () => {
+    expect(decideAuthAction('SIGNED_IN', USER, { inCallback: true, onAuthScreen: true }).type).toBe('adopt-callback')
   })
 })

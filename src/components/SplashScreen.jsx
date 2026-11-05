@@ -849,7 +849,10 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <RecipeQuickViewModal
           recipe={quickViewRecipe}
           onClose={closeQuickView}
-          onSignUp={onSignUp}
+          // Leave the quick view properly before opening Create Account, so the
+          // URL goes back from /recipes/:slug to / (a public URL left behind
+          // here is what stranded App Review on the Sign In screen).
+          onSignUp={() => { closeQuickView(); onSignUp() }}
         />
       )}
     </div>

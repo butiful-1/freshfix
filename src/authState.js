@@ -38,6 +38,35 @@ export function isPublicPath(pathname = '') {
   )
 }
 
+// Screens on which the user is actively signing in. A session that arrives
+// while one of these is showing must always move the user into the app.
+export const AUTH_SCREENS = new Set(['login', 'signup'])
+
+// What to do with the screen once a user has signed in (or a session arrived
+// from another tab). Pure, so the rule is unit-tested.
+//
+//   'stay'               — a signed-in visitor is reading a public page (a
+//                          standalone /recipes/:slug or /blog page, or the
+//                          homepage with a recipe quick view open, whose URL is
+//                          /recipes/:slug). Never pull them into the app.
+//   'enter-app'          — normal case: go to disclaimer/onboarding/home.
+//   'enter-app-reset-url'— the user signed in from the Sign In / Create Account
+//                          screen while the URL was still a public path (they
+//                          got there from a public page or from the homepage
+//                          recipe quick view, neither of which changes the URL
+//                          back). They explicitly signed in, so enter the app
+//                          and put the URL back to '/'.
+//
+// THE BUG THIS FIXES (App Review 2.1(a), build 8, 2026-11-05): the public-path
+// guard was applied to every sign-in, so after homepage recipe card → "Get
+// Started Free" → Sign In, a successful sign-in left the user on the Sign In
+// screen with no message — "we remained on the login screen after tapping
+// Sign in".
+export function postSignInNavigation({ pathname = '', onAuthScreen = false } = {}) {
+  if (!isPublicPath(pathname)) return 'enter-app'
+  return onAuthScreen ? 'enter-app-reset-url' : 'stay'
+}
+
 // Given a Supabase auth event, the session it carried, and the app's current
 // auth context, return the single action the app should take. Pure: no side
 // effects, no DOM, no Supabase calls.
@@ -48,6 +77,8 @@ export function isPublicPath(pathname = '') {
 //   ctx.appInitialized  — the app has already routed a signed-in user into the
 //                         app once this session (so a repeat SIGNED_IN must not
 //                         re-navigate, e.g. a token refresh on window refocus).
+//   ctx.onAuthScreen    — the Sign In or Create Account screen is on display
+//                         (see AUTH_SCREENS), i.e. the user is signing in now.
 //
 // Action types:
 //   'recovery'          — password-recovery link: go to reset-password.
@@ -62,7 +93,7 @@ export function isPublicPath(pathname = '') {
 //   'ignore'            — transient/irrelevant: do nothing. THIS is what a null
 //                         INITIAL_SESSION now maps to instead of a sign-out.
 export function decideAuthAction(event, session, ctx = {}) {
-  const { inCallback = false, appInitialized = false } = ctx
+  const { inCallback = false, appInitialized = false, onAuthScreen = false } = ctx
   const hasUser = !!session?.user
 
   if (event === 'PASSWORD_RECOVERY') {
@@ -71,7 +102,12 @@ export function decideAuthAction(event, session, ctx = {}) {
 
   if (hasUser) {
     if (event === 'SIGNED_IN' && inCallback) return { type: 'adopt-callback' }
-    if (event === 'SIGNED_IN' && !appInitialized) return { type: 'sign-in-navigate' }
+    // A SIGNED_IN that arrives while the Sign In / Create Account screen is
+    // showing is the user signing in right now: it must always take them into
+    // the app, even if an earlier sign-in already marked the app initialized.
+    // (App Review 2.1(a), 2026-11-05: a first sign-in that did not navigate set
+    // appInitialized, so every later tap on Sign In was a silent 'refresh-user'.)
+    if (event === 'SIGNED_IN' && (!appInitialized || onAuthScreen)) return { type: 'sign-in-navigate' }
     // Any other user-bearing event (INITIAL_SESSION with a restored user,
     // TOKEN_REFRESHED, USER_UPDATED, or a repeat SIGNED_IN when already in the
     // app) refreshes the in-memory user only. Never re-navigates.
