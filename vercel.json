@@ -1,6 +1,13 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/blog/high-protein-comfort-foods",
+      "destination": "/blog/how-to-eat-healthier-without-giving-up-comfort-food",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

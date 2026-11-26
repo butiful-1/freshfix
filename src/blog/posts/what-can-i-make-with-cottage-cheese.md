@@ -200,7 +200,7 @@ Old2New frequently suggests blended cottage cheese as a substitute for heavy cre
 ## Continue Your Recipe Transformation Journey
 
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — cottage cheese and the other swaps that work
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to add protein to the meals you love
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to add protein to the meals you love
 - [What Can I Make with Eggs?](/blog/what-can-i-make-with-eggs) — another high-protein kitchen staple
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the approach behind every transformation
 - [10 Healthy Ingredient Swaps That Actually Taste Good](/blog/10-healthy-ingredient-swaps) — a practical reference list

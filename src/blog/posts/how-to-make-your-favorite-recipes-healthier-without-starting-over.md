@@ -133,7 +133,7 @@ Making your favorite recipes healthier is an ongoing practice, not a single deci
 - [10 Healthy Ingredient Swaps That Actually Taste Good](/blog/10-healthy-ingredient-swaps) — the most useful swaps in one place
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the deeper guide to comfort food transformation
 - [Understanding GLP-1 Friendly Cooking](/blog/glp1-friendly-cooking) — how to apply these principles to GLP-1 goals specifically
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to add more protein to the meals you already love
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to add more protein to the meals you already love
 
 ---
 

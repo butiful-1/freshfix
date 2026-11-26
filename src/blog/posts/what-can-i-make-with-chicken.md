@@ -159,7 +159,7 @@ Old2New takes the chicken recipe you already make — or helps you build one fro
 - [Stop Throwing Away Food](/blog/stop-throwing-away-food) — how to turn any leftover into a meal worth eating
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — the swaps that work in chicken dishes and beyond
 - [How to Make a Recipe Healthier Without Losing the Flavor](/blog/make-recipe-healthier) — the one-swap-at-a-time approach
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to add protein without changing the dish
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to add protein without changing the dish
 - [Mediterranean Comfort Food](/blog/mediterranean-comfort-food) — Mediterranean-inspired chicken dishes and more
 - [One Recipe, Four Goals](/blog/one-recipe-four-goals) — how the same dish transforms for different health goals
 

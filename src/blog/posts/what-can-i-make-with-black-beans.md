@@ -204,7 +204,7 @@ Black beans are just the beginning. If you're building a kitchen around ingredie
 - [What Can I Make with Beans?](/blog/what-can-i-make-with-beans) — the broader legume guide with chickpeas, kidney beans, and more
 - [What Can I Make with Rice?](/blog/what-can-i-make-with-rice) — the natural partner to almost any black bean dish
 - [What Can I Make with Sweet Potatoes?](/blog/what-can-i-make-with-sweet-potatoes) — another filling, versatile pantry staple
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — more ideas for eating in a way that actually fills you up
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — more ideas for eating in a way that actually fills you up
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the bigger picture behind every swap
 
 ---

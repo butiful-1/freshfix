@@ -202,7 +202,7 @@ Avocados are one of the most versatile transformation ingredients in the kitchen
 - [What Can I Make with Eggs?](/blog/what-can-i-make-with-eggs) — another ingredient that pairs naturally with avocado in almost every meal
 - [What Can I Make with Spinach?](/blog/what-can-i-make-with-spinach) — the green that works alongside avocado in salads, smoothies, and bowls
 - [What Can I Make with Greek Yogurt?](/blog/what-can-i-make-with-greek-yogurt) — another creamy ingredient that replaces sour cream, mayo, and dairy in the same applications
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to build meals that satisfy without relying on heavy ingredients
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to build meals that satisfy without relying on heavy ingredients
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the bigger picture behind every swap
 
 ---

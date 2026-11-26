@@ -229,7 +229,7 @@ Old2New frequently suggests adding mushrooms to meat-based dishes to extend the 
 - [What Can I Make with Spinach?](/blog/what-can-i-make-with-spinach) — spinach and mushrooms appear together constantly
 - [What Can I Make with Greek Yogurt?](/blog/what-can-i-make-with-greek-yogurt) — Greek yogurt in mushroom stroganoff and more
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — how mushrooms fit into recipe transformation
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — mushrooms in protein-rich comfort dishes
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — mushrooms in protein-rich comfort dishes
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the approach behind every transformation
 
 ---

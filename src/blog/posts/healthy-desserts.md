@@ -142,7 +142,7 @@ Yes — Old2New can apply ingredient swaps to dessert recipes based on your heal
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — the specific swaps and why they work
 - [One Recipe, Four Goals](/blog/one-recipe-four-goals) — how the same dish transforms for four different health goals
 - [Understanding GLP-1 Friendly Cooking](/blog/glp1-friendly-cooking) — GLP-1 friendly meal principles
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to add more protein without changing the dish
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to add more protein without changing the dish
 - [Mediterranean Comfort Food](/blog/mediterranean-comfort-food) — Mediterranean-inspired ingredient choices
 - [Diabetic-Friendly Comfort Food](/blog/diabetic-friendly-comfort-food) — comfort food with blood sugar in mind
 - [Anti-Inflammatory Comfort Food](/blog/anti-inflammatory-comfort-food) — everyday wellness through better ingredients

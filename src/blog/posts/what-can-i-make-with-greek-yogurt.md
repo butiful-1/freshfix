@@ -217,7 +217,7 @@ Old2New frequently suggests Greek yogurt as a substitute for sour cream, mayonna
 
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — Greek yogurt and the other swaps that work
 - [10 Healthy Ingredient Swaps That Actually Taste Good](/blog/10-healthy-ingredient-swaps) — a practical reference list
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how Greek yogurt adds protein to comfort food
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how Greek yogurt adds protein to comfort food
 - [What Can I Make with Cottage Cheese?](/blog/what-can-i-make-with-cottage-cheese) — another high-protein dairy staple
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — the approach behind every transformation
 - [Mediterranean Comfort Food](/blog/mediterranean-comfort-food) — Greek yogurt in Mediterranean cooking

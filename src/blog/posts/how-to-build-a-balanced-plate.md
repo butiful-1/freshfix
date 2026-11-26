@@ -170,7 +170,7 @@ Old2New takes the recipe you bring to it and applies ingredient swaps that move 
 - [What Is Recipe Transformation?](/blog/what-is-recipe-transformation) — the foundation the whole library builds on
 - [How to Make Comfort Food Healthier](/blog/how-to-make-comfort-food-healthier) — applying balance to the meals you love
 - [Healthy Ingredient Swaps That Actually Taste Good](/blog/healthy-ingredient-swaps) — the specific swaps that improve balance
-- [High Protein Comfort Foods](/blog/high-protein-comfort-foods) — how to add protein without changing the dish
+- [How to Eat Healthier Without Giving Up Comfort Food](/blog/how-to-eat-healthier-without-giving-up-comfort-food) — how to add protein without changing the dish
 - [One Recipe, Four Goals](/blog/one-recipe-four-goals) — how balance shifts for different health goals
 - [How to Meal Prep Without Eating the Same Thing Every Day](/blog/how-to-meal-prep) — building balanced meals in advance
 
