@@ -21,6 +21,7 @@ import LoginScreen from './components/LoginScreen'
 import DisclaimerPopup from './components/DisclaimerPopup'
 import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
+import { requestTransform, TRANSFORM_TIMEOUT_MS, TRY_AGAIN_AFTER_MS } from './transformRequest.js'
 import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
 import ResultsScreen from './components/ResultsScreen'
@@ -207,7 +208,7 @@ export default function App() {
   // ── 15-second "Try Again" timer ───────────────
   useEffect(() => {
     if (isLoading) {
-      tryAgainTimerRef.current = setTimeout(() => setShowTryAgain(true), 15000)
+      tryAgainTimerRef.current = setTimeout(() => setShowTryAgain(true), TRY_AGAIN_AFTER_MS)
     } else {
       clearTimeout(tryAgainTimerRef.current)
       setShowTryAgain(false)
@@ -234,7 +235,7 @@ export default function App() {
     const safety = setTimeout(() => {
       setIsLoading(false)
       setError(t('common.somethingWrong'))
-    }, 45000)
+    }, TRANSFORM_TIMEOUT_MS + 15000)
     return () => clearTimeout(safety)
   }, [isLoading])
 
@@ -891,23 +892,24 @@ export default function App() {
     setIsLoading(true)
     setError('')
 
-    // 50s client timeout — Sonnet responses can take 30+ seconds under load.
-    // Vercel's function limit is 55s (set in api/transform.js config.maxDuration).
+    // Generation can take over a minute (long Spanish recipes + safety checks). The
+    // server limit is 120 s (api/transform.js); wait slightly less than that.
     const timeoutId = setTimeout(() => {
       isTimeoutRef.current = true
       controller.abort()
-    }, 50000)
+    }, TRANSFORM_TIMEOUT_MS)
 
     try {
-      const res = await fetch(apiUrl('/api/transform'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage }),
-        signal: controller.signal,
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(lang === 'en' ? (data.error || t('common.transformFailed')) : (res.status === 503 ? t('common.kitchenBusy') : t('common.somethingWrong')))
-
+      let data
+      try {
+        data = await requestTransform(apiUrl('/api/transform'),
+          { recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage },
+          { signal: controller.signal })
+      } catch (e) {
+        if (e.name === 'AbortError') throw e
+        // Server messages are English; keep them for English, use translated text otherwise.
+        throw new Error(lang === 'en' && e.fromServer ? e.message : (e.status === 503 ? t('common.kitchenBusy') : (lang === 'en' ? t('common.transformFailed') : t('common.somethingWrong'))))
+      }
       const result = { ...data, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now() }
       setTransformResult(result)
       setScreen('results')

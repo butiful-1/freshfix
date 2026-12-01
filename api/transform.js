@@ -5,7 +5,13 @@ import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
 
-export const config = { maxDuration: 55 }
+// Production logs (2026-12-01) showed Spanish transforms running past the old 55 s
+// limit (Vercel killed them with a 504 while the phone had already given up at 50 s).
+// The project is on Vercel Pro, so the function may run longer; the phone waits
+// longer too (src/App.jsx) and this handler keeps the connection alive meanwhile.
+export const config = { maxDuration: 120 }
+export const KEEPALIVE_AFTER_MS = 12000
+export const KEEPALIVE_EVERY_MS = 10000
 
 const ALLOWED_ORIGINS = [
   'capacitor://localhost', // iOS app (Capacitor WebView origin)
@@ -116,11 +122,37 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
+  // Long generations: after KEEPALIVE_AFTER_MS commit a 200 JSON response and send
+  // whitespace every few seconds so no proxy / WebView treats the idle connection as
+  // dead. JSON.parse ignores leading whitespace, so the client reads it normally.
+  // Errors after that point cannot change the HTTP status, so they are sent as
+  // {"error": "...", "status": N} and the client treats any body with `error` as a failure.
+  const t0 = Date.now()
+  let keepAlive = null
+  const startStream = () => {
+    if (res.headersSent) return
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    res.flushHeaders?.()
+    res.write(' ')
+    keepAlive = setInterval(() => { try { res.write(' ') } catch {} }, KEEPALIVE_EVERY_MS)
+  }
+  const streamTimer = setTimeout(startStream, KEEPALIVE_AFTER_MS)
+  const stopTimers = () => { clearTimeout(streamTimer); if (keepAlive) clearInterval(keepAlive) }
+  res.on?.('close', stopTimers)
+  const respond = (status, body) => {
+    stopTimers()
+    if (res.headersSent) return res.end(JSON.stringify(status >= 400 ? { ...body, status } : body))
+    return res.status(status).json(body)
+  }
+
   const { recipe, diets, dietaryPreferences: profilePreferences, healthGoal } = req.body || {}
   const language = normalizeLanguage((req.body || {}).language)
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
+    stopTimers()
     return res.status(400).json({ error: 'Recipe and at least one diet preference are required.' })
   }
 
@@ -132,10 +164,10 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey || apiKey === 'your_api_key_here') {
-    return res.status(500).json({ error: 'API key not configured. Add ANTHROPIC_API_KEY in Vercel environment variables.' })
+    return respond(500, { error: 'API key not configured. Add ANTHROPIC_API_KEY in Vercel environment variables.' })
   }
 
-  const client = new Anthropic({ apiKey })
+  const client = new Anthropic({ apiKey, timeout: 100000, maxRetries: 0 })
 
   try {
     const restrictionLines = buildDietaryRestrictionLines(dietaryPreferences)
@@ -158,6 +190,7 @@ ${recipe}
 
 Transform it according to the diet preferences${restrictionLines.length > 0 ? ' AND dietary restrictions' : ''} and return the JSON response.${languageInstruction(language)}`
 
+    const tModel = Date.now()
     const message = await client.messages.create({
       model: 'claude-sonnet-4-6',
       max_tokens: 4096,
@@ -165,7 +198,9 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
       messages: [{ role: 'user', content: userMessage }],
     })
 
+    const modelMs = Date.now() - tModel
     let result = parseJsonResponse(message.content[0].text)
+    let repairMs = 0, repaired = false
 
     // Deterministic consistency check — zero cost, ~1ms.
     // Falls back to a cheap Haiku repair call only when violations are found.
@@ -173,15 +208,17 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     if (violations.length > 0) {
       const violationDesc = describeViolations(violations)
       const isSafetyCritical = violations.some(v => v.restriction === 'noNuts')
+      const tRepair = Date.now()
       try {
         await runRepair(client, result, violationDesc, dietaryPreferences, language)
+        repairMs = Date.now() - tRepair; repaired = true
       } catch (repairErr) {
         // Never return a recipe we already know violates a dietary restriction.
         // noNuts is CRITICAL (life-threatening); all others are HIGH.
         console.error(
           `[${isSafetyCritical ? 'CRITICAL' : 'HIGH'}] Repair call failed — dietary violation unresolved. Violations: ${violationDesc}. Error: ${repairErr.message}`
         )
-        return res.status(500).json({
+        return respond(500, {
           error: 'We detected a dietary restriction issue that could not be safely resolved. Please try again.',
         })
       }
@@ -189,23 +226,27 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
 
     // Medical-claim language guard (App Store 1.4.1): deterministic check,
     // one cheap rewrite of offending fields, strip as a last resort.
+    const tGuard = Date.now()
     await guardTransformResult(result, client, language)
+    const guardMs = Date.now() - tGuard
 
     result.language = language
     result.appliedRestrictions = activeRestrictionIds(dietaryPreferences)
     result.detectedGoals = detected.goals
-    return res.json(result)
+    // One line per request so the next production trace shows exactly where the time went.
+    console.log('[transform] timing', JSON.stringify({ language, totalMs: Date.now() - t0, modelMs, repairMs, repaired, guardMs, outputTokens: message.usage?.output_tokens, stopReason: message.stop_reason, restrictions: result.appliedRestrictions }))
+    return respond(200, result)
   } catch (err) {
-    console.error('Transform error:', err.message)
+    console.error('Transform error:', err.message, JSON.stringify({ totalMs: Date.now() - t0 }))
     if (err instanceof SyntaxError) {
-      return res.status(500).json({ error: 'Something went wrong. Please try again.' })
+      return respond(500, { error: 'Something went wrong. Please try again.' })
     }
     if (err.status === 401) {
-      return res.status(500).json({ error: 'Invalid API key. Check ANTHROPIC_API_KEY in Vercel environment variables.' })
+      return respond(500, { error: 'Invalid API key. Check ANTHROPIC_API_KEY in Vercel environment variables.' })
     }
     if (err.error?.type === 'overloaded_error' || err.status === 503) {
-      return res.status(503).json({ error: '🌿 Our kitchen is a little busy right now. Please try again in a moment!' })
+      return respond(503, { error: '🌿 Our kitchen is a little busy right now. Please try again in a moment!' })
     }
-    return res.status(500).json({ error: 'Something went wrong. Please try again!' })
+    return respond(500, { error: 'Something went wrong. Please try again!' })
   }
 }
