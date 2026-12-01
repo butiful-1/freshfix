@@ -85,3 +85,16 @@ describe('Spanish chrome', () => {
     expect(html).toContain('Idioma / Language')
   })
 })
+
+describe('auth error localization', () => {
+  it('maps WebKit "Load failed" and Chrome "Failed to fetch" to a Spanish network message; English stays as-is', async () => {
+    const { localizeAuthError } = await import('../src/authState.js')
+    const { translate } = await import('../src/i18n/index.jsx')
+    const t = (k, v) => translate('es', k, v)
+    for (const m of ['Load failed', 'Failed to fetch']) {
+      const es = localizeAuthError(m, 'es', t)
+      expect(es).not.toBe(m); expect(es).toMatch(/conexi/i)
+      expect(localizeAuthError(m, 'en', (k, v) => translate('en', k, v))).toBe(m)
+    }
+  })
+})

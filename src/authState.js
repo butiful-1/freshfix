@@ -138,7 +138,7 @@ const AUTH_ERROR_PATTERNS = [
   [/password should be at least/i, 'auth.error.passwordShortServer'],
   [/new password should be different/i, 'auth.error.samePassword'],
   [/password is too weak|weak password/i, 'auth.error.weakPassword'],
-  [/failed to fetch|network request failed|networkerror/i, 'auth.error.network'],
+  [/failed to fetch|network request failed|networkerror|load failed/i, 'auth.error.network'],
 ]
 
 export function localizeAuthError(message, lang, t) {
