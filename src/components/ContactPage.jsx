@@ -4,6 +4,7 @@ import useDocumentHead from '../seo/useDocumentHead.js'
 import { CONTACT_META, contactPageJsonLd } from '../seo/seoHelpers.js'
 import { PublicHeader, PublicFooter } from './shared/PublicPageChrome.jsx'
 import Old2NewCTA from './Old2NewCTA.jsx'
+import { useI18n } from '../i18n/index.jsx'
 
 const T   = '#111827'
 const TM  = '#6B7280'
@@ -17,6 +18,7 @@ const labelStyle = { display: 'block', fontSize: 13, fontWeight: 600, color: 'va
 // directing the visitor to email admin@old2new.app directly rather than
 // leaving them stuck — never fakes success on a failed send.
 export default function ContactPage({ onSignUp, onLogin }) {
+  const { t } = useI18n()
   useDocumentHead({
     title: CONTACT_META.title,
     description: CONTACT_META.description,
@@ -56,11 +58,11 @@ export default function ContactPage({ onSignUp, onLogin }) {
 
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" style={{ padding: '20px 20px 0' }}>
+        <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
           <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
-            <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>Home</a></li>
+            <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" style={{ color: T, fontWeight: 600 }}>Contact</li>
+            <li aria-current="page" style={{ color: T, fontWeight: 600 }}>{t('publicpages.contact.crumb')}</li>
           </ol>
         </nav>
 
@@ -70,17 +72,17 @@ export default function ContactPage({ onSignUp, onLogin }) {
             fontFamily: SRF, fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 700,
             color: T, letterSpacing: -1, lineHeight: 1.1, marginBottom: 12,
           }}>
-            Contact Old2New
+            {t('publicpages.contact.title')}
           </h1>
           <p style={{ fontSize: 18, color: TM, lineHeight: 1.5, fontFamily: SF, marginBottom: 4 }}>
-            Have a question, need help with your account, or want to share feedback? We'd love to hear from you.
+            {t('publicpages.contact.lead')}
           </p>
         </header>
 
         {/* Email */}
         <div className="blog-content" style={{ padding: '8px 20px 0' }}>
           <p>
-            Email us at{' '}
+            {t('publicpages.contact.emailUs')}{' '}
             <a href="mailto:admin@old2new.app">admin@old2new.app</a>
           </p>
         </div>
@@ -89,24 +91,24 @@ export default function ContactPage({ onSignUp, onLogin }) {
         <div style={{ padding: '8px 20px 0' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
-              <label style={labelStyle}>Name</label>
-              <input type="text" value={form.name} onChange={handleChange('name')} placeholder="Your name" autoComplete="name" disabled={submitting} required />
+              <label style={labelStyle}>{t('publicpages.contact.name')}</label>
+              <input type="text" value={form.name} onChange={handleChange('name')} placeholder={t('publicpages.contact.namePh')} autoComplete="name" disabled={submitting} required />
             </div>
             <div>
-              <label style={labelStyle}>Email</label>
-              <input type="email" value={form.email} onChange={handleChange('email')} placeholder="you@example.com" autoComplete="email" disabled={submitting} required />
+              <label style={labelStyle}>{t('publicpages.contact.email')}</label>
+              <input type="email" value={form.email} onChange={handleChange('email')} placeholder={t('publicpages.contact.emailPlaceholder')} autoComplete="email" disabled={submitting} required />
             </div>
             <div>
-              <label style={labelStyle}>Subject</label>
-              <input type="text" value={form.subject} onChange={handleChange('subject')} placeholder="What's this about?" disabled={submitting} required />
+              <label style={labelStyle}>{t('publicpages.contact.subject')}</label>
+              <input type="text" value={form.subject} onChange={handleChange('subject')} placeholder={t('publicpages.contact.subjectPh')} disabled={submitting} required />
             </div>
             <div>
-              <label style={labelStyle}>Message</label>
-              <textarea value={form.message} onChange={handleChange('message')} placeholder="Tell us more…" rows={6} disabled={submitting} required />
+              <label style={labelStyle}>{t('publicpages.contact.message')}</label>
+              <textarea value={form.message} onChange={handleChange('message')} placeholder={t('publicpages.contact.messagePh')} rows={6} disabled={submitting} required />
             </div>
 
             <button type="submit" className="btn btn-primary" disabled={submitting} style={{ marginTop: 4, minHeight: 52, fontSize: 16 }}>
-              {submitting ? <><div className="spinner" /> Sending…</> : 'Send Message'}
+              {submitting ? <><div className="spinner" /> {t('publicpages.contact.sending')}</> : t('publicpages.contact.send')}
             </button>
 
             {result === 'success' && (
@@ -118,7 +120,7 @@ export default function ContactPage({ onSignUp, onLogin }) {
                 fontSize: 14, lineHeight: 1.5, fontFamily: SF,
               }}>
                 <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>✅</span>
-                <span>Thanks! Your message has been sent. We'll get back to you at {form.email}.</span>
+                <span>{t('publicpages.contact.success', { email: form.email })}</span>
               </div>
             )}
 
@@ -126,7 +128,7 @@ export default function ContactPage({ onSignUp, onLogin }) {
               <div className="error-msg">
                 <span className="error-icon">⚠️</span>
                 <span>
-                  Something went wrong. Please email us directly at{' '}
+                  {t('publicpages.contact.error')}{' '}
                   <a href="mailto:admin@old2new.app" style={{ color: 'inherit', fontWeight: 700 }}>admin@old2new.app</a>
                 </span>
               </div>

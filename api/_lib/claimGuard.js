@@ -19,6 +19,8 @@ export const CLAIM_PATTERNS = [
   /\b(?:research|studies|science)\s+(?:suggests?|shows?|proves?|confirms?)\s+(?:[\w-]+\s+){0,8}?(?:blood\s+sugar|glucose|insulin|a1c|cholesterol|inflammation|weight\s+loss)/i,
   /\b(?:burns?|melts?)\s+(?:away\s+)?(?:belly\s+)?fat\b/i,
   /\b(?:guaranteed?|will)\s+(?:help\s+you\s+)?lose\s+weight\b/i,
+  /\b(?:100%\s+|completely\s+|totally\s+|guaranteed\s+)?(?:allergen|allergy)[-\s]?(?:free|safe)\b/i,
+  /\bguaranteed\s+(?:to\s+be\s+)?(?:safe|free\s+of\s+allergens)\b/i,
   /\bboosts?\s+(?:your\s+)?(?:immune\s+system|immunity|metabolism)\b/i,
   /\bdetox(?:es|ify|ifies|ifying)?\b/i,
   // insulin / glucose physiology claims
@@ -45,6 +47,7 @@ export const CLAIM_PATTERNS = [
 // Spanish counterparts of the highest-risk patterns above (treatment / prevention /
 // "safe for" / medication / physiology claims). Same intent, narrow on purpose.
 export const CLAIM_PATTERNS_ES = [
+  /(?:libre\s+de\s+al[eé]rgenos|sin\s+al[eé]rgenos|(?:100\s*%\s+|totalmente\s+|completamente\s+)seguro\s+para\s+al[eé]rgicos|garantizad[oa]\s+(?:sin|libre\s+de)\s+al[eé]rgenos)/i,
   /\b(?:apto|segura?|seguro)\s+para\s+(?:(?:personas|quienes|pacientes|los|las)\s+(?:con|que\s+tienen)\s+)?(?:diabet|cel[ií]ac|al[eé]rgi|hipertens|enfermedad\s+renal|enfermedad\s+card)/i,
   /(?:controla|controlar|regula|regular|estabiliza|estabilizar|normaliza|normalizar|reduce|reducir|baja|bajar|disminuye|disminuir)\s+(?:tu\s+|el\s+|la\s+|los\s+|las\s+)?(?:az[uú]car\s+en\s+(?:la\s+)?sangre|glucosa|glucemia|resistencia\s+a\s+la\s+insulina|colesterol|presi[oó]n\s+arterial|inflamaci[oó]n)/i,
   /(?:trata|tratar|cura|curar|previene|prevenir|revierte|revertir|sana|sanar|combate|combatir)\s+(?:\p{L}+\s+){0,3}?(?:diabetes|enfermedad(?:es)?|c[aá]ncer|inflamaci[oó]n|obesidad|resistencia\s+a\s+la\s+insulina|hipertensi[oó]n)/iu,

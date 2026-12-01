@@ -3,6 +3,7 @@ import { recipeJsonLd, recipePageMeta, breadcrumbJsonLd } from '../seo/seoHelper
 import { getPublicRecipeBySlug, SUPPORTED_HEALTH_GOALS, isPlaceholder } from '../data/publicRecipes.js'
 import { PublicHeader, PublicFooter } from './shared/PublicPageChrome.jsx'
 import RecipeResultTabs from './shared/RecipeResultTabs.jsx'
+import { useI18n } from '../i18n/index.jsx'
 
 const T   = '#111827'
 const TM  = '#6B7280'
@@ -15,6 +16,7 @@ const SRF = 'Georgia, "Times New Roman", serif'
 // record to that file — this component and its route both pick it up
 // automatically (see src/App.jsx path.startsWith('/recipes/') handling).
 export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
+  const { t } = useI18n()
   const recipe = getPublicRecipeBySlug(slug)
 
   const meta = recipe ? recipePageMeta(recipe) : null
@@ -38,9 +40,9 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
       <div style={{ background: 'white', minHeight: '100vh', fontFamily: SF }}>
         <PublicHeader onSignUp={onSignUp} onLogin={onLogin} />
         <div style={{ padding: '96px 40px', textAlign: 'center' }}>
-          <h1 style={{ fontFamily: SRF, fontSize: 32, color: T, marginBottom: 16 }}>Recipe not found</h1>
-          <p style={{ color: TM, marginBottom: 24 }}>This recipe transformation doesn't exist (yet).</p>
-          <a href="/recipes" style={{ color: GD, fontWeight: 600 }}>← Browse all recipe transformations</a>
+          <h1 style={{ fontFamily: SRF, fontSize: 32, color: T, marginBottom: 16 }}>{t('publicpages.recipe.notFound')}</h1>
+          <p style={{ color: TM, marginBottom: 24 }}>{t('publicpages.recipe.notFoundBody')}</p>
+          <a href="/recipes" style={{ color: GD, fontWeight: 600 }}>{t('publicpages.recipe.browseAll')}</a>
         </div>
         <PublicFooter />
       </div>
@@ -57,11 +59,11 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
 
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" style={{ padding: '20px 20px 0' }}>
+        <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
           <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
-            <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>Home</a></li>
+            <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
-            <li><a href="/recipes" style={{ color: TM, textDecoration: 'none' }}>Recipes</a></li>
+            <li><a href="/recipes" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.chrome.recipes')}</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: T, fontWeight: 600 }}>{recipe.title}</li>
           </ol>
@@ -100,7 +102,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
             background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 12,
             color: 'white', fontWeight: 600, fontFamily: SF,
           }}>
-            🌿 Created with Old2New
+            {t('publicpages.recipe.created')}
           </div>
         </div>
 
@@ -108,7 +110,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
         <div style={{ padding: '0 20px' }}>
           {isPlaceholder(recipe.summary) ? (
             <p style={{ fontSize: 15, color: TM, fontStyle: 'italic' }}>
-              Full intro copy for this transformation is being finalized — check back soon.
+              {t('publicpages.recipe.introPending')}
             </p>
           ) : (
             <p style={{ fontSize: 17, color: TM, lineHeight: 1.75, fontFamily: SF }}>
@@ -119,50 +121,50 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
 
         {/* Before / after comparison */}
         <h2 style={{ fontFamily: SRF, fontSize: 20, fontWeight: 700, color: T, padding: '28px 20px 0' }}>
-          Before &amp; After
+          {t('publicpages.recipe.beforeAfter')}
         </h2>
         <div className="results-comparison">
           <div className="compare-card before">
-            <div className="compare-label">BEFORE</div>
+            <div className="compare-label">{t('publicpages.recipe.before')}</div>
             <div className="compare-name">{recipe.originalTitle}</div>
             {recipe.originalRecipeUrl && (
               <a href={recipe.originalRecipeUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: TM }}>
-                Original recipe ↗
+                {t('publicpages.recipe.originalLink')}
               </a>
             )}
             {hasCalories ? (
               <>
                 <div className="compare-cal">{recipe.caloriesBefore}</div>
-                <div className="compare-cal-label">calories (est.)</div>
+                <div className="compare-cal-label">{t('publicpages.recipe.calEst')}</div>
               </>
             ) : (
-              <div className="compare-cal-label">Estimate coming soon</div>
+              <div className="compare-cal-label">{t('publicpages.recipe.estSoon')}</div>
             )}
           </div>
           <div className="compare-card after">
-            <div className="compare-after-badge">NEW</div>
-            <div className="compare-label">AFTER</div>
+            <div className="compare-after-badge">{t('publicpages.recipe.new')}</div>
+            <div className="compare-label">{t('publicpages.recipe.after')}</div>
             <div className="compare-name">{recipe.title}</div>
             {hasCalories ? (
               <>
                 <div className="compare-cal">{recipe.caloriesAfter}</div>
-                <div className="compare-cal-label">calories (est.)</div>
+                <div className="compare-cal-label">{t('publicpages.recipe.calEst')}</div>
                 {calSaved > 0 && (
-                  <div className="compare-saved">↓ {calSaved} cal saved{calPct !== null ? ` (${calPct}%)` : ''}</div>
+                  <div className="compare-saved">{calPct !== null ? t('publicpages.recipe.calSavedPct', { n: calSaved, pct: calPct }) : t('publicpages.recipe.calSaved', { n: calSaved })}</div>
                 )}
               </>
             ) : (
-              <div className="compare-cal-label">Estimate coming soon</div>
+              <div className="compare-cal-label">{t('publicpages.recipe.estSoon')}</div>
             )}
           </div>
         </div>
 
         {/* CTA 1 */}
-        <CtaBlock onSignUp={onSignUp} title="Love this transformation?" sub="See what Old2New can do with your favorite recipe." />
+        <CtaBlock onSignUp={onSignUp} title={t('publicpages.recipe.cta1Title')} sub={t('publicpages.recipe.cta1Sub')} />
 
         {/* Tabs */}
         <h2 style={{ fontFamily: SRF, fontSize: 20, fontWeight: 700, color: T, padding: '36px 20px 0' }}>
-          Full Recipe
+          {t('publicpages.recipe.fullRecipe')}
         </h2>
         <RecipeResultTabs recipe={recipe} onSignUp={onSignUp} />
 
@@ -170,8 +172,8 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
         <div style={{ padding: '8px 20px 0' }}>
           <CtaBlock
             onSignUp={onSignUp}
-            title="Ready to transform your own favorite recipe?"
-            sub="Old2New transforms the food you already love into fresh versions tailored to your goals."
+            title={t('publicpages.recipe.cta2Title')}
+            sub={t('publicpages.recipe.cta2Sub')}
             showGoals
           />
         </div>
@@ -183,6 +185,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
 }
 
 function CtaBlock({ onSignUp, title, sub, showGoals }) {
+  const { t } = useI18n()
   return (
     <section style={{
       margin: '28px 20px 0', padding: '32px 24px', background: 'var(--green-bg, #F0FDF4)',
@@ -202,10 +205,10 @@ function CtaBlock({ onSignUp, title, sub, showGoals }) {
         </div>
       )}
       <button className="btn btn-primary" style={{ width: 'auto', padding: '15px 32px' }} onClick={onSignUp}>
-        Start Your Own Recipe Transformation
+        {t('publicpages.recipe.ctaButton')}
       </button>
       <p style={{ fontSize: 12.5, color: TM, marginTop: 10, fontFamily: SF }}>
-        Free account. No credit card required.
+        {t('publicpages.recipe.ctaNote')}
       </p>
     </section>
   )

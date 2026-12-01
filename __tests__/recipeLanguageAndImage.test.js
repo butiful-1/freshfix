@@ -143,13 +143,12 @@ describe('language preference storage', () => {
 
 describe('screens', () => {
   const props = { recipeInput: 'spaghetti', onRecipeChange() {}, selectedDiets: ['Mediterranean'], onDietToggle() {}, onTransform() {}, isLoading: false, error: '', savedRecipes: [], onViewSaved() {}, plan: 'free', swapUsage: { count: 0 }, onUpgrade() {}, dietaryPreferences: {}, healthGoal: '', onHealthGoalChange() {}, onViewReferences() {} }
-  it('Home shows the language selector with English/Español, default English', async () => {
+  it('Home shows the shared English / Español switcher (old dropdown removed)', async () => {
     const { default: Home } = await import('../src/components/HomeScreen.jsx')
     const html = renderToStaticMarkup(React.createElement(Home, props))
     expect(html).toContain('Español'); expect(html).toContain('English')
-    expect(html).toMatch(/<option value="en" selected/)
-    const es = renderToStaticMarkup(React.createElement(Home, { ...props, recipeLanguage: 'es' }))
-    expect(es).toMatch(/<option value="es" selected/)
+    expect(html).toContain('data-testid="lang-es"')
+    expect(html).not.toContain('data-testid="recipe-language"')
   })
   const result = { id: 1, imagePrompt: 'plate', language: 'es', transformedRecipe: { name: 'Espagueti', ingredients: [{ amount: '1', item: 'pasta' }], instructions: ['Cocina.'] }, caloriesBefore: 500, caloriesAfter: 400, macros: { before: {}, after: {} }, diets: [] }
   const render = (status) => import('../src/components/ResultsScreen.jsx').then(({ default: R }) =>

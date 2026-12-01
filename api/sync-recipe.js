@@ -3,6 +3,7 @@ import { checkConsistency, buildDietaryRestrictionLines, parseJsonResponse, runR
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
+import { restrictionFlags } from './_lib/dietaryText.js'
 
 export const config = { maxDuration: 30 }
 
@@ -43,13 +44,15 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { recipe, dietaryPreferences } = req.body || {}
+  const { recipe, dietaryPreferences: profilePreferences } = req.body || {}
 
   if (!recipe?.transformedRecipe?.ingredients?.length) {
     return res.status(400).json({ error: 'Recipe with ingredients is required.' })
   }
 
   const language = normalizeLanguage(recipe.language)
+  // Restrictions detected when the recipe was generated stay in force after edits.
+  const dietaryPreferences = { ...(profilePreferences || {}), ...restrictionFlags(recipe.appliedRestrictions) }
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey || apiKey === 'your_api_key_here') {

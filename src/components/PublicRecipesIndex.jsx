@@ -2,6 +2,7 @@ import useDocumentHead from '../seo/useDocumentHead.js'
 import { itemListJsonLd, RECIPES_INDEX_META } from '../seo/seoHelpers.js'
 import { PUBLIC_RECIPES } from '../data/publicRecipes.js'
 import { PublicHeader, PublicFooter } from './shared/PublicPageChrome.jsx'
+import { useI18n } from '../i18n/index.jsx'
 
 const T  = '#111827'
 const TM = '#6B7280'
@@ -13,6 +14,7 @@ const SRF = 'Georgia, "Times New Roman", serif'
 // component needs no changes. Leaves room for future category/filter UI
 // (the data records already carry `healthGoal`) without building it yet.
 export default function PublicRecipesIndex({ onSignUp, onLogin }) {
+  const { t } = useI18n()
   useDocumentHead({
     title: RECIPES_INDEX_META.title,
     description: RECIPES_INDEX_META.description,
@@ -31,10 +33,10 @@ export default function PublicRecipesIndex({ onSignUp, onLogin }) {
             fontFamily: SRF, fontSize: 'clamp(32px, 4.5vw, 56px)', fontWeight: 700,
             color: T, letterSpacing: -1.5, lineHeight: 1.05, marginBottom: 20,
           }}>
-            Recipe Transformations
+            {t('publicpages.recipes.title')}
           </h1>
           <p style={{ fontSize: 17, color: TM, lineHeight: 1.7, maxWidth: 620, margin: '0 auto', fontFamily: SF }}>
-            See how Old2New gives familiar favorites a fresh new direction while keeping the comfort you love.
+            {t('publicpages.recipes.lead')}
           </p>
         </section>
 

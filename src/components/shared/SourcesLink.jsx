@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Browser } from '@capacitor/browser'
-import { sourcesForTopics, SOURCE_TOPICS } from '../../data/healthSources.js'
-import { HEALTH_DISCLAIMER, NUTRITION_METHODOLOGY } from '../../healthDisclaimer.js'
+import { sourcesForTopics, SOURCE_TOPICS, localizedSubject, localizedTopic } from '../../data/healthSources.js'
+import { NUTRITION_METHODOLOGY } from '../../healthDisclaimer.js'
+import { useI18n } from '../../i18n/index.jsx'
 import { isNativeApp } from '../../authRedirect.js'
 
 // Opens an external URL. In the native app a plain <a target="_blank"> does
@@ -23,8 +24,11 @@ export function openExternal(url) {
 //   intro        — optional sentence(s) shown above the list (e.g. a goal definition)
 //   showMethodology — include the nutrition-estimate methodology paragraphs
 //   onViewAll    — navigate to the central References page (in-app)
-export default function SourcesLink({ topics = [], label = 'Sources', title = 'Sources', intro, showMethodology = false, onViewAll, style, compact = false }) {
+export default function SourcesLink({ topics = [], label, title, intro, showMethodology = false, onViewAll, style, compact = false }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
+  const labelText = label ?? t('results.sources.default')
+  const titleText = title ?? t('results.sources.default')
   return (
     <>
       <button
@@ -39,11 +43,11 @@ export default function SourcesLink({ topics = [], label = 'Sources', title = 'S
           lineHeight: 1.3, ...style,
         }}
       >
-        <span aria-hidden="true">📚</span> {label}
+        <span aria-hidden="true">📚</span> {labelText}
       </button>
       {open && (
         <SourcesSheet
-          topics={topics} title={title} intro={intro} showMethodology={showMethodology}
+          topics={topics} title={titleText} intro={intro} showMethodology={showMethodology}
           onClose={() => setOpen(false)}
           onViewAll={onViewAll ? () => { setOpen(false); onViewAll() } : undefined}
         />
@@ -53,6 +57,7 @@ export default function SourcesLink({ topics = [], label = 'Sources', title = 'S
 }
 
 export function SourcesSheet({ topics, title, intro, showMethodology, onClose, onViewAll }) {
+  const { t } = useI18n()
   const sources = sourcesForTopics(topics)
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
@@ -71,7 +76,7 @@ export function SourcesSheet({ topics, title, intro, showMethodology, onClose, o
         <div className="modal-handle" />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
           <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>📚 {title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'var(--gray-100)', border: 'none', borderRadius: 999, width: 30, height: 30, fontSize: 16, cursor: 'pointer' }}>✕</button>
+          <button type="button" onClick={onClose} aria-label={t('results.sources.close')} style={{ background: 'var(--gray-100)', border: 'none', borderRadius: 999, width: 30, height: 30, fontSize: 16, cursor: 'pointer' }}>✕</button>
         </div>
 
         {intro && (
@@ -80,15 +85,15 @@ export function SourcesSheet({ topics, title, intro, showMethodology, onClose, o
 
         {showMethodology && (
           <div style={{ background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
-            <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 6 }}>How Old2New estimates nutrition</p>
-            {NUTRITION_METHODOLOGY.map((line, i) => (
-              <p key={i} style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 6 }}>{line}</p>
+            <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 6 }}>{t('results.sources.methodHeading')}</p>
+            {NUTRITION_METHODOLOGY.map((_line, i) => (
+              <p key={i} style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 6 }}>{t(`results.methodology.${i + 1}`)}</p>
             ))}
           </div>
         )}
 
         <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
-          {topics.filter(t => SOURCE_TOPICS[t]).map(t => SOURCE_TOPICS[t]).join(' · ')}
+          {topics.filter(k => SOURCE_TOPICS[k]).map(k => localizedTopic(k, t)).join(' · ')}
         </p>
 
         <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -102,23 +107,23 @@ export function SourcesSheet({ topics, title, intro, showMethodology, onClose, o
               >
                 {s.title} ↗
               </a>
-              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.45, marginTop: 4 }}>{s.subject}</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Accessed {s.accessed}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.45, marginTop: 4 }}>{localizedSubject(s, t)}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{t('results.sources.accessed', { date: s.accessed })}</div>
             </li>
           ))}
         </ul>
 
         <div className="disclaimer-badge" style={{ margin: '0 0 12px' }}>
           <span className="disclaimer-badge-icon">⚕️</span>
-          <p>{HEALTH_DISCLAIMER}</p>
+          <p>{t('results.healthDisclaimer')}</p>
         </div>
 
         {onViewAll && (
           <button type="button" className="btn btn-outline" style={{ width: '100%', marginBottom: 8 }} onClick={onViewAll}>
-            View all references
+            {t('results.sources.viewAll')}
           </button>
         )}
-        <button type="button" className="btn btn-ghost" style={{ width: '100%' }} onClick={onClose}>Close</button>
+        <button type="button" className="btn btn-ghost" style={{ width: '100%' }} onClick={onClose}>{t('results.sources.close')}</button>
       </div>
     </div>,
     document.body

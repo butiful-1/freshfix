@@ -1,14 +1,17 @@
+import { useI18n } from '../i18n/index.jsx'
+
 const FREE_LIMIT = 5
 
 const NAV_ITEMS = [
-  { id: 'home',    label: 'Home',    icon: '🏠', activeIcon: '🏡' },
-  { id: 'saved',   label: 'Saved',   icon: '🔖', activeIcon: '🔖' },
-  { id: 'blog',    label: 'Blog',    icon: '📰', activeIcon: '📰', href: '/blog' },
-  { id: 'pricing', label: 'Pricing', icon: '⭐', activeIcon: '⭐' },
-  { id: 'about',   label: 'About',   icon: 'ℹ️', activeIcon: 'ℹ️' },
+  { id: 'home',    labelKey: 'nav.home',    icon: '🏠', activeIcon: '🏡' },
+  { id: 'saved',   labelKey: 'nav.saved',   icon: '🔖', activeIcon: '🔖' },
+  { id: 'blog',    labelKey: 'nav.blog',    icon: '📰', activeIcon: '📰', href: '/blog' },
+  { id: 'pricing', labelKey: 'nav.pricing', icon: '⭐', activeIcon: '⭐' },
+  { id: 'about',   labelKey: 'nav.about',   icon: 'ℹ️', activeIcon: 'ℹ️' },
 ]
 
 export default function BottomNav({ activeScreen, onNavigate, savedCount, plan, swapUsage, isTWA, showPricing }) {
+  const { t } = useI18n()
   const activeBase = ['results', 'shopping'].includes(activeScreen) ? 'home' : activeScreen
   const swapsLeft = Math.max(0, FREE_LIMIT - (swapUsage?.count || 0))
   const atLimit = plan === 'free' && swapsLeft === 0
@@ -22,7 +25,7 @@ export default function BottomNav({ activeScreen, onNavigate, savedCount, plan, 
   const visibleItems = NAV_ITEMS.filter(i => (i.id !== 'blog' || !isTWA) && (i.id !== 'pricing' || pricingVisible))
 
   return (
-    <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
+    <nav className="bottom-nav" role="navigation" aria-label={t('nav.main')}>
       {visibleItems.map(item => {
         const isActive = activeBase === item.id
         return (
@@ -30,7 +33,7 @@ export default function BottomNav({ activeScreen, onNavigate, savedCount, plan, 
             key={item.id}
             className={`nav-item ${isActive ? 'active' : ''}`}
             onClick={() => item.href ? (window.location.href = item.href) : onNavigate(item.id)}
-            aria-label={item.label}
+            aria-label={t(item.labelKey)}
             aria-current={isActive ? 'page' : undefined}
           >
             <div className="nav-icon">
@@ -45,7 +48,7 @@ export default function BottomNav({ activeScreen, onNavigate, savedCount, plan, 
               )}
               {isActive && <div className="nav-active-dot" />}
             </div>
-            <span className="nav-label">{item.label}</span>
+            <span className="nav-label">{t(item.labelKey)}</span>
           </button>
         )
       })}

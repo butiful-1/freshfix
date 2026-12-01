@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { apiUrl } from '../apiBase'
 import { supabase } from '../supabase'
 import { IAP_PRODUCTS } from '../iap/products.js'
+import { useI18n } from '../i18n/index.jsx'
 
 // Shown when the monthly transformation quota is used up.
 //   • Web: Stripe Checkout (unchanged).
@@ -10,11 +11,12 @@ import { IAP_PRODUCTS } from '../iap/products.js'
 //     `onApplePurchase(plan)` callback (App.jsx routes it to the right store).
 //   • Android build without billing: no purchases — informational only.
 const STORE_COPY = {
-  apple:  { name: 'App Store',   disclosure: 'Monthly auto-renewing subscriptions billed to your Apple Account. Cancel anytime in Settings → Apple Account → Subscriptions.' },
-  google: { name: 'Google Play', disclosure: 'Monthly auto-renewing subscriptions billed through Google Play at the price shown; they renew automatically each month until cancelled. Cancel anytime in the Google Play app under Payments & subscriptions → Subscriptions.' },
+  apple:  { name: 'App Store',   disclosure: 'pricing.upgrade.apple.disclosure' },
+  google: { name: 'Google Play', disclosure: 'pricing.upgrade.google.disclosure' },
 }
 
 export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, appleIAP, storeIAP, onApplePurchase, onRestorePurchases, appleProducts }) {
+  const { t, lang } = useI18n()
   const [loading, setLoading] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -33,7 +35,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
         if (outcome?.pending || outcome?.deferred) { setNotice(outcome.message); setLoading(null); return }
         onClose()
       } catch (e) {
-        if (e?.name !== 'PurchaseCancelled') setError(e?.message || 'Purchase could not be completed.')
+        if (e?.name !== 'PurchaseCancelled') setError(e?.message || t('pricing.upgrade.err.purchase'))
         setLoading(null)
       }
       return
@@ -49,30 +51,30 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
         token = data?.session?.access_token || ''
       } catch {}
       if (!token) {
-        setError('Please sign in again before upgrading.')
+        setError(t('pricing.upgrade.err.signIn'))
         setLoading(null)
         return
       }
       const res = await fetch(apiUrl('/api/create-checkout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, language: lang }),
       })
       const data = await res.json()
       if (data.url) {
         window.location.href = data.url
       } else {
-        setError(data.error || 'Something went wrong.')
+        setError(data.error || t('pricing.upgrade.err.generic'))
         setLoading(null)
       }
     } catch {
-      setError('Could not reach payment service. Try again.')
+      setError(t('pricing.upgrade.err.connect'))
       setLoading(null)
     }
   }
 
   const noPurchases = isTWA && !inApp
-  const opening = inApp ? `Opening ${STORE_COPY[store].name}…` : 'Redirecting…'
+  const opening = inApp ? t('pricing.opening', { store: STORE_COPY[store].name }) : t('pricing.upgrade.redirecting')
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true">
@@ -89,12 +91,12 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
             🌿
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
-            You've Used All 5 Recipe Upgrades
+            {t('pricing.upgrade.title')}
           </h2>
           <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
             {noPurchases
-              ? "You've used all 5 Recipe Upgrades this month. Come back next month for 5 more free Recipe Upgrades."
-              : "You've used all 5 Recipe Upgrades this month. Upgrade for more monthly Recipe Upgrades, or come back next month for 5 more free Recipe Upgrades."}
+              ? t('pricing.upgrade.bodyNoPurchase')
+              : t('pricing.upgrade.body')}
           </p>
         </div>
 
@@ -116,7 +118,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
             onClick={onClose}
             style={{ width: '100%' }}
           >
-            OK
+            {t('pricing.upgrade.ok')}
           </button>
         ) : (
           <>
@@ -130,7 +132,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                 {loading === 'wellness' ? (
                   <><div className="spinner" /> {opening}</>
                 ) : (
-                  <>💚 Plus — {priceFor('wellness')}/mo · 50 saved recipes</>
+                  <>{t('pricing.upgrade.plus', { price: priceFor('wellness'), count: 50 })}</>
                 )}
               </button>
 
@@ -142,7 +144,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                 {loading === 'family' ? (
                   <><div className="spinner spinner-green" style={{ borderTopColor: 'var(--green)' }} /> {opening}</>
                 ) : (
-                  <>⭐ Premium — {priceFor('family')}/mo · 150 saved recipes</>
+                  <>{t('pricing.upgrade.premium', { price: priceFor('family'), count: 150 })}</>
                 )}
               </button>
 
@@ -152,7 +154,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                 disabled={!!loading}
                 style={{ width: '100%' }}
               >
-                See all plans →
+                {t('pricing.upgrade.seePlans')}
               </button>
               {inApp && onRestorePurchases && (
                 <button
@@ -161,14 +163,14 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                   disabled={!!loading}
                   style={{ width: '100%', fontSize: 13 }}
                 >
-                  Restore Purchases
+                  {t('pricing.restore')}
                 </button>
               )}
             </div>
 
             {inApp && (
               <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5, marginBottom: 10 }}>
-                {STORE_COPY[store].disclosure}
+                {t(STORE_COPY[store].disclosure)}
               </p>
             )}
 
@@ -178,7 +180,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
               style={{ width: '100%', color: 'var(--text-muted)', fontSize: 13 }}
               disabled={!!loading}
             >
-              Not now
+              {t('pricing.upgrade.notNow')}
             </button>
           </>
         )}

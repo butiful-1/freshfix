@@ -1,3 +1,5 @@
+import { translate } from './i18n/index.jsx'
+
 // The one disclaimer text used everywhere (first-run notice, About, References,
 // every Sources sheet, the paywall and the PDF cookbook). Keep it identical.
 export const HEALTH_DISCLAIMER =
@@ -20,3 +22,12 @@ export const NUTRITION_METHODOLOGY = [
   '"Before" values describe a typical version of the original dish and "after" values the transformed recipe; the comparison is an estimate of direction and rough size, not an exact difference.',
   'If you need accurate nutrition information for a medical reason, use a verified nutrition database or a registered dietitian and check the Nutrition Facts label on each product you use.',
 ]
+
+// Localized access (English constants above are kept for compatibility).
+// Components should prefer t('legal.healthDisclaimer') / t('legal.shortDisclaimer');
+// plain modules can call these with the current language code.
+export function getHealthDisclaimer(lang) { return translate(lang, 'legal.healthDisclaimer') }
+export function getShortDisclaimer(lang) { return translate(lang, 'legal.shortDisclaimer') }
+export function getNutritionMethodology(lang) {
+  return [1, 2, 3, 4, 5, 6].map(n => translate(lang, `legal.methodology.${n}`))
+}

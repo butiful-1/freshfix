@@ -313,3 +313,18 @@ export function sourcesForTopics(topics = []) {
 export function sourceById(id) {
   return HEALTH_SOURCES.find(s => s.id === id) || null
 }
+
+// Localized display text for the registry. `t` is the function from useI18n().
+// Source titles, organizations and URLs are intentionally NOT translated; only
+// the explanatory subject line and the topic labels are.
+export function localizedSubject(source, t) {
+  const key = `results.source.${source.id}.subject`
+  const text = t(key)
+  return text === key ? source.subject : text
+}
+
+export function localizedTopic(topic, t) {
+  const key = `results.topic.${topic}`
+  const text = t(key)
+  return text === key ? (SOURCE_TOPICS[topic] || topic) : text
+}

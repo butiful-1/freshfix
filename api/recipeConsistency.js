@@ -36,6 +36,26 @@ const RESTRICTED_TERMS = {
     // Spanish
     'cerdo', 'tocino', 'jamón', 'manteca de cerdo', 'panceta', 'chorizo', 'salchicha de cerdo',
   ],
+  noPeanuts: [
+    'peanut', 'groundnut', 'cacahuate', 'cacahuete', 'maní', 'mani',
+  ],
+  noEggs: [
+    'egg', 'huevo', 'yema', 'clara de huevo', 'mayonesa', 'mayonnaise',
+  ],
+  noShellfish: [
+    'shrimp', 'prawn', 'crab', 'lobster', 'clam', 'mussel', 'oyster', 'scallop', 'shellfish',
+    'camarón', 'camarones', 'langostino', 'cangrejo', 'langosta', 'almeja', 'mejillón', 'ostra', 'vieira', 'mariscos', 'gambas',
+  ],
+  noFish: [
+    'fish', 'salmon', 'tuna', 'cod', 'tilapia', 'anchovy', 'anchovies', 'sardine',
+    'pescado', 'salmón', 'atún', 'bacalao', 'anchoa', 'anchoas', 'sardina',
+  ],
+  noSoy: [
+    'soy', 'soya', 'soja', 'tofu', 'edamame', 'tempeh', 'miso',
+  ],
+  noSesame: [
+    'sesame', 'tahini', 'ajonjolí', 'sésamo',
+  ],
   vegan: [
     'beef', 'chicken', 'turkey', 'lamb', 'salmon', 'tuna', 'shrimp',
     'crab', 'lobster', 'anchovy', 'anchovies', 'gelatin',
@@ -157,6 +177,18 @@ export function buildDietaryRestrictionLines(dietaryPreferences) {
     lines.push('- Gluten free: no wheat, barley, rye, or gluten-containing ingredients')
   if (dietaryPreferences?.noNuts)
     lines.push('- No nuts or tree nuts of any kind (treat as life-threatening allergy — ZERO TOLERANCE)')
+  if (dietaryPreferences?.noPeanuts)
+    lines.push('- ALLERGY: no peanuts or peanut-derived ingredients (peanut butter, peanut oil, "maní", "cacahuate"). Treat as a serious allergy — ZERO TOLERANCE, and avoid cross-contact mentions')
+  if (dietaryPreferences?.noEggs)
+    lines.push('- Egg allergy/restriction: no eggs or egg-derived ingredients (mayonnaise, egg wash, meringue)')
+  if (dietaryPreferences?.noShellfish)
+    lines.push('- ALLERGY: no shellfish or crustaceans/mollusks of any kind — ZERO TOLERANCE')
+  if (dietaryPreferences?.noFish)
+    lines.push('- Fish allergy/restriction: no fish or fish sauces (including anchovy, Worcestershire)')
+  if (dietaryPreferences?.noSoy)
+    lines.push('- Soy allergy/restriction: no soy, tofu, tempeh, miso, edamame or soy sauce')
+  if (dietaryPreferences?.noSesame)
+    lines.push('- ALLERGY: no sesame, tahini or sesame oil — ZERO TOLERANCE')
   if (dietaryPreferences?.custom?.trim())
     lines.push(`- ${dietaryPreferences.custom.trim()}`)
   return lines

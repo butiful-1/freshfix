@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { apiUrl } from '../apiBase'
 import { supabase } from '../supabase'
+import { useI18n } from '../i18n/index.jsx'
 
 export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
+  const { t } = useI18n()
   const [comments, setComments] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -27,10 +29,10 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
       if (data.ok) {
         setSubmitted(true)
       } else {
-        setError(data.error || 'Could not submit report. Please try again.')
+        setError(data.error || t('results.report.error'))
       }
     } catch {
-      setError('Could not submit report. Please try again.')
+      setError(t('results.report.error'))
     } finally {
       setSubmitting(false)
     }
@@ -53,14 +55,14 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
                 💚
               </div>
               <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
-                Report Received
+                {t('results.report.received')}
               </h2>
               <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                Thank you! Your report has been received and will help us improve Old2New.
+                {t('results.report.thanks')}
               </p>
             </div>
             <button className="btn btn-primary" onClick={onClose} style={{ width: '100%' }}>
-              Done
+              {t('results.report.done')}
             </button>
           </>
         ) : (
@@ -75,18 +77,17 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
                 ⚠️
               </div>
               <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
-                Report this Recipe
+                {t('results.report.title')}
               </h2>
               <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                Found something that doesn't look right? Help us improve Old2New by reporting recipes
-                that may be inaccurate, unsafe, incomplete, or inappropriate.
+                {t('results.report.intro')}
               </p>
             </div>
 
             <textarea
               value={comments}
               onChange={e => setComments(e.target.value)}
-              placeholder="Optional: tell us what's wrong with this recipe…"
+              placeholder={t('results.report.placeholder')}
               rows={4}
               maxLength={2000}
               style={{ width: '100%', marginBottom: 12, resize: 'vertical' }}
@@ -105,7 +106,7 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
               disabled={submitting}
               style={{ width: '100%', marginBottom: 10 }}
             >
-              {submitting ? <><div className="spinner" /> Submitting…</> : 'Submit Report'}
+              {submitting ? <><div className="spinner" /> {t('results.report.submitting')}</> : t('results.report.submit')}
             </button>
             <button
               className="btn btn-ghost"
@@ -113,7 +114,7 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
               disabled={submitting}
               style={{ width: '100%', color: 'var(--text-muted)', fontSize: 13 }}
             >
-              Cancel
+              {t('results.report.cancel')}
             </button>
           </>
         )}

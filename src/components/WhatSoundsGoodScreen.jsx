@@ -1,29 +1,50 @@
 import { useState } from 'react'
 import { apiUrl } from '../apiBase'
 import SourcesLink from './shared/SourcesLink.jsx'
-import { HEALTH_DISCLAIMER } from '../healthDisclaimer.js'
+import { useI18n } from '../i18n/index.jsx'
 
+// `id` / `value` are the stable English values sent to /api/suggest; `k` is the display key.
 const MEAL_TYPES = [
-  { id: 'Breakfast', emoji: '🌅' },
-  { id: 'Lunch',     emoji: '🥗' },
-  { id: 'Dinner',    emoji: '🍽️' },
-  { id: 'Snack',     emoji: '🍎' },
-  { id: 'Dessert',   emoji: '🍰' },
+  { id: 'Breakfast', emoji: '🌅', k: 'suggest.meal.breakfast' },
+  { id: 'Lunch',     emoji: '🥗', k: 'suggest.meal.lunch' },
+  { id: 'Dinner',    emoji: '🍽️', k: 'suggest.meal.dinner' },
+  { id: 'Snack',     emoji: '🍎', k: 'suggest.meal.snack' },
+  { id: 'Dessert',   emoji: '🍰', k: 'suggest.meal.dessert' },
 ]
 
 const PORK_PROTEINS  = new Set(['Pork'])
 const VEGAN_PROTEINS = new Set(['Chicken','Beef','Fish','Shrimp','Pork','Lamb','Turkey','Eggs'])
+const PROTEIN_KEYS = {
+  Chicken: 'suggest.protein.chicken', Beef: 'suggest.protein.beef', Fish: 'suggest.protein.fish',
+  Shrimp: 'suggest.protein.shrimp', Pork: 'suggest.protein.pork', Lamb: 'suggest.protein.lamb',
+  Turkey: 'suggest.protein.turkey', Tofu: 'suggest.protein.tofu', Eggs: 'suggest.protein.eggs',
+}
 const ALL_PROTEINS   = ['Chicken','Beef','Fish','Shrimp','Pork','Lamb','Turkey','Tofu','Eggs']
-const CUISINES       = ['Italian','Asian','Mexican','Mediterranean','American','Indian','Japanese','Thai','French','Middle Eastern']
-const COOKING_TIMES  = ['Under 15 mins','15–30 mins','30–60 mins','1+ hrs']
-const DESSERT_TYPES = ['Cookies','Cake','Brownies','Pudding','Pie','Muffins','Bars','Ice Cream','Cheesecake','Fruit Dessert']
+const CUISINES       = [
+  { value: 'Italian', k: 'suggest.cuisine.italian' }, { value: 'Asian', k: 'suggest.cuisine.asian' },
+  { value: 'Mexican', k: 'suggest.cuisine.mexican' }, { value: 'Mediterranean', k: 'suggest.cuisine.mediterranean' },
+  { value: 'American', k: 'suggest.cuisine.american' }, { value: 'Indian', k: 'suggest.cuisine.indian' },
+  { value: 'Japanese', k: 'suggest.cuisine.japanese' }, { value: 'Thai', k: 'suggest.cuisine.thai' },
+  { value: 'French', k: 'suggest.cuisine.french' }, { value: 'Middle Eastern', k: 'suggest.cuisine.middleEastern' },
+]
+const COOKING_TIMES  = [
+  { value: 'Under 15 mins', k: 'suggest.time.t15' }, { value: '15–30 mins', k: 'suggest.time.t30' },
+  { value: '30–60 mins', k: 'suggest.time.t60' }, { value: '1+ hrs', k: 'suggest.time.t60p' },
+]
+const DESSERT_TYPES = [
+  { value: 'Cookies', k: 'suggest.dessert.cookies' }, { value: 'Cake', k: 'suggest.dessert.cake' },
+  { value: 'Brownies', k: 'suggest.dessert.brownies' }, { value: 'Pudding', k: 'suggest.dessert.pudding' },
+  { value: 'Pie', k: 'suggest.dessert.pie' }, { value: 'Muffins', k: 'suggest.dessert.muffins' },
+  { value: 'Bars', k: 'suggest.dessert.bars' }, { value: 'Ice Cream', k: 'suggest.dessert.iceCream' },
+  { value: 'Cheesecake', k: 'suggest.dessert.cheesecake' }, { value: 'Fruit Dessert', k: 'suggest.dessert.fruit' },
+]
 
 const MEAL_TYPE_FILTERS = {
-  Breakfast: { proteins: ALL_PROTEINS, cuisineLabel: 'Cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
-  Lunch:     { proteins: ALL_PROTEINS, cuisineLabel: 'Cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
-  Dinner:    { proteins: ALL_PROTEINS, cuisineLabel: 'Cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
-  Snack:     { proteins: [],           cuisineLabel: 'Cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
-  Dessert:   { proteins: [],           cuisineLabel: 'Dessert Type', cuisines: DESSERT_TYPES, cookingTimes: COOKING_TIMES },
+  Breakfast: { proteins: ALL_PROTEINS, cuisineLabelKey: 'suggest.cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
+  Lunch:     { proteins: ALL_PROTEINS, cuisineLabelKey: 'suggest.cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
+  Dinner:    { proteins: ALL_PROTEINS, cuisineLabelKey: 'suggest.cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
+  Snack:     { proteins: [],           cuisineLabelKey: 'suggest.cuisine', cuisines: CUISINES, cookingTimes: COOKING_TIMES },
+  Dessert:   { proteins: [],           cuisineLabelKey: 'suggest.dessertType', cuisines: DESSERT_TYPES, cookingTimes: COOKING_TIMES },
 }
 
 function getAvailableProteins(dietaryPreferences) {
@@ -55,6 +76,7 @@ function FilterChip({ label, selected, onClick }) {
 }
 
 function IdeaCard({ idea, onTransform }) {
+  const { t } = useI18n()
   return (
     <div style={{
       background: 'white', border: '1px solid #E5E7EB',
@@ -71,7 +93,7 @@ function IdeaCard({ idea, onTransform }) {
           </div>
           <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'var(--text-muted)' }}>
             {idea.cookingTime && <span>⏱ {idea.cookingTime}</span>}
-            {idea.calories    && <span>🔥 ~{idea.calories} cal (est.)</span>}
+            {idea.calories    && <span>{t('suggest.cal', { cal: idea.calories })}</span>}
           </div>
         </div>
       </div>
@@ -80,13 +102,14 @@ function IdeaCard({ idea, onTransform }) {
         onClick={() => onTransform(idea)}
         style={{ width: '100%', fontSize: 14, padding: '11px 20px' }}
       >
-        🔄 Transform This Recipe
+        {t('suggest.transformThis')}
       </button>
     </div>
   )
 }
 
 export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea, onBack, onViewReferences }) {
+  const { t, lang } = useI18n()
   const [step,      setStep]      = useState(1)
   const [mealType,  setMealType]  = useState(null)
   const [filters,   setFilters]   = useState({ protein: null, cuisine: null, cookingTime: null })
@@ -95,6 +118,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
   const [isLoading, setIsLoading] = useState(false)
   const [error,     setError]     = useState('')
 
+  const mealLabel = MEAL_TYPES.find(m => m.id === mealType) ? t(MEAL_TYPES.find(m => m.id === mealType).k) : mealType
   const availableProteins = getAvailableProteins(dietaryPreferences)
 
   const toggleFilter = (key, value) =>
@@ -112,13 +136,13 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
       const res = await fetch(apiUrl('/api/suggest'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealType, filters: activeFilters, dietaryPreferences, healthGoal }),
+        body: JSON.stringify({ mealType, filters: activeFilters, dietaryPreferences, healthGoal, language: lang }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to get ideas.')
+      if (!res.ok) throw new Error(data.error || t('suggest.failed'))
       setIdeas(data.ideas || [])
     } catch (e) {
-      setError(e.message || 'Something went wrong. Please try again.')
+      setError(e.message || t('suggest.generic'))
     } finally {
       setIsLoading(false)
     }
@@ -160,7 +184,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
     return (
       <div className="animate-in">
         <div style={headerStyle}>
-          <button style={backBtnStyle} onClick={handleBack}>‹</button>
+          <button style={backBtnStyle} onClick={handleBack} aria-label={t('suggest.back')}>‹</button>
           <div className="header-logo">
             <div className="header-logo-icon">🌿</div>
             <span className="header-logo-text">Old<span style={{ color: 'var(--amber)' }}>2</span>New</span>
@@ -168,13 +192,13 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
         </div>
         <div style={{ padding: '28px 20px 20px' }}>
           <h2 style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-primary)', marginBottom: 6 }}>
-            What sounds good?
+            {t('suggest.title')}
           </h2>
           <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 28, lineHeight: 1.5 }}>
-            Pick a meal type and we'll suggest ideas that fit your preferences.
+            {t('suggest.intro')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {MEAL_TYPES.map(({ id, emoji }) => (
+            {MEAL_TYPES.map(({ id, emoji, k }) => (
               <button
                 key={id}
                 type="button"
@@ -187,7 +211,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
                 }}
               >
                 <span style={{ fontSize: 32 }}>{emoji}</span>
-                <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>{id}</span>
+                <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>{t(k)}</span>
                 <span style={{ marginLeft: 'auto', fontSize: 18, color: 'var(--text-muted)' }}>›</span>
               </button>
             ))}
@@ -203,46 +227,46 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
     return (
       <div className="animate-in">
         <div style={headerStyle}>
-          <button style={backBtnStyle} onClick={handleBack}>‹</button>
+          <button style={backBtnStyle} onClick={handleBack} aria-label={t('suggest.back')}>‹</button>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{mealType} ideas</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Add filters (optional)</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{t('suggest.ideasFor', { meal: mealLabel })}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('suggest.addFilters')}</div>
           </div>
         </div>
 
         <div style={{ padding: '20px 20px 200px', overflowY: 'auto' }}>
           {categoryFilters.proteins.length > 0 && availableProteins.length > 0 && (
             <>
-              <p style={sectionLabelStyle}>Protein</p>
+              <p style={sectionLabelStyle}>{t('suggest.protein')}</p>
               <div style={chipRowStyle}>
                 {availableProteins.map(p => (
-                  <FilterChip key={p} label={p} selected={filters.protein === p}
+                  <FilterChip key={p} label={t(PROTEIN_KEYS[p])} selected={filters.protein === p}
                     onClick={() => toggleFilter('protein', p)} />
                 ))}
               </div>
             </>
           )}
 
-          <p style={sectionLabelStyle}>{categoryFilters.cuisineLabel}</p>
+          <p style={sectionLabelStyle}>{t(categoryFilters.cuisineLabelKey)}</p>
           <div style={chipRowStyle}>
             {categoryFilters.cuisines.map(c => (
-              <FilterChip key={c} label={c} selected={filters.cuisine === c}
-                onClick={() => toggleFilter('cuisine', c)} />
+              <FilterChip key={c.value} label={t(c.k)} selected={filters.cuisine === c.value}
+                onClick={() => toggleFilter('cuisine', c.value)} />
             ))}
           </div>
 
-          <p style={sectionLabelStyle}>Cooking time</p>
+          <p style={sectionLabelStyle}>{t('suggest.cookingTime')}</p>
           <div style={chipRowStyle}>
-            {COOKING_TIMES.map(t => (
-              <FilterChip key={t} label={t} selected={filters.cookingTime === t}
-                onClick={() => toggleFilter('cookingTime', t)} />
+            {COOKING_TIMES.map(ct => (
+              <FilterChip key={ct.value} label={t(ct.k)} selected={filters.cookingTime === ct.value}
+                onClick={() => toggleFilter('cookingTime', ct.value)} />
             ))}
           </div>
 
-          <p style={sectionLabelStyle}>Health Goal or Dietary Preference (Optional)</p>
+          <p style={sectionLabelStyle}>{t('suggest.goalLabel')}</p>
           <input
             type="text"
-            placeholder="e.g. Anti-Inflammatory, Vegan, Vegetarian, Gluten-Free, Heart Healthy"
+            placeholder={t('suggest.goalPlaceholder')}
             value={healthGoal}
             onChange={e => setHealthGoal(e.target.value)}
           />
@@ -254,7 +278,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           padding: '12px 20px 8px', background: 'white', borderTop: '1px solid #F3F4F6',
         }}>
           <button className="btn btn-primary" onClick={() => handleGenerate()} style={{ width: '100%' }}>
-            ✨ Show Me Ideas
+            {t('suggest.showIdeas')}
           </button>
           <button
             type="button"
@@ -266,7 +290,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
               fontFamily: 'var(--font)', padding: '4px 0', textAlign: 'center',
             }}
           >
-            Skip filters →
+            {t('suggest.skipFilters')}
           </button>
         </div>
       </div>
@@ -277,17 +301,17 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
   return (
     <div className="animate-in">
       <div style={headerStyle}>
-        <button style={backBtnStyle} onClick={handleBack}>‹</button>
+        <button style={backBtnStyle} onClick={handleBack} aria-label={t('suggest.back')}>‹</button>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{mealType} ideas</div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{t('suggest.ideasFor', { meal: mealLabel })}</div>
           {!isLoading && ideas.length > 0 && ideas.length < 5 && (
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {ideas.length} of 5 matched your restrictions
+              {t('suggest.matchedCount', { count: ideas.length })}
             </div>
           )}
         </div>
         {!isLoading && ideas.length > 0 && (
-          <SourcesLink compact label="Sources" title="Meal ideas — sources" topics={['nutrition-estimates', 'portions']} showMethodology intro="Ideas are AI-generated suggestions. Calorie figures are rough per-serving estimates." onViewAll={onViewReferences} />
+          <SourcesLink compact label={t('suggest.sources')} title={t('suggest.sourcesTitle')} topics={['nutrition-estimates', 'portions']} showMethodology intro={t('suggest.sourcesIntro')} onViewAll={onViewReferences} />
         )}
       </div>
 
@@ -298,10 +322,10 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <div style={{ fontSize: 48, marginBottom: 16, filter: 'drop-shadow(0 4px 12px rgba(34,197,94,0.35))' }}>🌿</div>
             <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
-              Finding ideas…
+              {t('suggest.finding')}
             </p>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24 }}>
-              Checking against your dietary restrictions
+              {t('suggest.checking')}
             </p>
             <div className="loading-dots"><span /><span /><span /></div>
           </div>
@@ -312,11 +336,11 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             <div style={{ fontSize: 44, marginBottom: 14 }}>😕</div>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
-              Something went wrong
+              {t('suggest.wrong')}
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>{error}</p>
             <button className="btn btn-primary" onClick={() => handleGenerate()} style={{ width: '100%', marginBottom: 10 }}>
-              Try Again
+              {t('suggest.tryAgain')}
             </button>
             <button
               type="button" onClick={() => setStep(2)}
@@ -325,7 +349,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
                 fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', fontFamily: 'var(--font)',
               }}
             >
-              ← Change Filters
+              {t('suggest.changeFilters')}
             </button>
           </div>
         )}
@@ -335,14 +359,13 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             <div style={{ fontSize: 44, marginBottom: 14 }}>🤔</div>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
-              No matching ideas found
+              {t('suggest.noneTitle')}
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>
-              Every suggestion conflicted with your dietary restrictions after two attempts.
-              Try a different meal type or broader filters.
+              {t('suggest.noneBody')}
             </p>
             <button className="btn btn-primary" onClick={() => handleGenerate()} style={{ width: '100%', marginBottom: 10 }}>
-              Try Again
+              {t('suggest.tryAgain')}
             </button>
             <button
               type="button" onClick={() => setStep(2)}
@@ -353,7 +376,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
                 fontFamily: 'var(--font)', padding: '8px 0',
               }}
             >
-              ← Change Filters
+              {t('suggest.changeFilters')}
             </button>
           </div>
         )}
@@ -368,7 +391,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           }}>
             <span>ℹ️</span>
             <span style={{ fontWeight: 600 }}>
-              {ideas.length} idea{ideas.length !== 1 ? 's' : ''} matched — some were filtered for your dietary restrictions.
+              {ideas.length === 1 ? t('suggest.bannerOne', { count: ideas.length }) : t('suggest.bannerMany', { count: ideas.length })}
             </span>
           </div>
         )}
@@ -389,7 +412,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
               fontFamily: 'var(--font)', padding: '8px 0', textAlign: 'center',
             }}
           >
-            🔁 Show Me More
+            {t('suggest.showMore')}
           </button>
         )}
       </div>

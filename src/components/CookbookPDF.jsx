@@ -1,7 +1,7 @@
 import { Document, Page, Text, View, StyleSheet, Font, Link } from '@react-pdf/renderer'
 import { HEALTH_SOURCES } from '../data/healthSources.js'
 import { HEALTH_GOALS } from '../data/healthGoals.js'
-import { HEALTH_DISCLAIMER, NUTRITION_METHODOLOGY } from '../healthDisclaimer.js'
+import { translate } from '../i18n/index.jsx'
 
 const GREEN      = '#16A34A'
 const GREEN_DARK = '#14532D'
@@ -230,15 +230,16 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 }
 
-function RecipePage({ recipe, pageNumber, total }) {
+function RecipePage({ recipe, pageNumber, total, lang }) {
+  const t = (key, vars) => translate(lang, key, vars)
   const r   = recipe.transformedRecipe || {}
   const m   = recipe.macros?.after || {}
   const cal = recipe.caloriesAfter
 
   const metaParts = [
-    r.servings ? `${r.servings} serving${r.servings !== 1 ? 's' : ''}` : null,
-    r.prepTime  ? `Prep: ${r.prepTime}`  : null,
-    r.cookTime  ? `Cook: ${r.cookTime}`  : null,
+    r.servings ? t(r.servings === 1 ? 'saved.pdf.servingOne' : 'saved.pdf.servingOther', { count: r.servings }) : null,
+    r.prepTime  ? t('saved.pdf.prep', { time: r.prepTime })  : null,
+    r.cookTime  ? t('saved.pdf.cook', { time: r.cookTime })  : null,
   ].filter(Boolean).join('  ·  ')
 
   const hasNutrition = cal || m.protein || m.carbs || m.fat || m.fiber
@@ -246,7 +247,7 @@ function RecipePage({ recipe, pageNumber, total }) {
   return (
     <Page size="A4" style={styles.page} wrap>
       {/* Recipe name */}
-      <Text style={styles.recipeName}>{recipe.transformedRecipe?.name || recipe.originalName || 'Recipe'}</Text>
+      <Text style={styles.recipeName}>{recipe.transformedRecipe?.name || recipe.originalName || t('saved.pdf.recipeFallback')}</Text>
 
       {/* Diet badges */}
       {recipe.diets?.length > 0 && (
@@ -265,7 +266,7 @@ function RecipePage({ recipe, pageNumber, total }) {
       {/* Ingredients */}
       {r.ingredients?.length > 0 && (
         <View>
-          <Text style={styles.sectionLabel}>Ingredients</Text>
+          <Text style={styles.sectionLabel}>{t('saved.pdf.ingredients')}</Text>
           {r.ingredients.map((ing, i) => (
             <View key={i} style={styles.ingredientRow}>
               <Text style={styles.ingredientDot}>•</Text>
@@ -285,7 +286,7 @@ function RecipePage({ recipe, pageNumber, total }) {
       {/* Instructions */}
       {r.instructions?.length > 0 && (
         <View style={{ marginTop: 14 }}>
-          <Text style={styles.sectionLabel}>Instructions</Text>
+          <Text style={styles.sectionLabel}>{t('saved.pdf.instructions')}</Text>
           {r.instructions.map((step, i) => (
             <View key={i} style={styles.stepRow}>
               <Text style={styles.stepNumber}>{i + 1}.</Text>
@@ -299,45 +300,48 @@ function RecipePage({ recipe, pageNumber, total }) {
       {hasNutrition && (
         <View>
           <View style={styles.nutritionBox}>
-            {cal     ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{cal}</Text><Text style={styles.nutritionLabel}>Calories</Text></View> : null}
-            {m.protein ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.protein}g</Text><Text style={styles.nutritionLabel}>Protein</Text></View> : null}
-            {m.carbs   ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.carbs}g</Text><Text style={styles.nutritionLabel}>Carbs</Text></View> : null}
-            {m.fat     ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.fat}g</Text><Text style={styles.nutritionLabel}>Fat</Text></View> : null}
-            {m.fiber   ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.fiber}g</Text><Text style={styles.nutritionLabel}>Fiber</Text></View> : null}
+            {cal     ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{cal}</Text><Text style={styles.nutritionLabel}>{t('saved.pdf.calories')}</Text></View> : null}
+            {m.protein ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.protein}g</Text><Text style={styles.nutritionLabel}>{t('saved.pdf.protein')}</Text></View> : null}
+            {m.carbs   ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.carbs}g</Text><Text style={styles.nutritionLabel}>{t('saved.pdf.carbs')}</Text></View> : null}
+            {m.fat     ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.fat}g</Text><Text style={styles.nutritionLabel}>{t('saved.pdf.fat')}</Text></View> : null}
+            {m.fiber   ? <View style={styles.nutritionItem}><Text style={styles.nutritionValue}>{m.fiber}g</Text><Text style={styles.nutritionLabel}>{t('saved.pdf.fiber')}</Text></View> : null}
           </View>
         </View>
       )}
 
       {/* Page footer */}
       <View style={styles.pageFooter} fixed>
-        <Text style={styles.pageFooterText}>Old2New — Nutrition values are per-serving estimates. Not medical advice. See the Sources page at the end.</Text>
+        <Text style={styles.pageFooterText}>{t('saved.pdf.pageFooter')}</Text>
         <Text style={styles.pageFooterText}>{pageNumber} / {total}</Text>
       </View>
     </Page>
   )
 }
 
-export default function CookbookPDF({ recipes, generatedDate }) {
+export default function CookbookPDF({ recipes, generatedDate, lang = 'en' }) {
+  const t = (key, vars) => translate(lang, key, vars)
+  const disclaimer = t('saved.pdf.disclaimer')
+  const methodology = ['saved.pdf.method1','saved.pdf.method2','saved.pdf.method3','saved.pdf.method4','saved.pdf.method5','saved.pdf.method6'].map(k => t(k))
   const totalPages = 1 + recipes.length
 
   return (
-    <Document title="My Old2New Cookbook" author="Old2New" creator="Old2New">
+    <Document title={t('saved.pdf.title')} author="Old2New" creator="Old2New">
       {/* Cover */}
       <Page size="A4" style={styles.coverPage}>
         <View style={styles.coverAccent} />
-        <Text style={styles.coverTitle}>My Old2New Cookbook</Text>
-        <Text style={styles.coverSubtitle}>Healthy recipes, transformed for you</Text>
+        <Text style={styles.coverTitle}>{t('saved.pdf.title')}</Text>
+        <Text style={styles.coverSubtitle}>{t('saved.pdf.subtitle')}</Text>
         <View style={styles.coverMeta}>
           <View style={styles.coverMetaItem}>
             <Text style={styles.coverMetaValue}>{recipes.length}</Text>
-            <Text style={styles.coverMetaLabel}>{recipes.length === 1 ? 'Recipe' : 'Recipes'}</Text>
+            <Text style={styles.coverMetaLabel}>{t(recipes.length === 1 ? 'saved.pdf.recipeOne' : 'saved.pdf.recipeOther')}</Text>
           </View>
           <View style={styles.coverMetaItem}>
             <Text style={styles.coverMetaValue}>{generatedDate}</Text>
-            <Text style={styles.coverMetaLabel}>Generated</Text>
+            <Text style={styles.coverMetaLabel}>{t('saved.pdf.generated')}</Text>
           </View>
         </View>
-        <Text style={styles.coverFooter}>{HEALTH_DISCLAIMER}</Text>
+        <Text style={styles.coverFooter}>{disclaimer}</Text>
       </Page>
 
       {/* One page per recipe */}
@@ -347,31 +351,32 @@ export default function CookbookPDF({ recipes, generatedDate }) {
           recipe={recipe}
           pageNumber={i + 2}
           total={totalPages}
+          lang={lang}
         />
       ))}
 
       {/* Sources, methodology and disclaimer (App Store 1.4.1) */}
       <Page size="A4" style={styles.page} wrap>
-        <Text style={styles.recipeName}>Sources & how nutrition values are estimated</Text>
+        <Text style={styles.recipeName}>{t('saved.pdf.sourcesTitle')}</Text>
         <View style={styles.divider} />
-        <Text style={styles.sectionLabel}>Nutrition methodology</Text>
-        {NUTRITION_METHODOLOGY.map((line, i) => (
+        <Text style={styles.sectionLabel}>{t('saved.pdf.methodology')}</Text>
+        {methodology.map((line, i) => (
           <Text key={i} style={styles.refText}>{line}</Text>
         ))}
-        <Text style={[styles.sectionLabel, { marginTop: 10 }]}>Transformation goals</Text>
+        <Text style={[styles.sectionLabel, { marginTop: 10 }]}>{t('saved.pdf.goals')}</Text>
         {HEALTH_GOALS.map(g => (
           <Text key={g.id} style={styles.refText}><Text style={styles.refTitle}>{g.id}: </Text>{g.definition}</Text>
         ))}
-        <Text style={[styles.sectionLabel, { marginTop: 10 }]}>Sources</Text>
+        <Text style={[styles.sectionLabel, { marginTop: 10 }]}>{t('saved.pdf.sources')}</Text>
         {HEALTH_SOURCES.map(s => (
           <View key={s.id} style={{ marginBottom: 4 }} wrap={false}>
-            <Text style={styles.refText}><Text style={styles.refTitle}>{s.org}. </Text>{s.title}. Accessed {s.accessed}.</Text>
+            <Text style={styles.refText}><Text style={styles.refTitle}>{s.org}. </Text>{s.title}. {t('saved.pdf.accessed')} {s.accessed}.</Text>
             <Link src={s.url} style={styles.refLink}>{s.url}</Link>
           </View>
         ))}
-        <Text style={[styles.refText, { marginTop: 10 }]}>{HEALTH_DISCLAIMER}</Text>
+        <Text style={[styles.refText, { marginTop: 10 }]}>{disclaimer}</Text>
         <View style={styles.pageFooter} fixed>
-          <Text style={styles.pageFooterText}>Old2New — Sources & References</Text>
+          <Text style={styles.pageFooterText}>{t('saved.pdf.sourcesFooter')}</Text>
           <Text style={styles.pageFooterText} render={({ pageNumber, totalPages: total }) => `${pageNumber} / ${total}`} />
         </View>
       </Page>

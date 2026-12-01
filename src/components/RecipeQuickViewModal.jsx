@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { isPlaceholder } from '../data/publicRecipes.js'
+import { useI18n } from '../i18n/index.jsx'
 import RecipeResultTabs from './shared/RecipeResultTabs.jsx'
 
 const T   = '#111827'
@@ -18,6 +19,7 @@ const SRF = 'Georgia, "Times New Roman", serif'
 // a full page with header/footer chrome. That standalone page still exists
 // unchanged for direct links (see SplashScreen.jsx for how the two connect).
 export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
+  const { t } = useI18n()
   const closeBtnRef = useRef(null)
   const previouslyFocused = useRef(null)
 
@@ -56,7 +58,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
         <button
           ref={closeBtnRef}
           onClick={onClose}
-          aria-label="Close recipe"
+          aria-label={t('saved.quick.close')}
           className="recipe-modal-close"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -77,7 +79,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
               background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 12,
               color: 'white', fontWeight: 600, fontFamily: SF,
             }}>
-              🌿 Created with Old2New
+              {t('saved.quick.created')}
             </div>
           </div>
 
@@ -106,7 +108,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
             {/* Short description */}
             {isPlaceholder(recipe.summary) ? (
               <p style={{ fontSize: 14, color: TM, fontStyle: 'italic', marginBottom: 8 }}>
-                Full intro copy for this transformation is being finalized — check back soon.
+                {t('saved.quick.placeholder')}
               </p>
             ) : (
               <p style={{ fontSize: 16, color: TM, lineHeight: 1.7, fontFamily: SF, marginBottom: 8 }}>
@@ -123,12 +125,12 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
               }}>
                 <div style={{ textAlign: 'center', flex: 1 }}>
                   <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--gray-700)' }}>{recipe.caloriesBefore}</div>
-                  <div style={{ fontSize: 10, color: TM }}>BEFORE (cal, est.)</div>
+                  <div style={{ fontSize: 10, color: TM }}>{t('saved.quick.before')}</div>
                 </div>
                 <div style={{ fontSize: 20, color: G, fontWeight: 800 }}>→</div>
                 <div style={{ textAlign: 'center', flex: 1 }}>
                   <div style={{ fontSize: 20, fontWeight: 800, color: GD }}>{recipe.caloriesAfter}</div>
-                  <div style={{ fontSize: 10, color: TM }}>AFTER (cal, est.)</div>
+                  <div style={{ fontSize: 10, color: TM }}>{t('saved.quick.after')}</div>
                   {calSaved > 0 && (
                     <div style={{ fontSize: 11, color: GD, fontWeight: 700, marginTop: 2 }}>
                       ↓ {calSaved} cal{calPct !== null ? ` (${calPct}%)` : ''}
@@ -150,10 +152,10 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
             border: '1px solid rgba(34,197,94,0.2)', borderRadius: 16, textAlign: 'center',
           }}>
             <p style={{ fontSize: 16, color: T, lineHeight: 1.6, marginBottom: 18, fontFamily: SF, fontWeight: 600 }}>
-              Love this recipe? Transform your own favorite recipes with Old2New.
+              {t('saved.quick.love')}
             </p>
             <button className="btn btn-primary" style={{ width: 'auto', padding: '15px 36px' }} onClick={onSignUp}>
-              Get Started Free
+              {t('saved.quick.getStarted')}
             </button>
           </div>
         </div>

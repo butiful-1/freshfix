@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/index.jsx'
 import { supabase } from '../supabase'
+import { localizeAuthError } from '../authState.js'
 import PasswordInput from './auth/PasswordInput'
 
 export default function ResetPasswordScreen({ onSuccess }) {
+  const { t, lang } = useI18n()
   const [password, setPassword] = useState('')
   const [confirm,  setConfirm]  = useState('')
   const [loading,  setLoading]  = useState(false)
@@ -10,20 +13,20 @@ export default function ResetPasswordScreen({ onSuccess }) {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (password.length < 8)  { setError('Password must be at least 8 characters.'); return }
-    if (password !== confirm)  { setError('Passwords do not match.'); return }
+    if (password.length < 8)  { setError(t('auth.error.passwordTooShort')); return }
+    if (password !== confirm)  { setError(t('auth.error.passwordsMismatch')); return }
     setLoading(true)
     setError('')
     const { data: sessionData } = await supabase.auth.getSession()
     console.log('[Old2New] ResetPassword getSession:', JSON.stringify(sessionData?.session ? { user: sessionData.session.user?.email, expires_at: sessionData.session.expires_at } : null))
     if (!sessionData?.session) {
       setLoading(false)
-      setError('Your password reset session has expired. Please request a new reset link.')
+      setError(t('auth.error.resetSessionExpired'))
       return
     }
     const { error: err } = await supabase.auth.updateUser({ password })
     setLoading(false)
-    if (err) { setError(err.message); return }
+    if (err) { setError(localizeAuthError(err.message, lang, t)); return }
     onSuccess()
   }
 
@@ -44,10 +47,10 @@ export default function ResetPasswordScreen({ onSuccess }) {
           🔑
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8 }}>
-          Set new password
+          {t('auth.reset.title')}
         </h1>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6 }}>
-          Choose a strong password for your Old2New account.
+          {t('auth.reset.subtitle')}
         </p>
       </div>
 
@@ -62,12 +65,12 @@ export default function ResetPasswordScreen({ onSuccess }) {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
-              New password
+              {t('auth.reset.newPassword')}
             </label>
             <PasswordInput
               value={password}
               onChange={e => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder={t('auth.signup.passwordPlaceholder')}
               autoComplete="new-password"
               required
               disabled={loading}
@@ -77,12 +80,12 @@ export default function ResetPasswordScreen({ onSuccess }) {
 
           <div>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
-              Confirm password
+              {t('auth.reset.confirmPassword')}
             </label>
             <PasswordInput
               value={confirm}
               onChange={e => setConfirm(e.target.value)}
-              placeholder="Repeat your new password"
+              placeholder={t('auth.reset.confirmPlaceholder')}
               autoComplete="new-password"
               required
               disabled={loading}
@@ -95,13 +98,13 @@ export default function ResetPasswordScreen({ onSuccess }) {
             disabled={loading}
             style={{ marginTop: 4, minHeight: 52, fontSize: 16 }}
           >
-            {loading ? 'Updating password…' : '🔑 Update Password'}
+            {loading ? t('auth.reset.updating') : t('auth.reset.update')}
           </button>
         </form>
       </div>
 
       <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginTop: 28, maxWidth: 300, lineHeight: 1.6 }}>
-        Old2New is for informational purposes only. Not medical advice.
+        {t('auth.disclaimer.notMedical')}
       </p>
     </div>
   )

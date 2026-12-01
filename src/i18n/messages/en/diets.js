@@ -1,0 +1,16 @@
+export default {
+  "diets.glp1.label": "GLP-1 Friendly",
+  "diets.keto.label": "Keto",
+  "diets.mediterranean.label": "Mediterranean",
+  "diets.highProtein.label": "High Protein",
+  "diets.lowSugar.label": "Low Sugar",
+  "diets.lowCalorie.label": "Low Calorie",
+  "diets.diabetic.label": "Diabetic Friendly",
+  "diets.glp1.definition": "Builds the recipe around lean protein, fiber-rich vegetables and whole grains with smaller, less greasy portions and less added sugar — an eating pattern many people choose when their appetite is reduced, including while taking a GLP-1 medication. It is a cooking style, not medical treatment; follow your prescriber's and dietitian's advice.",
+  "diets.keto.definition": "Keeps carbohydrates very low and uses fats and protein for most calories, replacing flour, sugar and starchy ingredients with lower-carbohydrate alternatives.",
+  "diets.mediterranean.definition": "Applies the Mediterranean dietary pattern: olive oil instead of butter or lard, more vegetables and legumes, whole grains, fish and poultry over red and processed meat, and less saturated fat and added sugar — while keeping your dish and its cuisine.",
+  "diets.highProtein.definition": "Raises the protein per serving with leaner cuts, legumes, eggs, Greek yogurt, cottage cheese or higher-protein grains, without turning the dish into something else.",
+  "diets.lowSugar.definition": "Reduces added sugars — syrups, sweetened sauces, refined sweeteners — using fruit, spices or FDA-permitted sugar substitutes where sweetness is needed.",
+  "diets.lowCalorie.definition": "Lowers the estimated calories per serving by trimming added fats and sugars and adding volume from vegetables, while keeping portions satisfying.",
+  "diets.diabetic.definition": "Follows general diabetes eating guidance: more fiber and non-starchy vegetables, whole grains instead of refined ones, lean protein, and less added sugar and saturated fat. \"Friendly\" describes the recipe's ingredient profile; it does not mean a recipe is safe or suitable for any individual — carbohydrate needs vary and your care team sets your targets.",
+}

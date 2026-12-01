@@ -1,0 +1,17 @@
+export default {
+  "onboarding.step": "Step 1 of 1",
+  "onboarding.title": "What's your health goal?",
+  "onboarding.sub": "Choose your diet preferences so Old2New can fix recipes your way. You can always change this later.",
+  "onboarding.sources.label": "What these goals mean · Sources",
+  "onboarding.sources.title": "Transformation goals",
+  "onboarding.go": "Let's Go! ({count} selected)",
+  "onboarding.skipNow": "Skip for Now",
+  "onboarding.skipStep": "Skip this step",
+  "onboarding.diet.glp1": "GLP-1 Friendly",
+  "onboarding.diet.keto": "Keto",
+  "onboarding.diet.mediterranean": "Mediterranean",
+  "onboarding.diet.highProtein": "High Protein",
+  "onboarding.diet.lowSugar": "Low Sugar",
+  "onboarding.diet.lowCalorie": "Low Calorie",
+  "onboarding.diet.diabetic": "Diabetic Friendly",
+}

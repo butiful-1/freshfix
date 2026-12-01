@@ -10,9 +10,12 @@
 //   token       — the caller's Supabase access token (Bearer).
 //   endpoint    — resolved URL for /api/delete-account (apiUrl() handles native).
 //   fetchImpl   — injectable for tests; defaults to global fetch.
+import { translate } from './i18n/index.jsx'
+import { loadRecipeLanguage } from './recipeLanguage.js'
+
 export async function requestAccountDeletion({ token, endpoint, fetchImpl = fetch }) {
   if (!token) {
-    throw new Error('Please sign in again and retry.')
+    throw new Error(translate(loadRecipeLanguage(), 'errors.signInAgainRetry'))
   }
   let res
   try {
@@ -22,12 +25,12 @@ export async function requestAccountDeletion({ token, endpoint, fetchImpl = fetc
     })
   } catch {
     // Network/transport failure — never a partial delete the user can see.
-    throw new Error('Network error. Check your connection and try again.')
+    throw new Error(translate(loadRecipeLanguage(), 'errors.network'))
   }
   if (!res.ok) {
     let body = {}
     try { body = await res.json() } catch {}
-    throw new Error(body.error || `Request failed (${res.status}).`)
+    throw new Error(body.error || translate(loadRecipeLanguage(), 'errors.requestFailed', { status: res.status }))
   }
   return { ok: true }
 }

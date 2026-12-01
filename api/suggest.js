@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { checkConsistency, buildDietaryRestrictionLines, parseJsonResponse } from './recipeConsistency.js'
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
+import { normalizeLanguage, languageInstruction } from './_lib/language.js'
+import { parseDietaryText, restrictionFlags } from './_lib/dietaryText.js'
 import { guardIdeas } from './_lib/claimGuard.js'
 
 export const config = { maxDuration: 30 }
@@ -86,10 +88,13 @@ function checkIdeaConsistency(idea, dietaryPreferences) {
 // Resolves conflicting filters internally so callers pass raw user input.
 // Throws only on API failure — consistency failures are handled by returning
 // fewer than 5 ideas (never returning a violating one).
-export async function generateMealIdeas({ mealType, filters: rawFilters, dietaryPreferences, healthGoal, client }) {
+export async function generateMealIdeas({ mealType, filters: rawFilters, dietaryPreferences: profilePreferences, healthGoal, language, client }) {
+  const lang = normalizeLanguage(language)
+  // Allergies typed in English or Spanish become enforced restrictions.
+  const dietaryPreferences = { ...(profilePreferences || {}), ...restrictionFlags(parseDietaryText(healthGoal).restrictions) }
   const filters = resolveFilters(rawFilters, dietaryPreferences)
   const restrictionLines = buildDietaryRestrictionLines(dietaryPreferences)
-  const userMessage = buildUserMessage(mealType, filters, restrictionLines, healthGoal)
+  const userMessage = buildUserMessage(mealType, filters, restrictionLines, healthGoal) + languageInstruction(lang).replace('recipe name, originalName, ingredient items and notes, measurements (use natural Spanish units, e.g. "2 cucharadas", "1 taza"; keep the numeric quantities exactly as they would be in English), instructions, swap reasons, whyTheseSwaps, encouragement, prepTime/cookTime, and shopping list entries','meal names and descriptions')
 
   const message = await client.messages.create({
     model: 'claude-haiku-4-5-20251001',
@@ -157,7 +162,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { mealType, filters, dietaryPreferences, healthGoal } = req.body || {}
+  const { mealType, filters, dietaryPreferences, healthGoal, language } = req.body || {}
 
   if (!mealType || !VALID_MEAL_TYPES.includes(mealType)) {
     return res.status(400).json({ error: 'A valid meal type is required.' })
@@ -171,7 +176,7 @@ export default async function handler(req, res) {
   const client = new Anthropic({ apiKey })
 
   try {
-    const ideas = await generateMealIdeas({ mealType, filters, dietaryPreferences, healthGoal, client })
+    const ideas = await generateMealIdeas({ mealType, filters, dietaryPreferences, healthGoal, language, client })
     return res.json({ ideas })
   } catch (err) {
     console.error('[suggest] error:', err.message)

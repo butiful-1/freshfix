@@ -3,10 +3,12 @@ import ReportRecipeModal from './ReportRecipeModal.jsx'
 import { MACRO_COLORS, MacroBar } from './shared/MacroBar.jsx'
 import SourcesLink from './shared/SourcesLink.jsx'
 import { topicsForGoals } from '../data/healthGoals.js'
-import { HEALTH_DISCLAIMER } from '../healthDisclaimer.js'
+import { useI18n } from '../i18n/index.jsx'
+import { buildShareText, dietLabel, restrictionsNotice } from '../recipeText.js'
 
 export default function ResultsScreen({
   imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, onShare, onViewReferences }) {
+  const { t, lang } = useI18n()
   const [saved, setSaved] = useState(() => savedRecipes?.some(r => r.id === result?.id))
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -42,6 +44,7 @@ export default function ResultsScreen({
 
   const calSaved = caloriesBefore - caloriesAfter
   const sourceTopics = topicsForGoals(diets || [])
+  const restrictions = restrictionsNotice(lang, result.appliedRestrictions)
   const calPct = caloriesBefore > 0 ? Math.round((Math.abs(calSaved) / caloriesBefore) * 100) : 0
 
   const handleSave = async () => {
@@ -51,7 +54,7 @@ export default function ResultsScreen({
       await onSave(ingredients)
       setSaved(true)
     } catch (e) {
-      setSaveError(e.message || 'Could not save recipe. Please try again.')
+      setSaveError(e.message || t('results.saveError'))
     } finally {
       setSaving(false)
     }
@@ -67,7 +70,7 @@ export default function ResultsScreen({
       try {
         await onShare?.(result.id)
         if (navigator.share) {
-          await navigator.share({ title: transformedRecipe?.name || 'Old2New Recipe', url: shareUrl })
+          await navigator.share({ title: transformedRecipe?.name || t('results.shareTitle'), url: shareUrl })
         } else {
           await navigator.clipboard.writeText(shareUrl)
           setCopied(true)
@@ -75,9 +78,9 @@ export default function ResultsScreen({
         }
       } catch {}
     } else {
-      const text = `🌿 Old2New Recipe Transformation\n\n${transformedRecipe?.name || 'Transformed Recipe'}\n${caloriesAfter} calories · ${diets?.join(', ')}\n\nTransformed with Old2New\n⚠️ Not medical advice. Consult your doctor.`
+      const text = buildShareText(result, lang)
       if (navigator.share) {
-        try { await navigator.share({ title: 'Old2New Recipe', text }) } catch {}
+        try { await navigator.share({ title: t('results.shareTitle'), text }) } catch {}
       } else {
         await navigator.clipboard.writeText(text)
         setCopied(true)
@@ -93,14 +96,14 @@ export default function ResultsScreen({
         <button
           className="back-btn"
           onClick={onStartOver}
-          aria-label="Back to home"
+          aria-label={t('results.backAria')}
           style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 700 }}
         >
           <span>←</span>
-          <span>Home</span>
+          <span>{t('results.home')}</span>
         </button>
-        <h1>{transformedRecipe?.name || 'Transformed Recipe'}</h1>
-        <button className="btn-icon btn" onClick={handleShare} title={copied ? 'Copied!' : shareUrl ? 'Copy link' : 'Share'} style={{ background: 'transparent' }}>
+        <h1>{transformedRecipe?.name || t('results.defaultName')}</h1>
+        <button className="btn-icon btn" onClick={handleShare} title={copied ? t('results.share.copied') : shareUrl ? t('results.share.copyLink') : t('results.share.share')} style={{ background: 'transparent' }}>
           {copied ? '✓' : '↑'}
         </button>
       </div>
@@ -112,17 +115,17 @@ export default function ResultsScreen({
             <div role="alert" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, textAlign: 'center' }}>
               <div style={{ fontSize: 36 }}>🍽️</div>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
-                The image didn’t load. Your recipe is ready below.
+                {t('results.image.failed')}
               </p>
               <button className="btn btn-secondary" data-testid="retry-image" onClick={() => { setImgBroken(false); onRetryImage?.() }}>
-                Retry image
+                {t('results.image.retry')}
               </button>
             </div>
           ) : (!result.imageUrl || !imageReady) && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <div style={{ fontSize: 36 }}>🍽️</div>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
-                {result.imageUrl ? 'Loading image…' : 'Preparing your recipe image…'}
+                {result.imageUrl ? t('results.image.loading') : t('results.image.preparing')}
               </p>
               <div className="loading-dots" style={{ transform: 'scale(0.65)' }}><span /><span /><span /></div>
             </div>
@@ -139,7 +142,7 @@ export default function ResultsScreen({
               />
               {imageReady && (
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '28px 12px 10px', background: 'linear-gradient(transparent, rgba(0,0,0,0.45))', fontSize: 11, color: 'rgba(255,255,255,0.8)', fontWeight: 500, textAlign: 'center', letterSpacing: 0.4 }}>
-                  🌿 Created with Old2New
+                  {t('results.image.createdWith')}
                 </div>
               )}
             </>
@@ -159,23 +162,23 @@ export default function ResultsScreen({
       {/* Before / After comparison */}
       <div className="results-comparison">
         <div className="compare-card before">
-          <div className="compare-label">BEFORE</div>
-          <div className="compare-name">{originalName || 'Original Recipe'}</div>
+          <div className="compare-label">{t('results.compare.before')}</div>
+          <div className="compare-name">{originalName || t('results.compare.originalName')}</div>
           <div className="compare-cal">{caloriesBefore}</div>
-          <div className="compare-cal-label">calories (est.)</div>
+          <div className="compare-cal-label">{t('results.compare.caloriesEst')}</div>
         </div>
         <div className="compare-card after">
-          <div className="compare-after-badge">NEW</div>
-          <div className="compare-label">AFTER</div>
+          <div className="compare-after-badge">{t('results.compare.new')}</div>
+          <div className="compare-label">{t('results.compare.after')}</div>
           <div className="compare-name">{transformedRecipe?.name}</div>
           <div className="compare-cal">{caloriesAfter}</div>
-          <div className="compare-cal-label">calories (est.)</div>
+          <div className="compare-cal-label">{t('results.compare.caloriesEst')}</div>
           {calSaved > 0 && (
-            <div className="compare-saved">↓ about {calSaved} cal ({calPct}%)</div>
+            <div className="compare-saved">{t('results.compare.lessAbout', { cal: calSaved, pct: calPct })}</div>
           )}
           {calSaved < 0 && (
             <div className="compare-saved" style={{ background: '#FFF3E0', borderColor: '#FFB74D', color: '#E65100' }}>
-              +about {Math.abs(calSaved)} cal
+              {t('results.compare.moreAbout', { cal: Math.abs(calSaved) })}
             </div>
           )}
         </div>
@@ -184,22 +187,29 @@ export default function ResultsScreen({
       {/* AI notice + how values are estimated */}
       <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <p style={{ flex: 1, minWidth: 180, fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-          AI-generated recipe. Calories and macros are per-serving estimates, not measurements. Please review ingredients, nutrition, allergens, and cooking instructions before preparing.
+          {t('results.aiNotice')}
         </p>
         <SourcesLink
           compact
-          label="How we estimate"
-          title="How nutrition values are estimated"
+          label={t('results.howWeEstimate')}
+          title={t('results.howTitle')}
           topics={['nutrition-estimates']}
           showMethodology
           onViewAll={onViewReferences}
         />
       </div>
 
+      {/* Applied restrictions (older recipes have none) */}
+      {restrictions && (
+        <div role="note" style={{ margin: '0 16px 12px', padding: '10px 12px', background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: 10, fontSize: 12.5, color: '#78350F', lineHeight: 1.5 }}>
+          <strong>{restrictions.avoid}</strong> {restrictions.check}
+        </div>
+      )}
+
       {/* Diet badges */}
       {diets?.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 16px 16px' }}>
-          {diets.map(d => <span key={d} className="badge badge-green">{d}</span>)}
+          {diets.map(d => <span key={d} className="badge badge-green">{dietLabel(lang, d)}</span>)}
         </div>
       )}
 
@@ -207,7 +217,7 @@ export default function ResultsScreen({
 
       {/* Tabs */}
       <div style={{ display: 'flex', borderBottom: '1px solid var(--gray-200)', position: 'sticky', top: 'var(--header-h)', zIndex: 10, background: 'white' }}>
-        {[['recipe', '📋 Recipe'], ['swaps', '🔄 Swaps'], ['macros', '📊 Macros']].map(([tab, label]) => (
+        {[['recipe', '📋', 'results.tab.recipe'], ['swaps', '🔄', 'results.tab.swaps'], ['macros', '📊', 'results.tab.macros']].map(([tab, icon, labelKey]) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -219,7 +229,7 @@ export default function ResultsScreen({
               marginBottom: -1, transition: 'all 0.15s'
             }}
           >
-            {label}
+            {icon} {t(labelKey)}
           </button>
         ))}
       </div>
@@ -231,21 +241,21 @@ export default function ResultsScreen({
             <div style={{ display: 'flex', gap: 16, padding: '14px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.servings}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>SERVINGS</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.prepTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>PREP</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.cookTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>COOK</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
               </div>
             </div>
           )}
 
           <div className="recipe-section">
-            <p className="section-title">🛒 Ingredients</p>
+            <p className="section-title">🛒 {t('results.ingredients')}</p>
             <div className="ingredient-list">
               {ingredients.map((ing, i) => (
                 <div key={i} className="ingredient-item" style={{ display: 'flex', alignItems: 'flex-start' }}>
@@ -257,7 +267,7 @@ export default function ResultsScreen({
                   </div>
                   <button
                     onClick={() => removeIngredient(i)}
-                    aria-label={`Remove ${ing.item}`}
+                    aria-label={t('results.removeAria', { item: ing.item })}
                     style={{
                       flexShrink: 0, marginLeft: 8, width: 22, height: 22,
                       border: 'none', borderRadius: '50%', background: 'var(--gray-200)',
@@ -277,7 +287,7 @@ export default function ResultsScreen({
                 value={newIngredient}
                 onChange={e => setNewIngredient(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addIngredient()}
-                placeholder="Add ingredient…"
+                placeholder={t('results.addPlaceholder')}
                 style={{
                   flex: 1, padding: '8px 12px', border: '1px solid var(--gray-200)',
                   borderRadius: 8, fontSize: 13, fontFamily: 'var(--font)',
@@ -294,7 +304,7 @@ export default function ResultsScreen({
                   opacity: newIngredient.trim() ? 1 : 0.45,
                 }}
               >
-                + Add
+                {t('results.add')}
               </button>
             </div>
 
@@ -305,15 +315,15 @@ export default function ResultsScreen({
                 borderRadius: 10,
               }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: '#92400E', marginBottom: 4 }}>
-                  📝 Heads Up!
+                  📝 {t('results.headsUp')}
                 </p>
                 <p style={{ fontSize: 13, color: '#78350F', lineHeight: 1.5, marginBottom: 10 }}>
-                  You've modified the ingredients. Remember to adjust the recipe instructions accordingly — cooking times and methods may need to change based on your substitutions.
+                  {t('results.modifiedNote')}
                 </p>
                 <textarea
                   value={userNotes}
                   onChange={e => setUserNotes(e.target.value)}
-                  placeholder="Your notes… e.g. replaced chicken with broccoli — roast at 400°F for 20 mins"
+                  placeholder={t('results.notesPlaceholder')}
                   rows={3}
                   style={{
                     width: '100%', padding: '8px 10px', border: '1px solid #FCD34D',
@@ -327,7 +337,7 @@ export default function ResultsScreen({
           </div>
 
           <div className="recipe-section">
-            <p className="section-title">👨‍🍳 Instructions</p>
+            <p className="section-title">👨‍🍳 {t('results.instructions')}</p>
             <div className="instructions-list">
               {transformedRecipe?.instructions?.map((step, i) => (
                 <div key={i} className="instruction-item">
@@ -344,7 +354,7 @@ export default function ResultsScreen({
       {activeTab === 'swaps' && (
         <div className="animate-in">
           <div className="section">
-            <p className="section-label">Ingredient Swaps</p>
+            <p className="section-label">{t('results.swapsLabel')}</p>
             <div className="swaps-list">
               {ingredientSwaps?.map((swap, i) => (
                 <div key={i} className="swap-item">
@@ -363,12 +373,12 @@ export default function ResultsScreen({
 
           <div className="section">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-              <p className="section-title" style={{ margin: 0 }}>💡 Why These Swaps</p>
+              <p className="section-title" style={{ margin: 0 }}>💡 {t('results.whySwaps')}</p>
               <SourcesLink
                 compact
                 topics={sourceTopics}
-                title={`Sources — ${(diets && diets.length) ? diets.join(', ') : 'nutrition guidance'}`}
-                intro="The general nutrition guidance behind this transformation goal. Recipe text is AI-generated and describes ingredient characteristics; it is not medical advice."
+                title={t('results.sourcesTitleFor', { goals: (diets && diets.length) ? diets.map(d => dietLabel(lang, d)).join(', ') : t('results.nutritionGuidance') })}
+                intro={t('results.sourcesIntro')}
                 onViewAll={onViewReferences}
               />
             </div>
@@ -384,35 +394,35 @@ export default function ResultsScreen({
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--gray-700)' }}>{caloriesBefore}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>BEFORE (cal, est.)</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
               </div>
               <div style={{ fontSize: 24, color: 'var(--green)', alignSelf: 'center', fontWeight: 800 }}>→</div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--green-dark)' }}>{caloriesAfter}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>AFTER (cal, est.)</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
               </div>
             </div>
           </div>
 
           <div className="section" style={{ marginTop: 8 }}>
             <p className="section-label" style={{ marginBottom: 6 }}>
-              Gray = Before · Colored = After
+              {t('results.legend')}
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
               <SourcesLink
                 compact
-                label="How we estimate · Sources"
-                title="How nutrition values are estimated"
-                topics={['nutrition-estimates', ...sourceTopics.filter(t => t !== 'nutrition-estimates')]}
+                label={t('results.howSources')}
+                title={t('results.howTitle')}
+                topics={['nutrition-estimates', ...sourceTopics.filter(topic => topic !== 'nutrition-estimates')]}
                 showMethodology
                 onViewAll={onViewReferences}
               />
             </div>
             <div className="macros-grid">
-              <MacroBar label="Protein" before={macros?.before?.protein || 0} after={macros?.after?.protein || 0} color={MACRO_COLORS.protein} />
-              <MacroBar label="Carbs" before={macros?.before?.carbs || 0} after={macros?.after?.carbs || 0} color={MACRO_COLORS.carbs} />
-              <MacroBar label="Fat" before={macros?.before?.fat || 0} after={macros?.after?.fat || 0} color={MACRO_COLORS.fat} />
-              <MacroBar label="Fiber" before={macros?.before?.fiber || 0} after={macros?.after?.fiber || 0} color={MACRO_COLORS.fiber} />
+              <MacroBar label={t('results.macro.protein')} before={macros?.before?.protein || 0} after={macros?.after?.protein || 0} color={MACRO_COLORS.protein} />
+              <MacroBar label={t('results.macro.carbs')} before={macros?.before?.carbs || 0} after={macros?.after?.carbs || 0} color={MACRO_COLORS.carbs} />
+              <MacroBar label={t('results.macro.fat')} before={macros?.before?.fat || 0} after={macros?.after?.fat || 0} color={MACRO_COLORS.fat} />
+              <MacroBar label={t('results.macro.fiber')} before={macros?.before?.fiber || 0} after={macros?.after?.fiber || 0} color={MACRO_COLORS.fiber} />
             </div>
           </div>
         </div>
@@ -421,10 +431,10 @@ export default function ResultsScreen({
       {/* Disclaimer badge */}
       <div className="disclaimer-badge" style={{ margin: '8px 16px' }}>
         <span className="disclaimer-badge-icon">⚕️</span>
-        <p>{HEALTH_DISCLAIMER}{' '}
+        <p>{t('results.healthDisclaimer')}{' '}
           {onViewReferences && (
             <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'var(--font)' }}>
-              Sources &amp; References
+              {t('results.sourcesRefs')}
             </button>
           )}
         </p>
@@ -443,20 +453,20 @@ export default function ResultsScreen({
           onClick={handleSave}
           disabled={saved || saving}
         >
-          {saving ? <><div className="spinner" /> Saving…</> : saved ? '✓ Recipe Saved' : '💾 Save Recipe'}
+          {saving ? <><div className="spinner" /> {t('results.saving')}</> : saved ? t('results.saved') : t('results.save')}
         </button>
 
         <div className="btn-row">
           <button className="btn btn-outline" onClick={onShoppingList}>
-            🛒 Shopping List
+            {t('results.shoppingList')}
           </button>
           <button className="btn btn-outline" onClick={handleShare}>
-            {copied ? '✓ Copied!' : shareUrl ? '🔗 Copy Link' : '↑ Share'}
+            {copied ? t('results.copiedBtn') : shareUrl ? t('results.copyLinkBtn') : t('results.shareBtn')}
           </button>
         </div>
 
         <button className="btn btn-ghost" onClick={onStartOver}>
-          ← Transform Another Recipe
+          {t('results.another')}
         </button>
 
         <button
@@ -464,20 +474,20 @@ export default function ResultsScreen({
           onClick={() => setShowReport(true)}
           style={{ color: 'var(--text-muted)', fontSize: 13 }}
         >
-          ⚠️ Report this Recipe
+          {t('results.report')}
         </button>
       </div>
 
       {showReport && (
         <ReportRecipeModal
-          recipeName={transformedRecipe?.name || 'Transformed Recipe'}
+          recipeName={transformedRecipe?.name || t('results.defaultName')}
           recipeId={result?.id != null ? String(result.id) : ''}
           onClose={() => setShowReport(false)}
         />
       )}
 
       <div className="footer-disclaimer">
-        <p>Old2New is for informational purposes only. Not medical advice. Consult your physician before changing your diet.</p>
+        <p>{t('results.footer')}</p>
       </div>
     </div>
   )

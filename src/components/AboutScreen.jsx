@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MARKETING_CONSENT_LABEL } from '../marketingConsent'
+import { useI18n } from '../i18n/index.jsx'
+import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 import { supabase } from '../supabase'
 import { apiUrl } from '../apiBase'
 import { requestAccountDeletion } from '../deleteAccount'
 import SourcesLink from './shared/SourcesLink.jsx'
 import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
-import { HEALTH_DISCLAIMER, SHORT_DISCLAIMER } from '../healthDisclaimer.js'
-import { PLAN_DISPLAY_NAMES } from '../iap/products.js'
+import { planDisplayName } from '../iap/products.js'
 
 // Apple Guideline 5.1.1(v): account deletion must be initiated and completed
 // in-app. This is an in-app confirmation modal (NOT window.confirm/alert, which
@@ -15,6 +15,7 @@ import { PLAN_DISPLAY_NAMES } from '../iap/products.js'
 // requires an explicit confirm, shows progress and any error inline, and never
 // leaves the user unsure whether deletion happened.
 function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription, hasGoogleSubscription }) {
+  const { t } = useI18n()
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
 
@@ -29,7 +30,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
       })
       onConfirmed()
     } catch (e) {
-      setError(`${e.message} You can also email admin@old2new.app.`)
+      setError(t('account.del.error', { message: e.message }))
       setDeleting(false)
     }
   }
@@ -41,7 +42,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Delete account confirmation"
+      aria-label={t('account.del.aria')}
       style={{
         position: 'fixed', inset: 0, zIndex: 2000,
         background: 'rgba(0,0,0,0.5)',
@@ -59,28 +60,28 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
       >
         <div style={{ fontSize: 40, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
         <h3 style={{ fontSize: 19, fontWeight: 800, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 12px' }}>
-          Delete your account?
+          {t('account.del.title')}
         </h3>
         <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 8px' }}>
-          This permanently deletes the Old2New account for <strong>{email}</strong>, including:
+          {t('account.del.introBefore')}<strong>{email}</strong>{t('account.del.introAfter')}
         </p>
         <ul style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 14px', paddingLeft: 20 }}>
-          <li>Your saved recipes</li>
-          <li>Your dietary preferences and settings</li>
-          <li>Any Plus or Premium plan purchased on old2new.app (cancelled automatically)</li>
+          <li>{t('account.del.item1')}</li>
+          <li>{t('account.del.item2')}</li>
+          <li>{t('account.del.item3')}</li>
         </ul>
         {hasAppleSubscription && (
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
-            <strong>Apple subscription:</strong> deleting your account does not cancel a subscription billed through Apple. Cancel it in Settings → Apple Account → Subscriptions (or via Manage Subscription on the Pricing screen) so you are not billed again.
+            <strong>{t('account.del.appleLabel')}</strong> {t('account.del.appleBody')}
           </p>
         )}
         {hasGoogleSubscription && (
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
-            <strong>Google Play subscription:</strong> deleting your account does not cancel a subscription billed through Google Play. Cancel it in the Google Play app under Payments &amp; subscriptions → Subscriptions (or via Manage Subscription on the Pricing screen) so you are not billed again.
+            <strong>{t('account.del.googleLabel')}</strong> {t('account.del.googleBody')}
           </p>
         )}
         <p style={{ fontSize: 13, color: 'var(--red)', fontWeight: 600, lineHeight: 1.5, margin: '0 0 18px' }}>
-          This cannot be undone.
+          {t('account.del.cannotUndo')}
         </p>
 
         {error && (
@@ -98,7 +99,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
             cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.7 : 1,
           }}
         >
-          {deleting ? 'Deleting your account…' : 'Permanently delete my account'}
+          {deleting ? t('account.del.deleting') : t('account.del.confirm')}
         </button>
         <button
           onClick={onCancel}
@@ -109,7 +110,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
             fontSize: 15, fontWeight: 600, cursor: deleting ? 'default' : 'pointer',
           }}
         >
-          Cancel
+          {t('account.del.cancel')}
         </button>
       </div>
     </div>,
@@ -118,14 +119,15 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
 }
 
 const PREF_OPTIONS = [
-  { key: 'noPork',     label: 'No Pork',     icon: '🐷', desc: 'Excludes all pork & pork products' },
-  { key: 'vegan',      label: 'Vegan',        icon: '🌱', desc: 'No animal products of any kind' },
-  { key: 'dairyFree',  label: 'Dairy Free',   icon: '🥛', desc: 'No milk, cheese, butter, or cream' },
-  { key: 'glutenFree', label: 'Gluten Free',  icon: '🌾', desc: 'No wheat, barley, or rye' },
-  { key: 'noNuts',     label: 'No Nuts',      icon: '🥜', desc: 'Excludes nuts and nut products — always check labels; not a guarantee against cross-contamination' },
+  { key: 'noPork',     label: 'account.pref.noPork',     icon: '🐷', desc: 'account.pref.noPork.desc' },
+  { key: 'vegan',      label: 'account.pref.vegan',      icon: '🌱', desc: 'account.pref.vegan.desc' },
+  { key: 'dairyFree',  label: 'account.pref.dairyFree',  icon: '🥛', desc: 'account.pref.dairyFree.desc' },
+  { key: 'glutenFree', label: 'account.pref.glutenFree', icon: '🌾', desc: 'account.pref.glutenFree.desc' },
+  { key: 'noNuts',     label: 'account.pref.noNuts',     icon: '🥜', desc: 'account.pref.noNuts.desc' },
 ]
 
 function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
+  const { t } = useI18n()
   const [prefs, setPrefs] = useState({
     noPork: false, vegan: false, dairyFree: false, glutenFree: false, noNuts: false, custom: '',
     ...dietaryPreferences,
@@ -145,9 +147,9 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
 
   return (
     <div className="about-section">
-      <h3>Dietary Preferences</h3>
+      <h3>{t('account.prefs.title')}</h3>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
-        These restrictions auto-apply to every recipe transformation.
+        {t('account.prefs.intro')}
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
@@ -169,8 +171,8 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
             />
             <span style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{label}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{desc}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{t(label)}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t(desc)}</div>
             </div>
           </label>
         ))}
@@ -178,13 +180,13 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
 
       <div style={{ marginBottom: 12 }}>
         <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
-          Custom restriction (optional)
+          {t('account.prefs.custom')}
         </label>
         <input
           type="text"
           value={prefs.custom || ''}
           onChange={e => { setPrefs(prev => ({ ...prev, custom: e.target.value })); setSaved(false) }}
-          placeholder="e.g. No shellfish, no soy..."
+          placeholder={t('account.prefs.customPlaceholder')}
           style={{
             width: '100%', padding: '10px 12px', fontSize: 14,
             border: '1px solid var(--gray-200)', borderRadius: 10,
@@ -199,16 +201,17 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
         className="btn btn-primary"
         style={{ width: '100%', fontSize: 14 }}
       >
-        {saved ? 'Saved! ✓' : 'Save Preferences'}
+        {saved ? t('account.prefs.saved') : t('account.prefs.save')}
       </button>
     </div>
   )
 }
 
 function MarketingConsentSection({ marketingEmailConsent, onSave }) {
+  const { t } = useI18n()
   return (
     <div className="about-section">
-      <h3>Email Preferences</h3>
+      <h3>{t('account.email.title')}</h3>
       <label
         style={{
           display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px',
@@ -224,43 +227,29 @@ function MarketingConsentSection({ marketingEmailConsent, onSave }) {
           style={{ width: 18, height: 18, accentColor: 'var(--green)', cursor: 'pointer', flexShrink: 0 }}
         />
         <span style={{ fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.5 }}>
-          {MARKETING_CONSENT_LABEL}
+          {t('legal.marketingConsentLabel')}
         </span>
       </label>
       <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>
-        You can turn this off anytime.
+        {t('account.email.off')}
       </p>
     </div>
   )
 }
 
 const STEPS = [
-  {
-    n: '1',
-    icon: '📋',
-    title: 'Paste or type your recipe',
-    desc: 'Enter a full recipe with ingredients, or just type a dish name like "Chicken Alfredo" — Old2New handles both.',
-  },
-  {
-    n: '2',
-    icon: '🎯',
-    title: 'Choose your diet preferences',
-    desc: 'Select from GLP-1, Keto, Mediterranean, High Protein, Low Sugar, Low Calorie, or Diabetic Friendly.',
-  },
-  {
-    n: '3',
-    icon: '✨',
-    title: 'Get your fixed recipe',
-    desc: 'Receive a fully transformed recipe with smart ingredient swaps, calorie comparison, macros, and a shopping list.',
-  },
+  { n: '1', icon: '📋', title: 'account.step1.title', desc: 'account.step1.desc' },
+  { n: '2', icon: '🎯', title: 'account.step2.title', desc: 'account.step2.desc' },
+  { n: '3', icon: '✨', title: 'account.step3.title', desc: 'account.step3.desc' },
 ]
 
 const DIETS = [
-  '💊 GLP-1 Friendly', '🥑 Keto', '🫒 Mediterranean',
-  '💪 High Protein', '🍬 Low Sugar', '🔥 Low Calorie', '❤️ Diabetic Friendly',
+  'account.diet.glp1', 'account.diet.keto', 'account.diet.med',
+  'account.diet.protein', 'account.diet.sugar', 'account.diet.calorie', 'account.diet.diabetic',
 ]
 
 export default function AboutScreen({ user, onLogout, signingOut = false, onAccountDeleted, dietaryPreferences, onSavePreferences, marketingEmailConsent, onSaveMarketingConsent, onViewReferences, subscription }) {
+  const { t } = useI18n()
   // App Store rule 5.1.1(v): account deletion is initiated and completed in-app
   // via an in-app confirmation modal (see DeleteAccountModal).
   const [showDeleteModal, setShowDeleteModal] = useState(false)
@@ -286,27 +275,36 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
       <div className="about-hero">
         <div className="about-logo">🌿</div>
         <div className="about-name">Old<span style={{color:'var(--amber)'}}>2</span><span style={{color:'var(--green)'}}>New</span></div>
-        <div className="about-version">Version 1.0</div>
+        <div className="about-version">{t('account.version')}</div>
+      </div>
+
+      <div className="about-content" style={{ paddingBottom: 0 }}>
+        {/* Language / Idioma */}
+        <div className="about-section" data-testid="settings-language">
+          <h3>{t('language.settingsLabel')}</h3>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
+            {t('language.settingsHint')}
+          </p>
+          <LanguageSwitcher label={false} testId="language-switcher-settings" />
+        </div>
       </div>
 
       <div className="about-content">
 
         {/* What is Old2New */}
         <div className="about-section">
-          <h3>What is Old2New?</h3>
+          <h3>{t('account.about.title')}</h3>
           <p>
-            Old2New is a recipe transformation app that helps transform your favorite recipes into healthier versions — without losing the flavor or comfort you love.
+            {t('account.about.p1')}
           </p>
           <p style={{ marginTop: 10 }}>
-            Whether you're eating in a GLP-1-friendly way, following a keto lifestyle,
-            eating Mediterranean, or just trying to eat a little cleaner — Old2New adapts any recipe to
-            match your goals in seconds. It describes what a recipe contains; it does not give medical advice.
+            {t('account.about.p2')}
           </p>
         </div>
 
         {/* How it works */}
         <div className="about-section">
-          <h3>How It Works</h3>
+          <h3>{t('account.how.title')}</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4 }}>
             {STEPS.map((s) => (
               <div key={s.n} style={{
@@ -326,10 +324,10 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
                 </div>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
-                    {s.icon} {s.title}
+                    {s.icon} {t(s.title)}
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    {s.desc}
+                    {t(s.desc)}
                   </div>
                 </div>
               </div>
@@ -340,11 +338,11 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {/* Supported Diets */}
         <div className="about-section">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <h3 style={{ margin: 0 }}>Supported Diets</h3>
+            <h3 style={{ margin: 0 }}>{t('account.diets.title')}</h3>
             <SourcesLink
               compact
-              label="What these mean · Sources"
-              title="Transformation goals"
+              label={t('account.diets.sourcesLabel')}
+              title={t('account.diets.sourcesTitle')}
               topics={topicsForGoals(HEALTH_GOALS.map(g => g.id))}
               intro={HEALTH_GOALS.map(g => `${g.icon} ${g.id}: ${g.definition}`).join('\n\n')}
               onViewAll={onViewReferences}
@@ -352,48 +350,43 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {DIETS.map(d => (
-              <span key={d} className="badge badge-green" style={{ fontSize: 13, padding: '5px 12px' }}>{d}</span>
+              <span key={d} className="badge badge-green" style={{ fontSize: 13, padding: '5px 12px' }}>{t(d)}</span>
             ))}
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
-            Each goal describes the eating pattern Old2New applies to your recipe — ingredient characteristics, not medical outcomes.
+            {t('account.diets.note')}
           </p>
         </div>
 
         {/* Sources & References */}
         {onViewReferences && (
           <div className="about-section">
-            <h3>📚 Sources &amp; References</h3>
+            <h3>{t('account.refs.title')}</h3>
             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-              Every nutrition statement and estimate in Old2New points to an authoritative source (USDA, FDA, NIH, CDC, professional bodies, peer-reviewed research), and the References library explains how nutrition values are estimated.
+              {t('account.refs.body')}
             </p>
             <button className="btn btn-outline" style={{ width: '100%', marginTop: 10 }} onClick={onViewReferences}>
-              Open Sources &amp; References
+              {t('account.refs.open')}
             </button>
           </div>
         )}
 
         {/* Health Disclaimer */}
         <div className="about-section">
-          <h3>⚕️ Health Disclaimer</h3>
+          <h3>{t('account.health.title')}</h3>
           <div className="about-legal">
-            <p><strong>{HEALTH_DISCLAIMER}</strong></p>
+            <p><strong>{t('legal.healthDisclaimer')}</strong></p>
             <p>
-              We are not doctors, dietitians, or medical professionals. Recipes, ingredient swaps and
-              nutrition figures are generated by AI; calories and macros are per-serving estimates,
-              not measurements. Always consult your physician or registered dietitian before making
-              dietary changes, especially if you are taking GLP-1 medications (Ozempic, Wegovy, Mounjaro),
-              have diabetes or food allergies, or are managing any chronic health condition.
+              {t('account.health.body')}
             </p>
           </div>
         </div>
 
         {/* Privacy */}
         <div className="about-section">
-          <h3>Privacy</h3>
+          <h3>{t('account.privacy.title')}</h3>
           <p>
-            Your saved recipes are stored securely in your account. Recipe text is sent to the Claude AI API solely
-            for transformation — it is not retained or used for training. We do not sell your data.
+            {t('account.privacy.body')}
           </p>
         </div>
 
@@ -416,34 +409,34 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {/* Subscription (iOS: Apple In-App Purchase) */}
         {user && subscription && (
           <div className="about-section">
-            <h3>Subscription</h3>
+            <h3>{t('account.sub.title')}</h3>
             <div style={{ padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Current plan</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.sub.current')}</div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--green-dark)', marginTop: 2 }}>
-                {PLAN_DISPLAY_NAMES[subscription.plan] || 'Free'}
+                {planDisplayName(subscription.plan, t)}
               </div>
               {subscription.plan !== 'free' && subscription.source === 'stripe' && (
                 <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-                  Purchased on old2new.app. Your plan works here too.
+                  {t('account.sub.stripe')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'manual' && (
                 <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
-                  Complimentary plan. Nothing to purchase or manage here.
+                  {t('account.sub.manual')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'apple' && (
                 <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {subscription.store === 'google'
-                    ? 'Billed through Apple. Your plan works here too; manage it on your iPhone or iPad.'
-                    : 'Billed through your Apple Account. Renews monthly until cancelled in Settings → Apple Account → Subscriptions.'}
+                    ? t('account.sub.apple.onGoogle')
+                    : t('account.sub.apple')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'google' && (
                 <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {subscription.store === 'apple'
-                    ? 'Billed through Google Play. Your plan works here too; manage it in the Google Play app on your Android device.'
-                    : 'Billed through Google Play. Renews monthly until cancelled in the Google Play app under Payments & subscriptions → Subscriptions.'}
+                    ? t('account.sub.google.onApple')
+                    : t('account.sub.google')}
                 </p>
               )}
               {subscription.message && (
@@ -452,14 +445,14 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
               {subscription.plan === 'free' && subscription.onViewPlans && (
-                <button className="btn btn-primary" style={{ width: '100%' }} onClick={subscription.onViewPlans}>See Plus &amp; Premium plans</button>
+                <button className="btn btn-primary" style={{ width: '100%' }} onClick={subscription.onViewPlans}>{t('account.sub.seePlans')}</button>
               )}
               {(subscription.source === 'apple' || subscription.source === 'google') && subscription.onManage && (
-                <button className="btn btn-outline" style={{ width: '100%' }} onClick={subscription.onManage}>Manage Subscription</button>
+                <button className="btn btn-outline" style={{ width: '100%' }} onClick={subscription.onManage}>{t('account.sub.manage')}</button>
               )}
               {subscription.onRestore && (
                 <button className="btn btn-ghost" style={{ width: '100%' }} onClick={subscription.onRestore} disabled={subscription.busy}>
-                  {subscription.busy ? 'Restoring…' : 'Restore Purchases'}
+                  {subscription.busy ? t('account.sub.restoring') : t('account.sub.restore')}
                 </button>
               )}
             </div>
@@ -469,10 +462,10 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {/* Account */}
         {user && (
           <div className="about-section">
-            <h3>Account</h3>
+            <h3>{t('account.acct.title')}</h3>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Signed in as</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.acct.signedInAs')}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{user.email}</div>
               </div>
               <button
@@ -488,27 +481,27 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
                   touchAction: 'manipulation', flexShrink: 0, fontFamily: 'var(--font)',
                 }}
               >
-                {signingOut ? 'Signing out…' : 'Sign Out'}
+                {signingOut ? t('account.acct.signingOut') : t('account.acct.signOut')}
               </button>
             </div>
             <button
               onClick={() => setShowDeleteModal(true)}
               style={{ marginTop: 12, width: '100%', background: 'none', color: 'var(--red)', border: '1px solid var(--red)', borderRadius: 10, padding: '11px 14px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
             >
-              Delete Account
+              {t('account.acct.delete')}
             </button>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
-              Permanently deletes your account and all associated data. This cannot be undone.
+              {t('account.acct.deleteNote')}
             </p>
           </div>
         )}
 
         {/* Contact */}
         <div className="about-section">
-          <h3>Contact</h3>
+          <h3>{t('account.contact.title')}</h3>
           <div className="about-contact">
             <p>
-              Questions, feedback, or partnership inquiries?
+              {t('account.contact.body')}
             </p>
             <a
               href="mailto:admin@old2new.app"
@@ -526,7 +519,7 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
               ✉️ admin@old2new.app
             </a>
             <p style={{ marginTop: 14, color: 'var(--text-muted)', fontSize: 13 }}>
-              Old2New is an independent app and is not affiliated with any food brand or company.
+              {t('account.contact.independent')}
             </p>
           </div>
         </div>
@@ -534,7 +527,7 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
       </div>
 
       <div className="footer-disclaimer">
-        <p>{SHORT_DISCLAIMER}</p>
+        <p>{t('legal.shortDisclaimer')}</p>
       </div>
 
       {showDeleteModal && user && (

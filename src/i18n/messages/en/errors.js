@@ -1,0 +1,18 @@
+export default {
+  "errors.signInAgainRetry": "Please sign in again and retry.",
+  "errors.network": "Network error. Check your connection and try again.",
+  "errors.requestFailed": "Request failed ({status}).",
+  "errors.signInAgainContinue": "Please sign in again to continue.",
+  "errors.verifyServer.apple": "We could not confirm your subscription with our server just now. Any purchase is safe with Apple and your plan will update automatically; you can also tap Restore Purchases in a moment.",
+  "errors.verifyServer.google": "We could not confirm your subscription with our server just now. Any purchase is safe with Google Play and your plan will update automatically; you can also tap Restore Purchases in a moment.",
+  "errors.verifyFailed": "Verification failed. Please try again.",
+  "errors.unknownPlan": "Unknown plan",
+  "errors.googleBillingUnavailable": "Google Play Billing is not available in this app.",
+  "errors.purchaseCancelled": "Purchase cancelled",
+  "errors.purchasePendingApple": "Your purchase is waiting for approval. Your plan will update once it is approved.",
+  "errors.purchasePendingGoogle": "Your purchase is waiting for Google Play to confirm payment. Your plan will update automatically once it is complete.",
+  "errors.boundary.title": "Something went wrong",
+  "errors.boundary.fallback": "An unexpected error occurred.",
+  "errors.boundary.console": "Check the browser console for details.",
+  "errors.boundary.reload": "Reload App",
+}

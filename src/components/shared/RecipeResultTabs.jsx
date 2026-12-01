@@ -3,12 +3,12 @@ import { MacroBar, MACRO_COLORS } from './MacroBar.jsx'
 import { isPlaceholder } from '../../data/publicRecipes.js'
 import SourcesLink from './SourcesLink.jsx'
 import { topicsForGoals } from '../../data/healthGoals.js'
-import { HEALTH_DISCLAIMER } from '../../healthDisclaimer.js'
+import { useI18n } from '../../i18n/index.jsx'
 
 const TABS = [
-  { id: 'recipe', label: 'Recipe', icon: '📋' },
-  { id: 'swaps', label: 'Swaps', icon: '🔄' },
-  { id: 'macros', label: 'Macros', icon: '📊' },
+  { id: 'recipe', labelKey: 'results.tab.recipe', icon: '📋' },
+  { id: 'swaps', labelKey: 'results.tab.swaps', icon: '🔄' },
+  { id: 'macros', labelKey: 'results.tab.macros', icon: '📊' },
 ]
 
 // Read-only public counterpart to the tab section of ResultsScreen.jsx.
@@ -20,6 +20,7 @@ const TABS = [
 // keyboard arrow/Enter navigation), which the original screen doesn't need
 // since it's already inside an app shell rather than a public page.
 export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences }) {
+  const { t } = useI18n()
   const [activeTab, setActiveTab] = useState('recipe')
   const sourceTopics = topicsForGoals(recipe.healthGoals || (recipe.healthGoal ? [recipe.healthGoal] : []))
   const tabRefs = useRef({})
@@ -36,7 +37,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
   const focusTab = (id) => tabRefs.current[id]?.focus()
 
   const handleKeyDown = (e) => {
-    const idx = TABS.findIndex(t => t.id === activeTab)
+    const idx = TABS.findIndex(tb => tb.id === activeTab)
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
       const dir = e.key === 'ArrowRight' ? 1 : -1
@@ -59,7 +60,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
       {/* Tabs */}
       <div
         role="tablist"
-        aria-label="Recipe details"
+        aria-label={t('results.tabsAria')}
         style={{ display: 'flex', borderBottom: '1px solid var(--gray-200)', background: 'white' }}
         onKeyDown={handleKeyDown}
       >
@@ -81,7 +82,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
               marginBottom: -1, transition: 'all 0.15s',
             }}
           >
-            {tab.icon} {tab.label}
+            {tab.icon} {t(tab.labelKey)}
           </button>
         ))}
       </div>
@@ -98,20 +99,20 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             <div style={{ display: 'flex', gap: 16, padding: '14px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.servings || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>SERVINGS</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.prepTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>PREP</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.cookTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>COOK</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
               </div>
             </div>
 
             <div className="recipe-section">
-              <p className="section-title">🛒 Ingredients</p>
+              <p className="section-title">🛒 {t('results.ingredients')}</p>
               {ingredientsReady ? (
                 <div className="ingredient-list">
                   {recipe.ingredients.map((ing, i) => (
@@ -136,7 +137,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             </div>
 
             <div className="recipe-section">
-              <p className="section-title">👨‍🍳 Instructions</p>
+              <p className="section-title">👨‍🍳 {t('results.instructions')}</p>
               {instructionsReady ? (
                 <div className="instructions-list">
                   {recipe.instructions.map((step, i) => (
@@ -153,15 +154,15 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
 
             <div className="disclaimer-badge" style={{ margin: '8px 16px' }}>
               <span className="disclaimer-badge-icon">⚕️</span>
-              <p>{HEALTH_DISCLAIMER}</p>
+              <p>{t('results.healthDisclaimer')}</p>
             </div>
 
             <div style={{ padding: '4px 16px 16px' }}>
               <button className="btn btn-outline" style={{ width: '100%' }} onClick={onSignUp}>
-                🛒 Create a Shopping List
+                🛒 {t('results.createShopping')}
               </button>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8 }}>
-                Free account required to build and save shopping lists.
+                {t('results.freeAccount')}
               </p>
             </div>
           </div>
@@ -177,7 +178,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
       >
         <div className="animate-in">
             <div className="section" style={{ padding: '16px 16px 0' }}>
-              <p className="section-label">Ingredient Swaps</p>
+              <p className="section-label">{t('results.swapsLabel')}</p>
               {swapsReady ? (
                 <div className="swaps-list">
                   {recipe.swaps.map((swap, i) => (
@@ -201,9 +202,9 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             <div className="section" style={{ padding: '16px' }}>
               {/* Stacked (not right-aligned) so the control never sits under the
                   quick-view modal's sticky close button. */}
-              <p className="section-title" style={{ marginBottom: 6 }}>💡 Why These Swaps</p>
+              <p className="section-title" style={{ marginBottom: 6 }}>💡 {t('results.whySwaps')}</p>
               <div style={{ marginBottom: 8 }}>
-                <SourcesLink compact topics={sourceTopics} title="Sources for this transformation" intro="The general nutrition guidance behind this recipe's goal. The text describes ingredient characteristics; it is not medical advice." onViewAll={onViewReferences} />
+                <SourcesLink compact topics={sourceTopics} title={t('results.sourcesTitleRecipe')} intro={t('results.sourcesIntroRecipe')} onViewAll={onViewReferences} />
               </div>
               {whyReady ? (
                 <div className="why-box">{recipe.whyTheseSwaps}</div>
@@ -212,7 +213,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
               )}
               <div className="disclaimer-badge" style={{ margin: '14px 0 0' }}>
                 <span className="disclaimer-badge-icon">⚠️</span>
-                <p>{HEALTH_DISCLAIMER}</p>
+                <p>{t('results.healthDisclaimer')}</p>
               </div>
             </div>
           </div>
@@ -234,26 +235,26 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--gray-700)' }}>{recipe.caloriesBefore}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>BEFORE (cal, est.)</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
                       </div>
                       <div style={{ fontSize: 24, color: 'var(--green)', alignSelf: 'center', fontWeight: 800 }}>→</div>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--green-dark)' }}>{recipe.caloriesAfter}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>AFTER (cal, est.)</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
                       </div>
                     </div>
                   </div>
                 )}
                 <div className="section" style={{ marginTop: 8, padding: '0 16px' }}>
-                  <p className="section-label" style={{ marginBottom: 6 }}>Gray = Before · Colored = After (estimated values)</p>
+                  <p className="section-label" style={{ marginBottom: 6 }}>{t('results.legendEst')}</p>
                   <div style={{ marginBottom: 10 }}>
-                    <SourcesLink compact label="How we estimate · Sources" title="How nutrition values are estimated" topics={['nutrition-estimates']} showMethodology onViewAll={onViewReferences} />
+                    <SourcesLink compact label={t('results.howSources')} title={t('results.howTitle')} topics={['nutrition-estimates']} showMethodology onViewAll={onViewReferences} />
                   </div>
                   <div className="macros-grid">
-                    <MacroBar label="Protein" before={recipe.macrosBefore.protein || 0} after={recipe.macrosAfter.protein || 0} color={MACRO_COLORS.protein} />
-                    <MacroBar label="Carbs" before={recipe.macrosBefore.carbs || 0} after={recipe.macrosAfter.carbs || 0} color={MACRO_COLORS.carbs} />
-                    <MacroBar label="Fat" before={recipe.macrosBefore.fat || 0} after={recipe.macrosAfter.fat || 0} color={MACRO_COLORS.fat} />
-                    <MacroBar label="Fiber" before={recipe.macrosBefore.fiber || 0} after={recipe.macrosAfter.fiber || 0} color={MACRO_COLORS.fiber} />
+                    <MacroBar label={t('results.macro.protein')} before={recipe.macrosBefore.protein || 0} after={recipe.macrosAfter.protein || 0} color={MACRO_COLORS.protein} />
+                    <MacroBar label={t('results.macro.carbs')} before={recipe.macrosBefore.carbs || 0} after={recipe.macrosAfter.carbs || 0} color={MACRO_COLORS.carbs} />
+                    <MacroBar label={t('results.macro.fat')} before={recipe.macrosBefore.fat || 0} after={recipe.macrosAfter.fat || 0} color={MACRO_COLORS.fat} />
+                    <MacroBar label={t('results.macro.fiber')} before={recipe.macrosBefore.fiber || 0} after={recipe.macrosAfter.fiber || 0} color={MACRO_COLORS.fiber} />
                   </div>
                 </div>
               </>
@@ -262,7 +263,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             )}
             <div className="disclaimer-badge" style={{ margin: '16px' }}>
               <span className="disclaimer-badge-icon">⚠️</span>
-              <p>All values are per-serving estimates, not measurements. {HEALTH_DISCLAIMER}</p>
+              <p>{t('results.perServing')} {t('results.healthDisclaimer')}</p>
             </div>
           </div>
       </div>
@@ -271,12 +272,13 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
 }
 
 function ComingSoon() {
+  const { t } = useI18n()
   return (
     <div style={{
       padding: '18px 16px', background: 'var(--gray-50)', border: '1px dashed var(--gray-300)',
       borderRadius: 'var(--radius-sm)', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6,
     }}>
-      Full recipe content for this transformation is being finalized — check back soon.
+      {t('results.comingSoon')}
     </div>
   )
 }

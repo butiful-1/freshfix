@@ -50,3 +50,12 @@ export function productForPlan(plan) {
 
 // Customer-facing label for an internal plan value.
 export const PLAN_DISPLAY_NAMES = { free: 'Free', wellness: 'Plus', family: 'Premium' }
+
+// Localized customer-facing label for an internal plan value.
+// `t` is the function from useI18n(); falls back to the English table.
+export function planDisplayName(plan, t) {
+  if (!t) return PLAN_DISPLAY_NAMES[plan]
+  if (plan === 'wellness') return t('pricing.plan.plus')
+  if (plan === 'family') return t('pricing.plan.premium')
+  return t('pricing.plan.free')
+}

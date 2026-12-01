@@ -4,7 +4,7 @@ import { supabase } from './supabase'
 import { MARKETING_CONSENT_VERSION } from './marketingConsent'
 import { App as CapacitorApp } from '@capacitor/app'
 import { isNativeApp, NATIVE_AUTH_SCHEME, closeNativeBrowser } from './authRedirect'
-import { signOutToastMessage } from './signOutToast'
+import { signOutToastMessage, ACCOUNT_DELETED_MESSAGE } from './signOutToast'
 import { signOutFast } from './signOut'
 import { decideAuthAction, isPublicPath } from './authState'
 import { isIOSNative } from './platform'
@@ -21,7 +21,7 @@ import LoginScreen from './components/LoginScreen'
 import DisclaimerPopup from './components/DisclaimerPopup'
 import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
-import { loadRecipeLanguage, saveRecipeLanguage } from './recipeLanguage.js'
+import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
 import ResultsScreen from './components/ResultsScreen'
 import ShoppingListScreen from './components/ShoppingListScreen'
@@ -110,9 +110,9 @@ export default function App() {
   const [recipeInput, setRecipeInput]     = useState('')
   const [selectedDiets, setSelectedDiets] = useState([])
   const [healthGoal, setHealthGoal] = useState('')
-  // Recipe language ('en' | 'es'), remembered for the next recipe.
-  const [recipeLanguage, setRecipeLanguageState] = useState(() => loadRecipeLanguage())
-  const setRecipeLanguage = (lang) => setRecipeLanguageState(saveRecipeLanguage(lang))
+  // One app-wide language (English / Español), shared with the recipe request.
+  const { lang: recipeLanguage, setLang: setRecipeLanguage, t } = useI18n()
+  const lang = recipeLanguage
   // Image status for the CURRENT recipe: { id, status: 'loading' | 'failed' }.
   // Kept apart from the recipe so an image failure never touches recipe text.
   const [imageState, setImageState] = useState({ id: null, status: 'idle' })
@@ -229,7 +229,7 @@ export default function App() {
     if (!isLoading) return
     const safety = setTimeout(() => {
       setIsLoading(false)
-      setError('Something went wrong. Please try again.')
+      setError(t('common.somethingWrong'))
     }, 45000)
     return () => clearTimeout(safety)
   }, [isLoading])
@@ -546,10 +546,10 @@ export default function App() {
   // ── In-app store (Apple / Google Play): products, launch/resume entitlement sync, live updates ──
   useEffect(() => {
     if (!storeIAP) return
-    const storeName = storeIAP === 'apple' ? 'the App Store' : 'Google Play'
+    const storeName = storeIAP === 'apple' ? t('common.storeApple') : t('common.storeGoogle')
     store.loadProducts()
-      .then(p => { setAppleProducts(p); if (!p.length) setAppleProductsError('Subscriptions are not available right now. Please try again later.') })
-      .catch(e => { console.error('[iap] products:', e.message); setAppleProductsError(`Could not load subscription prices from ${storeName}. Please try again later.`) })
+      .then(p => { setAppleProducts(p); if (!p.length) setAppleProductsError(t('common.subscriptionsUnavailable')) })
+      .catch(e => { console.error('[iap] products:', e.message); setAppleProductsError(t('common.pricesLoadFailed', { store: storeName })) })
   }, [storeIAP]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -695,14 +695,14 @@ export default function App() {
           } catch {}
           const expired = err.message.toLowerCase().includes('expired') || err.message.toLowerCase().includes('invalid')
           setCallbackError(expired
-            ? 'This confirmation link has expired or was already used. Please sign in — your email may already be verified.'
-            : `Verification failed: ${err.message}`)
+            ? t('common.linkExpiredConfirm')
+            : t('common.verificationFailedWith', { message: err.message }))
           setCallbackStatus('error')
         }
       })()
     } else if (path === '/' && params.get('login') === 'verified') {
       // Arrived here after email verification succeeded but session wasn't created
-      localStorage.setItem('old2new_login_hint', 'Your email has been verified. Please sign in to continue.')
+      localStorage.setItem('old2new_login_hint', t('common.emailVerifiedHint'))
       window.history.replaceState({}, '', '/')
       setScreen('login')
     } else if (path === '/' && params.get('login') === 'reset') {
@@ -796,8 +796,8 @@ export default function App() {
           } catch {}
           const expired = err.message.toLowerCase().includes('expired') || err.message.toLowerCase().includes('invalid')
           setCallbackError(expired
-            ? 'This sign-in link has expired or was already used. Please try signing in again.'
-            : `Sign-in failed: ${err.message}`)
+            ? t('common.linkExpiredSignIn')
+            : t('common.signInFailedWith', { message: err.message }))
           setCallbackStatus('error')
         }
       })()
@@ -852,8 +852,8 @@ export default function App() {
   const transformLimit = INTERNAL_LIMITS[user?.email?.toLowerCase()] ?? PLAN_LIMITS[plan]
 
   const handleTransform = async () => {
-    if (!recipeInput.trim()) { setError('Please enter a recipe or dish name.'); return }
-    if (selectedDiets.length === 0 && !healthGoal.trim()) { setError('Please select a diet preference or enter a health goal.'); return }
+    if (!recipeInput.trim()) { setError(t('common.enterDish')); return }
+    if (selectedDiets.length === 0 && !healthGoal.trim()) { setError(t('common.selectDiet')); return }
 
     const limit = transformLimit
     if (limit !== undefined && swapUsage.count >= limit) {
@@ -886,7 +886,7 @@ export default function App() {
         signal: controller.signal,
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to transform recipe.')
+      if (!res.ok) throw new Error(lang === 'en' ? (data.error || t('common.transformFailed')) : (res.status === 503 ? t('common.kitchenBusy') : t('common.somethingWrong')))
 
       const result = { ...data, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now() }
       setTransformResult(result)
@@ -913,11 +913,11 @@ export default function App() {
       if (transformGenerationRef.current !== generation) return
       if (err.name === 'AbortError') {
         if (isTimeoutRef.current) {
-          setError('The transformation timed out. Please check your connection and try again.')
+          setError(t('common.transformTimeout'))
         }
         // User-initiated cancel: silent — they know what they did.
       } else {
-        setError(err.message || 'Something went wrong. Please try again.')
+        setError(err.message || t('common.somethingWrong'))
       }
     } finally {
       clearTimeout(timeoutId)
@@ -982,7 +982,7 @@ export default function App() {
         })
         const syncBody = await syncRes.json()
         if (!syncRes.ok) {
-          throw new Error(syncBody.error || 'Could not safely sync the updated recipe. Please try again.')
+          throw new Error(lang === 'en' ? (syncBody.error || t('common.syncFailed')) : t('common.syncFailed'))
         }
         if (syncBody.transformedRecipe?.instructions) {
           recipeToStore.transformedRecipe = {
@@ -1102,7 +1102,7 @@ export default function App() {
 
   // Buy or switch plans through whichever store this app runs in.
   const handleApplePurchase = async (planKey) => {
-    if (!user) throw new Error('Please sign in to subscribe.')
+    if (!user) throw new Error(t('common.signInToSubscribe'))
     try {
       const result = storeIAP === 'google'
         ? await googleIap.purchasePlan(planKey)
@@ -1183,14 +1183,14 @@ export default function App() {
           {showLoadingRecovery && (
             <div style={{ marginTop: 28 }}>
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
-                Taking longer than expected.<br />Check your connection or tap below.
+                {t('common.loadingRecovery')}
               </p>
               <button
                 className="btn btn-primary"
                 style={{ fontSize: 14, padding: '10px 28px', width: 'auto' }}
                 onClick={() => setAuthChecked(true)}
               >
-                Open App →
+                {t('common.openApp')}
               </button>
             </div>
           )}
@@ -1216,7 +1216,7 @@ export default function App() {
               animation: 'fadeIn 0.2s ease',
             }}
           >
-            {signOutToastMessage({ justSignedOut, justDeletedAccount })}
+            {(() => { const m = signOutToastMessage({ justSignedOut, justDeletedAccount }); return m === ACCOUNT_DELETED_MESSAGE ? t('common.accountDeleted') : m ? t('common.signedOut') : null })()}
           </div>
         )}
       </>
@@ -1273,7 +1273,6 @@ export default function App() {
             savedRecipes={savedRecipes} onViewSaved={handleViewSaved}
             plan={plan} swapUsage={swapUsage} onUpgrade={() => { if (!isTWA || storeIAP) setScreen('pricing') }}
             transformLimit={transformLimit} dietaryPreferences={dietaryPreferences}
-            recipeLanguage={recipeLanguage} onRecipeLanguageChange={setRecipeLanguage}
             onWhatSoundsGood={() => setScreen('suggest')} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP}
             onViewReferences={goToReferences}
           />
@@ -1322,17 +1321,17 @@ export default function App() {
               <div style={{ textAlign: 'center', maxWidth: 320 }}>
                 <div style={{ fontSize: 64, marginBottom: 20, filter: 'drop-shadow(0 6px 16px rgba(34,197,94,0.4))' }}>🌿</div>
                 <h2 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 12 }}>
-                  Email Verified!
+                  {t('common.emailVerifiedTitle')}
                 </h2>
                 <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 28 }}>
-                  Your account is ready. Taking you to the app…
+                  {t('common.accountReady')}
                 </p>
                 <button
                   className="btn btn-primary"
                   style={{ width: '100%' }}
                   onClick={goToApp}
                 >
-                  Continue to Old2New →
+                  {t('common.continueToApp')}
                 </button>
               </div>
             </div>
@@ -1344,24 +1343,24 @@ export default function App() {
               <div style={{ textAlign: 'center', maxWidth: 320 }}>
                 <div style={{ fontSize: 56, marginBottom: 16 }}>⚠️</div>
                 <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>
-                  Verification failed
+                  {t('common.verificationFailedTitle')}
                 </h2>
                 <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: 28 }}>
-                  {callbackError || 'Something went wrong. Please try signing in — your email may already be verified.'}
+                  {callbackError || t('common.verificationFailedFallback')}
                 </p>
                 <button
                   className="btn btn-primary"
                   style={{ width: '100%', marginBottom: 10 }}
                   onClick={() => { inCallbackRef.current = false; setScreen('login') }}
                 >
-                  Sign In
+                  {t('common.signIn')}
                 </button>
                 <button
                   className="btn btn-ghost"
                   style={{ width: '100%' }}
                   onClick={() => { inCallbackRef.current = false; setScreen('signup') }}
                 >
-                  Sign Up Again
+                  {t('common.signUpAgain')}
                 </button>
               </div>
             </div>
@@ -1463,13 +1462,13 @@ export default function App() {
       {isLoading && (
         <div className="loading-overlay">
           <div className="loading-overlay-icon">🌿</div>
-          <h2>Transforming Recipe…</h2>
-          <p>Old2New is making smart ingredient swaps for your healthy goals</p>
+          <h2>{t('common.transforming')}</h2>
+          <p>{t('common.transformingSub')}</p>
           <div className="loading-dots"><span /><span /><span /></div>
           {showTryAgain ? (
             <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', margin: 0 }}>
-                Taking longer than expected…
+                {t('common.takingLonger')}
               </p>
               <button
                 onClick={handleTransform}
@@ -1486,7 +1485,7 @@ export default function App() {
                   boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
                 }}
               >
-                🔄 Try Again
+                {t('common.tryAgain')}
               </button>
               <button
                 onClick={handleCancelTransform}
@@ -1501,7 +1500,7 @@ export default function App() {
                   padding: '4px 12px',
                 }}
               >
-                ← Back to Recipe
+                {t('common.backToRecipe')}
               </button>
             </div>
           ) : (
@@ -1519,7 +1518,7 @@ export default function App() {
                 padding: '4px 12px',
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           )}
         </div>

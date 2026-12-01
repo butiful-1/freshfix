@@ -1,15 +1,16 @@
 import SourcesLink from './shared/SourcesLink.jsx'
 import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
-import { SHORT_DISCLAIMER } from '../healthDisclaimer.js'
+import { useI18n } from '../i18n/index.jsx'
+import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 
 const DIETS = [
-  { id: 'GLP-1 Friendly', label: 'GLP-1 Friendly', icon: '💊' },
-  { id: 'Keto', label: 'Keto', icon: '🥑' },
-  { id: 'Mediterranean', label: 'Mediterranean', icon: '🫒' },
-  { id: 'High Protein', label: 'High Protein', icon: '💪' },
-  { id: 'Low Sugar', label: 'Low Sugar', icon: '🍬' },
-  { id: 'Low Calorie', label: 'Low Calorie', icon: '🔥' },
-  { id: 'Diabetic Friendly', label: 'Diabetic Friendly', icon: '❤️' },
+  { id: 'GLP-1 Friendly', labelKey: 'diets.glp1.label', icon: '💊' },
+  { id: 'Keto', labelKey: 'diets.keto.label', icon: '🥑' },
+  { id: 'Mediterranean', labelKey: 'diets.mediterranean.label', icon: '🫒' },
+  { id: 'High Protein', labelKey: 'diets.highProtein.label', icon: '💪' },
+  { id: 'Low Sugar', labelKey: 'diets.lowSugar.label', icon: '🍬' },
+  { id: 'Low Calorie', labelKey: 'diets.lowCalorie.label', icon: '🔥' },
+  { id: 'Diabetic Friendly', labelKey: 'diets.diabetic.label', icon: '❤️' },
 ]
 
 const DIET_EMOJI = { 'GLP-1 Friendly': '💊', Keto: '🥑', Mediterranean: '🫒', 'High Protein': '💪', 'Low Sugar': '🍬', 'Low Calorie': '🔥', 'Diabetic Friendly': '❤️' }
@@ -22,10 +23,11 @@ export default function HomeScreen({
   plan, swapUsage, onUpgrade, transformLimit,
   dietaryPreferences, onWhatSoundsGood, isTWA, showUpgrade,
   healthGoal, onHealthGoalChange, onViewReferences,
-  recipeLanguage = 'en', onRecipeLanguageChange,
 }) {
   // Upgrade controls: web always; iOS native via Apple IAP (showUpgrade);
   // Android TWA never (no Play Billing).
+  const { t } = useI18n()
+  const dietLabel = id => { const d = DIETS.find(x => x.id === id); return d ? t(d.labelKey) : id }
   const canUpgrade = showUpgrade ?? !isTWA
   const canTransform = recipeInput.trim().length > 0 && (selectedDiets.length > 0 || healthGoal.trim().length > 0) && !isLoading
   const recent = savedRecipes.slice(0, 3)
@@ -48,12 +50,20 @@ export default function HomeScreen({
       </div>
 
       <div className="home-inner">
-        <p className="home-label">Transform a Recipe</p>
-        <p className="home-sub">Paste a recipe or type any dish name</p>
+        <div style={{ marginBottom: 14 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, color: '#6B7280', margin: '0 0 6px', textAlign: 'center' }}>
+            {t('language.settingsLabel')}
+          </p>
+          <LanguageSwitcher label={false} compact />
+        </div>
+
+        <p className="home-label">{t('home.transformTitle')}</p>
+        <p className="home-sub">{t('home.transformSub')}</p>
 
         <textarea
           className="home-textarea"
-          placeholder={"e.g. Chicken Alfredo\n\nor paste a full recipe with ingredients and instructions…"}
+          placeholder={t('home.recipePlaceholder')}
+          aria-label={t('home.recipeInputLabel')}
           value={recipeInput}
           onChange={e => onRecipeChange(e.target.value)}
           disabled={isLoading}
@@ -62,14 +72,14 @@ export default function HomeScreen({
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p className="diet-section-label" style={{ margin: 0 }}>
-            <span>🎯</span> How would you like to transform your recipe?
+            <span>🎯</span> {t('home.howTransform')}
           </p>
           <SourcesLink
             compact
-            label="What these mean"
-            title="Transformation goals"
+            label={t('home.whatThesMean')}
+            title={t('home.goalsTitle')}
             topics={topicsForGoals(selectedDiets.length ? selectedDiets : HEALTH_GOALS.map(g => g.id))}
-            intro={(selectedDiets.length ? HEALTH_GOALS.filter(g => selectedDiets.includes(g.id)) : HEALTH_GOALS).map(g => `${g.icon} ${g.id}: ${g.definition}`).join('\n\n')}
+            intro={(selectedDiets.length ? HEALTH_GOALS.filter(g => selectedDiets.includes(g.id)) : HEALTH_GOALS).map(g => `${g.icon} ${t(g.labelKey)}: ${t(g.definitionKey)}`).join('\n\n')}
             onViewAll={onViewReferences}
             style={{ whiteSpace: 'nowrap' }}
           />
@@ -85,23 +95,26 @@ export default function HomeScreen({
               disabled={isLoading}
             >
               <span className="diet-icon">{diet.icon}</span>
-              <span className="diet-label">{diet.label}</span>
+              <span className="diet-label">{t(diet.labelKey)}</span>
             </button>
           ))}
         </div>
 
         <label className="diet-section-label" htmlFor="health-goal-input">
-          Health Goal or Dietary Preference (Optional)
+          {t('home.goalLabel')}
         </label>
         <input
           id="health-goal-input"
           type="text"
-          placeholder="e.g. Anti-Inflammatory, Vegan, Vegetarian, Gluten-Free, Heart Healthy"
+          placeholder={t('home.goalPlaceholder')}
           value={healthGoal}
           onChange={e => onHealthGoalChange(e.target.value)}
           disabled={isLoading}
-          style={{ marginBottom: 12 }}
+          style={{ marginBottom: 6 }}
         />
+        <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 12px' }}>
+          {t('home.inputHelp')}
+        </p>
 
         {activePrefCount > 0 && (
           <div style={{
@@ -112,7 +125,7 @@ export default function HomeScreen({
           }}>
             <span>🔒</span>
             <span style={{ fontWeight: 600 }}>
-              {activePrefCount} dietary restriction{activePrefCount !== 1 ? 's' : ''} auto-applied
+              {activePrefCount === 1 ? t('home.restrictionsOne', { count: activePrefCount }) : t('home.restrictionsMany', { count: activePrefCount })}
             </span>
           </div>
         )}
@@ -136,8 +149,10 @@ export default function HomeScreen({
               <span style={{ fontSize: 16 }}>{atLimit ? '🔒' : '💡'}</span>
               <span style={{ fontSize: 13, fontWeight: 600, color: atLimit ? 'var(--red)' : 'var(--green-dark)' }}>
                 {atLimit
-                  ? `0 of ${transformLimit} Recipe Upgrades Remaining This Month`
-                  : `${swapsLeft} of ${transformLimit} Recipe Upgrade${swapsLeft !== 1 ? 's' : ''} Remaining This Month`
+                  ? t('home.remainingNone', { limit: transformLimit })
+                  : swapsLeft === 1
+                    ? t('home.remainingOne', { left: swapsLeft, limit: transformLimit })
+                    : t('home.remainingMany', { left: swapsLeft, limit: transformLimit })
                 }
               </span>
             </div>
@@ -150,27 +165,13 @@ export default function HomeScreen({
                   border: 'none', borderRadius: 10, padding: '4px 10px', cursor: 'pointer',
                 }}
               >
-                Upgrade
+                {t('home.upgrade')}
               </button>
             )}
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
-          <label style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
-            <span style={{ marginBottom: 2 }}>Recipe language</span>
-            <select
-              aria-label="Recipe language"
-              data-testid="recipe-language"
-              value={recipeLanguage}
-              onChange={e => onRecipeLanguageChange?.(e.target.value)}
-              disabled={isLoading}
-              style={{ fontSize: 14, padding: '8px 6px', borderRadius: 10, border: '1px solid var(--gray-200, #ddd)', background: 'white' }}
-            >
-              <option value="en">English</option>
-              <option value="es">Español</option>
-            </select>
-          </label>
         <button
           className="btn btn-primary transform-btn"
           style={{ flex: 1 }}
@@ -180,24 +181,24 @@ export default function HomeScreen({
           {isLoading ? (
             <>
               <div className="spinner" />
-              Transforming...
+              {t('home.transforming')}
             </>
           ) : (
-            <>🔄 Transform My Recipe</>
+            <>{t('home.transformBtn')}</>
           )}
         </button>
         </div>
 
         {selectedDiets.length === 0 && healthGoal.trim().length === 0 && recipeInput.trim().length > 0 && (
           <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>
-            Select a preference above or enter one below to continue
+            {t('home.selectPref')}
           </p>
         )}
         {atLimit && canUpgrade && (
           <p style={{ fontSize: 13, color: 'var(--red)', textAlign: 'center', marginTop: 6 }}>
-            {'Upgrade for more Recipe Upgrades →'}{' '}
+            {t('home.upgradeMore')}{' '}
             <button onClick={onUpgrade} style={{ background: 'none', border: 'none', color: 'var(--red)', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', fontSize: 13 }}>
-              View plans
+              {t('home.viewPlans')}
             </button>
           </p>
         )}
@@ -215,20 +216,20 @@ export default function HomeScreen({
             cursor: isLoading ? 'not-allowed' : 'pointer', fontFamily: 'var(--font)',
           }}
         >
-          ✨ What Sounds Good?
+          {t('home.whatSoundsGood')}
         </button>
       </div>
 
       {/* Recent swaps */}
       <div className="recent-section">
         <div className="recent-header">
-          <span className="recent-title">Recent Recipe Upgrades</span>
+          <span className="recent-title">{t('home.recentTitle')}</span>
         </div>
 
         {recent.length === 0 ? (
           <div className="empty-recent">
             <div className="empty-recent-icon">🍽️</div>
-            <p>Your transformed recipes will appear here.<br />Try your first Recipe Upgrade above!</p>
+            <p>{t('home.recentEmpty1')}<br />{t('home.recentEmpty2')}</p>
           </div>
         ) : (
           recent.map(recipe => (
@@ -244,10 +245,10 @@ export default function HomeScreen({
               </div>
               <div className="recent-card-info">
                 <div className="recent-card-name">
-                  {recipe.transformedRecipe?.name || recipe.originalName || 'Transformed Recipe'}
+                  {recipe.transformedRecipe?.name || recipe.originalName || t('home.recentFallbackName')}
                 </div>
                 <div className="recent-card-meta">
-                  {recipe.caloriesAfter} cal · {recipe.diets?.slice(0, 2).join(', ')}
+                  {t('home.calShort', { cal: recipe.caloriesAfter })} · {recipe.diets?.slice(0, 2).map(dietLabel).join(', ')}
                 </div>
               </div>
               <span className="recent-card-arrow">›</span>
@@ -257,8 +258,8 @@ export default function HomeScreen({
       </div>
 
       <div className="footer-disclaimer" style={{ marginTop: 16 }}>
-        <p>{SHORT_DISCLAIMER}{' '}
-          {onViewReferences && <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font)' }}>Sources &amp; References</button>}
+        <p>{t('legal.shortDisclaimer')}{' '}
+          {onViewReferences && <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font)' }}>{t('home.sourcesRefs')}</button>}
         </p>
       </div>
     </div>

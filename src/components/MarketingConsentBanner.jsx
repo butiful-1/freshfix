@@ -1,4 +1,4 @@
-import { MARKETING_CONSENT_BANNER_COPY, MARKETING_CONSENT_BANNER_SUBTITLE } from '../marketingConsent'
+import { useI18n } from '../i18n/index.jsx'
 
 // Purely presentational — App.jsx owns all visibility/dismissal-count logic
 // and the Supabase writes (see handleSaveMarketingConsent). Styled as a
@@ -11,10 +11,11 @@ import { MARKETING_CONSENT_BANNER_COPY, MARKETING_CONSENT_BANNER_SUBTITLE } from
 // to 3 visits); the X in the corner is the PERMANENT decline, writing
 // marketing_email_consent = false to Supabase so it never shows again.
 export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline }) {
+  const { t } = useI18n()
   return (
     <div
       role="dialog"
-      aria-label="Marketing email preferences"
+      aria-label={t('legal.banner.aria')}
       style={{
         position: 'fixed',
         left: '50%',
@@ -38,7 +39,7 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
       <button
         type="button"
         onClick={onDecline}
-        aria-label="No, don't send me marketing emails"
+        aria-label={t('legal.banner.declineAria')}
         style={{
           position: 'absolute', top: 8, right: 8,
           background: 'none', border: 'none', cursor: 'pointer',
@@ -55,13 +56,13 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
         fontSize: 14, fontWeight: 600, color: 'var(--text-primary)',
         lineHeight: 1.45, margin: '0 24px 6px 0', fontFamily: 'var(--font)',
       }}>
-        🌿 {MARKETING_CONSENT_BANNER_COPY}
+        🌿 {t('legal.marketingBannerCopy')}
       </p>
       <p style={{
         fontSize: 12.5, color: 'var(--text-muted)',
         lineHeight: 1.5, margin: '0 24px 12px 0', fontFamily: 'var(--font)',
       }}>
-        {MARKETING_CONSENT_BANNER_SUBTITLE}
+        {t('legal.marketingBannerSubtitle')}
       </p>
 
       <div style={{ display: 'flex', gap: 8 }}>
@@ -71,7 +72,7 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
           className="btn btn-primary"
           style={{ width: 'auto', minHeight: 40, padding: '10px 16px', fontSize: 13.5 }}
         >
-          Yes, send me updates
+          {t('legal.banner.yes')}
         </button>
         <button
           type="button"
@@ -79,7 +80,7 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
           className="btn btn-ghost"
           style={{ width: 'auto', minHeight: 40, padding: '10px 14px', fontSize: 13.5 }}
         >
-          Maybe later
+          {t('legal.banner.later')}
         </button>
       </div>
     </div>

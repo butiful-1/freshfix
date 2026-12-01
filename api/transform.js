@@ -3,6 +3,7 @@ import { checkConsistency, describeViolations, buildDietaryRestrictionLines, par
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
+import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
 
 export const config = { maxDuration: 55 }
 
@@ -65,6 +66,7 @@ When given a recipe (or just a dish name), transform it intelligently:
 - Make smart ingredient swaps appropriate to the selected diets
 - Be encouraging, friendly, and positive
 - Always include a reminder to consult a healthcare provider
+- Never state or imply that a recipe is allergen-free, allergy-safe or guaranteed safe. Avoid the allergens the user lists, but remind them to check every ingredient label for hidden allergens and cross-contact
 ${CLAIM_LANGUAGE_RULES}
 NUTRITION ESTIMATES: caloriesBefore/caloriesAfter and every macro value are PER SERVING (using the "servings" you return), rounded to whole numbers, estimated from typical ingredient composition data such as USDA FoodData Central. They are estimates, not measurements.
 
@@ -114,13 +116,19 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { recipe, diets, dietaryPreferences, healthGoal } = req.body || {}
+  const { recipe, diets, dietaryPreferences: profilePreferences, healthGoal } = req.body || {}
   const language = normalizeLanguage((req.body || {}).language)
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
     return res.status(400).json({ error: 'Recipe and at least one diet preference are required.' })
   }
+
+  // Allergies/restrictions and goals typed in English or Spanish (e.g. "Tengo
+  // alergia al cacahuate y quiero más fibra") become structured restrictions that
+  // flow through the prompt, the deterministic check and the repair step.
+  const detected = parseDietaryText(trimmedGoal, typeof recipe === 'string' ? recipe : '')
+  const dietaryPreferences = { ...(profilePreferences || {}), ...restrictionFlags(detected.restrictions) }
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey || apiKey === 'your_api_key_here') {
@@ -135,11 +143,15 @@ export default async function handler(req, res) {
       ? `\nIMPORTANT dietary restrictions that MUST be strictly followed:\n${restrictionLines.join('\n')}\n`
       : ''
 
+    const goalSection = detected.goals.length
+      ? `\nGoals detected in the user's text: ${detected.goals.join(', ')}. Work these into the recipe.`
+      : ''
+
     const healthGoalSection = trimmedGoal
       ? `\nAdditional health goal or dietary preference: ${trimmedGoal}`
       : ''
 
-    const userMessage = `Please transform this recipe for the following diet preferences: ${diets.join(', ') || trimmedGoal}.${restrictionsSection}${healthGoalSection}
+    const userMessage = `Please transform this recipe for the following diet preferences: ${diets.join(', ') || trimmedGoal}.${restrictionsSection}${healthGoalSection}${goalSection}
 
 Recipe input:
 ${recipe}
@@ -180,6 +192,8 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     await guardTransformResult(result, client, language)
 
     result.language = language
+    result.appliedRestrictions = activeRestrictionIds(dietaryPreferences)
+    result.detectedGoals = detected.goals
     return res.json(result)
   } catch (err) {
     console.error('Transform error:', err.message)

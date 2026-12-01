@@ -1,18 +1,20 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/index.jsx'
 import SourcesLink from './shared/SourcesLink.jsx'
 import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
 
 const DIETS = [
-  { id: 'GLP-1 Friendly', label: 'GLP-1 Friendly', icon: '💊' },
-  { id: 'Keto', label: 'Keto', icon: '🥑' },
-  { id: 'Mediterranean', label: 'Mediterranean', icon: '🫒' },
-  { id: 'High Protein', label: 'High Protein', icon: '💪' },
-  { id: 'Low Sugar', label: 'Low Sugar', icon: '🍬' },
-  { id: 'Low Calorie', label: 'Low Calorie', icon: '🔥' },
-  { id: 'Diabetic Friendly', label: 'Diabetic Friendly', icon: '❤️' },
+  { id: 'GLP-1 Friendly', labelKey: 'onboarding.diet.glp1', icon: '💊' },
+  { id: 'Keto', labelKey: 'onboarding.diet.keto', icon: '🥑' },
+  { id: 'Mediterranean', labelKey: 'onboarding.diet.mediterranean', icon: '🫒' },
+  { id: 'High Protein', labelKey: 'onboarding.diet.highProtein', icon: '💪' },
+  { id: 'Low Sugar', labelKey: 'onboarding.diet.lowSugar', icon: '🍬' },
+  { id: 'Low Calorie', labelKey: 'onboarding.diet.lowCalorie', icon: '🔥' },
+  { id: 'Diabetic Friendly', labelKey: 'onboarding.diet.diabetic', icon: '❤️' },
 ]
 
 export default function OnboardingScreen({ onComplete }) {
+  const { t } = useI18n()
   const [selected, setSelected] = useState([])
 
   const toggle = (id) =>
@@ -20,15 +22,15 @@ export default function OnboardingScreen({ onComplete }) {
 
   return (
     <div className="onboarding screen no-nav animate-in">
-      <p className="onboarding-step">Step 1 of 1</p>
-      <h1 className="onboarding-title">What's your health goal?</h1>
+      <p className="onboarding-step">{t('onboarding.step')}</p>
+      <h1 className="onboarding-title">{t('onboarding.title')}</h1>
       <p className="onboarding-sub">
-        Choose your diet preferences so Old2New can fix recipes your way. You can always change this later.
+        {t('onboarding.sub')}
       </p>
       <div style={{ marginBottom: 12 }}>
         <SourcesLink
-          label="What these goals mean · Sources"
-          title="Transformation goals"
+          label={t('onboarding.sources.label')}
+          title={t('onboarding.sources.title')}
           topics={topicsForGoals(HEALTH_GOALS.map(g => g.id))}
           intro={HEALTH_GOALS.map(g => `${g.icon} ${g.id}: ${g.definition}`).join('\n\n')}
         />
@@ -43,7 +45,7 @@ export default function OnboardingScreen({ onComplete }) {
             type="button"
           >
             <span className="diet-icon">{diet.icon}</span>
-            <span className="diet-label">{diet.label}</span>
+            <span className="diet-label">{t(diet.labelKey)}</span>
           </button>
         ))}
       </div>
@@ -52,12 +54,12 @@ export default function OnboardingScreen({ onComplete }) {
         className="btn btn-primary mt-16"
         onClick={() => onComplete(selected)}
       >
-        {selected.length > 0 ? `Let's Go! (${selected.length} selected)` : 'Skip for Now'}
+        {selected.length > 0 ? t('onboarding.go', { count: selected.length }) : t('onboarding.skipNow')}
       </button>
 
       <div className="onboarding-skip">
         <button type="button" onClick={() => onComplete([])}>
-          Skip this step
+          {t('onboarding.skipStep')}
         </button>
       </div>
     </div>

@@ -16,6 +16,9 @@ import { IAP_PRODUCT_IDS, IAP_PRODUCTS, planForProductId } from './products.js'
 import { apiUrl } from '../apiBase.js'
 import { supabase } from '../supabase.js'
 import { isIOSNative } from '../platform.js'
+import { translate } from '../i18n/index.jsx'
+import { loadRecipeLanguage } from '../recipeLanguage.js'
+const tr = (key, vars) => translate(loadRecipeLanguage(), key, vars)
 
 export const iapAvailable = () => isIOSNative()
 
@@ -41,7 +44,7 @@ export async function loadProducts() {
 async function authHeader() {
   const { data } = await supabase.auth.getSession()
   const token = data?.session?.access_token
-  if (!token) throw new Error('Please sign in again to continue.')
+  if (!token) throw new Error(tr('errors.signInAgainContinue'))
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
 }
 
@@ -61,8 +64,8 @@ export async function verifyWithServer(jwsList) {
     // 5xx is our problem — never show raw server text, and tell the user the
     // purchase is safe: StoreKit keeps the transaction and we retry at launch.
     const friendly = res.status >= 500
-      ? 'We could not confirm your subscription with our server just now. Any purchase is safe with Apple and your plan will update automatically; you can also tap Restore Purchases in a moment.'
-      : (body.error || 'Verification failed. Please try again.')
+      ? tr('errors.verifyServer.apple')
+      : (body.error || tr('errors.verifyFailed'))
     console.error('[iap] verify failed:', res.status, body.error)
     const err = new Error(friendly)
     err.status = res.status
@@ -85,7 +88,7 @@ export class PurchasePending extends Error { constructor(m) { super(m); this.nam
 // server notifications can be matched to this account.
 export async function purchasePlan(plan, userId) {
   const product = IAP_PRODUCTS[plan]
-  if (!product) throw new Error('Unknown plan')
+  if (!product) throw new Error(tr('errors.unknownPlan'))
   let tx
   try {
     tx = await NativePurchases.purchaseProduct({
@@ -96,15 +99,15 @@ export async function purchasePlan(plan, userId) {
     })
   } catch (e) {
     const msg = String(e?.message || e || '').toLowerCase()
-    if (msg.includes('cancel')) throw new PurchaseCancelled('Purchase cancelled')
+    if (msg.includes('cancel')) throw new PurchaseCancelled(tr('errors.purchaseCancelled'))
     if (msg.includes('pending') || msg.includes('deferred') || msg.includes('ask to buy') || msg.includes('approval')) {
-      throw new PurchasePending('Your purchase is waiting for approval. Your plan will update once it is approved.')
+      throw new PurchasePending(tr('errors.purchasePendingApple'))
     }
     throw e
   }
   if (!tx?.jwsRepresentation) {
     // Pending (e.g. Ask to Buy) purchases resolve without a transaction.
-    throw new PurchasePending('Your purchase is waiting for approval. Your plan will update once it is approved.')
+    throw new PurchasePending(tr('errors.purchasePendingApple'))
   }
   const result = await verifyWithServer(tx.jwsRepresentation)
   await finish(tx.transactionId)

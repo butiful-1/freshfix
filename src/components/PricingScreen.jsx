@@ -1,171 +1,110 @@
 import { useEffect, useState } from 'react'
 import { apiUrl } from '../apiBase'
-import { IAP_PRODUCTS, PLAN_DISPLAY_NAMES } from '../iap/products.js'
+import { planDisplayName } from '../iap/products.js'
+import { useI18n } from '../i18n/index.jsx'
 import { openExternal } from './shared/SourcesLink.jsx'
-import { SHORT_DISCLAIMER } from '../healthDisclaimer.js'
 
 const FREE_LIMIT = 5
+const PLAN_NAME_KEY = { wellness: 'pricing.plan.plus', family: 'pricing.plan.premium' }
 
 const PLANS = [
   {
     id: 'free',
-    name: 'Free',
+    nameKey: 'pricing.plan.free',
     price: '$0',
-    period: 'forever',
+    periodKey: 'pricing.period.forever',
     emoji: '🌱',
     color: '#6B9E6D',
     features: [
-      '5 saved recipes every month',
-      'All 7 diet types',
-      'Shopping list',
+      { key: 'pricing.feat.saved', vars: { count: 5 } },
+      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.shopping' },
     ],
     stripeKey: null,
   },
   {
     id: 'wellness',
-    name: 'Plus',
+    nameKey: 'pricing.plan.plus',
     price: '$14.99',
-    period: '/mo',
+    periodKey: 'pricing.period.month',
     emoji: '💚',
     color: '#22C55E',
     popular: true,
     features: [
-      '50 saved recipes every month',
-      'All 7 diet types',
-      'Shopping list',
-      'PDF cookbook download',
-      'Priority Transformations',
+      { key: 'pricing.feat.saved', vars: { count: 50 } },
+      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.shopping' },
+      { key: 'pricing.feat.pdf' },
+      { key: 'pricing.feat.priority' },
     ],
     stripeKey: 'wellness',
   },
   {
     id: 'family',
-    name: 'Premium',
+    nameKey: 'pricing.plan.premium',
     price: '$24.99',
-    period: '/mo',
+    periodKey: 'pricing.period.month',
     emoji: '⚡',
     color: '#16A34A',
     features: [
-      '150 saved recipes every month',
-      'All 7 diet types',
-      'Shopping list',
-      'PDF cookbook download',
-      'Priority Transformations',
-      'Priority support',
+      { key: 'pricing.feat.saved', vars: { count: 150 } },
+      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.shopping' },
+      { key: 'pricing.feat.pdf' },
+      { key: 'pricing.feat.priority' },
+      { key: 'pricing.feat.support' },
     ],
     stripeKey: 'family',
   },
 ]
 
+// FAQ entries hold catalog keys (q/a); {limit} is filled in at render time.
 const FAQ_WEB = [
-  {
-    q: 'Can I cancel anytime?',
-    a: 'Yes — cancel anytime with no penalties. Your plan stays active until the end of the billing period, then reverts to Free.',
-  },
-  {
-    q: 'Is there a free trial for paid plans?',
-    a: `We offer ${FREE_LIMIT} free saved recipes every month on the Free plan — forever. Try Old2New before you commit to anything.`,
-  },
-  {
-    q: 'What payment methods are accepted?',
-    a: 'All major credit and debit cards via Stripe\'s secure checkout. Apple Pay and Google Pay are available where supported.',
-  },
-  {
-    q: "What's the difference between Plus and Premium?",
-    a: 'Plus gives you 50 saved recipes every month — great for most people. Premium gives you 150 saved recipes every month plus priority support, ideal for power users or households cooking multiple diet types.',
-  },
-  {
-    q: 'Can I switch between plans?',
-    a: 'Yes. Upgrade or downgrade at any time. Changes take effect at your next billing cycle. Upgrades are prorated.',
-  },
-  {
-    q: 'Is my recipe data private?',
-    a: 'Your saved recipes are stored securely in your account. Recipe text is sent to the Claude AI API for transformation only — it is not retained or used for training. We do not sell your data.',
-  },
+  { q: 'pricing.faq.cancel.q', a: 'pricing.faq.cancel.web.a' },
+  { q: 'pricing.faq.trial.web.q', a: 'pricing.faq.trial.web.a' },
+  { q: 'pricing.faq.payment.q', a: 'pricing.faq.payment.a' },
+  { q: 'pricing.faq.diff.q', a: 'pricing.faq.diff.web.a' },
+  { q: 'pricing.faq.switch.q', a: 'pricing.faq.switch.web.a' },
+  { q: 'pricing.faq.privacy.q', a: 'pricing.faq.privacy.a' },
 ]
 
 const FAQ_IOS = [
-  {
-    q: 'How does billing work?',
-    a: 'Plus and Premium are monthly auto-renewing subscriptions purchased through Apple In-App Purchase and billed to your Apple Account. The price shown is charged each month until you cancel.',
-  },
-  {
-    q: 'Can I cancel anytime?',
-    a: 'Yes. Cancel in Settings → Apple Account → Subscriptions (or tap Manage Subscription here). Your plan stays active until the end of the current billing period, then reverts to Free. Cancellation must happen at least 24 hours before the period ends to avoid the next charge.',
-  },
-  {
-    q: 'Is there a free trial?',
-    a: `The Free plan includes ${FREE_LIMIT} saved recipes every month — forever — so you can try Old2New before subscribing.`,
-  },
-  {
-    q: "What's the difference between Plus and Premium?",
-    a: 'Plus gives you 50 saved recipes every month. Premium gives you 150 saved recipes every month plus priority support.',
-  },
-  {
-    q: 'Can I switch between plans?',
-    a: 'Yes. Both plans are in the same subscription group, so you can move between Plus and Premium at any time without holding two subscriptions. Apple applies upgrades immediately (prorated) and downgrades at your next renewal.',
-  },
-  {
-    q: 'I already subscribed on old2new.app. Do I need to buy again?',
-    a: 'No. Sign in with the same account and your existing plan works here. If your plan does not appear, tap Restore Purchases or sign out and back in.',
-  },
-  {
-    q: 'Is my recipe data private?',
-    a: 'Your saved recipes are stored securely in your account. Recipe text is sent to the Claude AI API for transformation only — it is not retained or used for training. We do not sell your data.',
-  },
+  { q: 'pricing.faq.billing.q', a: 'pricing.faq.billing.apple.a' },
+  { q: 'pricing.faq.cancel.q', a: 'pricing.faq.cancel.apple.a' },
+  { q: 'pricing.faq.trial.store.q', a: 'pricing.faq.trial.store.a' },
+  { q: 'pricing.faq.diff.q', a: 'pricing.faq.diff.store.a' },
+  { q: 'pricing.faq.switch.q', a: 'pricing.faq.switch.apple.a' },
+  { q: 'pricing.faq.already.q', a: 'pricing.faq.already.a' },
+  { q: 'pricing.faq.privacy.q', a: 'pricing.faq.privacy.a' },
 ]
 
 const FAQ_GOOGLE = [
-  {
-    q: 'How does billing work?',
-    a: 'Plus and Premium are monthly auto-renewing subscriptions purchased through Google Play and billed to the Google account on this device. The price shown is charged when you confirm the purchase and again each month until you cancel.',
-  },
-  {
-    q: 'Can I cancel anytime?',
-    a: 'Yes. Open the Google Play app → tap your profile → Payments & subscriptions → Subscriptions → Old2New (or tap Manage Subscription here). Cancelling stops future charges; your plan stays active until the end of the current billing period, then reverts to Free.',
-  },
-  {
-    q: 'Is there a free trial?',
-    a: `The Free plan includes ${FREE_LIMIT} saved recipes every month — forever — so you can try Old2New before subscribing.`,
-  },
-  {
-    q: "What's the difference between Plus and Premium?",
-    a: 'Plus gives you 50 saved recipes every month. Premium gives you 150 saved recipes every month plus priority support.',
-  },
-  {
-    q: 'Can I switch between plans?',
-    a: 'Yes. You never hold two subscriptions at once: switching to Premium takes effect immediately and Google Play charges the prorated difference; switching to Plus takes effect at your next renewal.',
-  },
-  {
-    q: 'I already subscribed on old2new.app. Do I need to buy again?',
-    a: 'No. Sign in with the same account and your existing plan works here. If your plan does not appear, tap Restore Purchases or sign out and back in.',
-  },
-  {
-    q: 'Is my recipe data private?',
-    a: 'Your saved recipes are stored securely in your account. Recipe text is sent to the Claude AI API for transformation only — it is not retained or used for training. We do not sell your data.',
-  },
+  { q: 'pricing.faq.billing.q', a: 'pricing.faq.billing.google.a' },
+  { q: 'pricing.faq.cancel.q', a: 'pricing.faq.cancel.google.a' },
+  { q: 'pricing.faq.trial.store.q', a: 'pricing.faq.trial.store.a' },
+  { q: 'pricing.faq.diff.q', a: 'pricing.faq.diff.store.a' },
+  { q: 'pricing.faq.switch.q', a: 'pricing.faq.switch.google.a' },
+  { q: 'pricing.faq.already.q', a: 'pricing.faq.already.a' },
+  { q: 'pricing.faq.privacy.q', a: 'pricing.faq.privacy.a' },
 ]
 
-// Wording that differs between the two in-app stores.
+// Wording that differs between the two in-app stores (catalog keys; the store
+// names themselves are brand names and stay untranslated).
 const STORE_COPY = {
   apple: {
     name: 'App Store',
-    account: 'Apple Account',
-    opening: 'Opening App Store…',
-    noneFound: 'No Apple subscription was found for this Apple Account.',
-    manageHint: 'Manage or cancel anytime in Settings → Apple Account → Subscriptions.',
-    disclosure: 'Plus and Premium are monthly auto-renewing subscriptions billed to your Apple Account at the price shown. Payment is charged at confirmation of purchase and the subscription renews automatically each month unless cancelled at least 24 hours before the end of the current period.',
-    elsewhere: 'Your current plan is billed through Apple. Change plans in the Old2New iPhone app or in Settings → Apple Account → Subscriptions.',
+    noneFound: 'pricing.store.apple.noneFound',
+    manageHint: 'pricing.store.apple.manageHint',
+    disclosure: 'pricing.store.apple.disclosure',
+    elsewhere: 'pricing.elsewhere.apple',
     faq: FAQ_IOS,
   },
   google: {
     name: 'Google Play',
-    account: 'Google account',
-    opening: 'Opening Google Play…',
-    noneFound: 'No Google Play subscription was found for the Google account on this device.',
-    manageHint: 'Manage or cancel anytime in the Google Play app under Payments & subscriptions → Subscriptions.',
-    disclosure: 'Plus and Premium are monthly auto-renewing subscriptions billed through Google Play at the price shown. Payment is charged to your Google Play account when you confirm the purchase, and the subscription renews automatically every month at the same price until you cancel. Cancelling stops future charges; your plan stays active until the end of the current billing period.',
-    elsewhere: 'Your current plan is billed through Google Play. Change plans in the Old2New Android app or in Google Play → Subscriptions.',
+    noneFound: 'pricing.store.google.noneFound',
+    manageHint: 'pricing.store.google.manageHint',
+    disclosure: 'pricing.store.google.disclosure',
+    elsewhere: 'pricing.elsewhere.google',
     faq: FAQ_GOOGLE,
   },
 }
@@ -214,6 +153,7 @@ function FaqItem({ q, a }) {
 //   onManageSubscription()
 //   planSource        — 'apple' | 'google' | 'stripe' | 'manual' | null (who granted the current plan)
 export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP = false, storeIAP = null, appleProducts, appleProductsError, onApplePurchase, onRestorePurchases, onManageSubscription, planSource }) {
+  const { t, lang } = useI18n()
   const [loading, setLoading] = useState(null)
   const [error, setError]     = useState('')
   const [notice, setNotice]   = useState('')
@@ -236,9 +176,9 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
       try {
         const outcome = await onApplePurchase(planKey)
         if (outcome?.pending || outcome?.deferred) setNotice(outcome.message)
-        else setNotice(`You're now on ${PLAN_DISPLAY_NAMES[outcome?.plan] || IAP_PRODUCTS[planKey].name}. Thank you!`)
+        else setNotice(t('pricing.thanks', { plan: outcome?.plan ? planDisplayName(outcome.plan, t) : t(PLAN_NAME_KEY[planKey]) }))
       } catch (e) {
-        if (e?.name !== 'PurchaseCancelled') setError(e?.message || 'Purchase could not be completed. You have not been charged.')
+        if (e?.name !== 'PurchaseCancelled') setError(e?.message || t('pricing.err.purchase'))
       } finally {
         setLoading(null)
       }
@@ -248,13 +188,13 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
       const res = await fetch(apiUrl('/api/create-checkout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planKey, ...(user?.id ? { userId: user.id } : {}) }),
+        body: JSON.stringify({ plan: planKey, language: lang, ...(user?.id ? { userId: user.id } : {}) }),
       })
       const data = await res.json()
       if (data.url) { window.location.href = data.url; return }
-      setError(data.error || 'Something went wrong. Please try again.')
+      setError(data.error || t('pricing.err.generic'))
     } catch {
-      setError('Could not connect to payment service. Please try again.')
+      setError(t('pricing.err.connect'))
     }
     setLoading(null)
   }
@@ -266,19 +206,19 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
     try {
       const result = await onRestorePurchases()
       if (result?.restored && result.plan !== 'free') {
-        setNotice(`Restored: your ${PLAN_DISPLAY_NAMES[result.plan]} plan is active.`)
+        setNotice(t('pricing.restored', { plan: planDisplayName(result.plan, t) }))
       } else if (result?.plan && result.plan !== 'free') {
-        const via = planSource === 'stripe' ? ' (purchased on old2new.app)'
-          : planSource === 'manual' ? ' (complimentary)'
-          : planSource === 'apple' ? ' (purchased through Apple)'
-          : planSource === 'google' ? ' (purchased through Google Play)'
+        const via = planSource === 'stripe' ? ' ' + t('pricing.via.stripe')
+          : planSource === 'manual' ? ' ' + t('pricing.via.manual')
+          : planSource === 'apple' ? ' ' + t('pricing.via.apple')
+          : planSource === 'google' ? ' ' + t('pricing.via.google')
           : ''
-        setNotice(`${copy.noneFound} Your ${PLAN_DISPLAY_NAMES[result.plan]} plan is active${via}.`)
+        setNotice(t('pricing.noneFoundActive', { none: t(copy.noneFound), plan: planDisplayName(result.plan, t), via }))
       } else {
-        setNotice(`${copy.noneFound} If you subscribed on old2new.app, make sure you are signed in with the same Old2New account.`)
+        setNotice(t('pricing.noneFoundSignIn', { none: t(copy.noneFound) }))
       }
     } catch (e) {
-      setError(e?.message || 'Could not restore purchases. Please try again.')
+      setError(e?.message || t('pricing.err.restore'))
     } finally {
       setLoading(null)
     }
@@ -290,30 +230,30 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
   // would pay twice for the same thing (App Store 3.1.2(b); same principle on
   // Google Play). The cards become informational; Restore stays.
   const managedElsewhere = inApp && plan !== 'free' && !!planSource && planSource !== store
-  const elsewhereMessage = planSource === 'manual' ? 'Your current plan is complimentary and already includes this.'
-    : planSource === 'stripe' ? 'Your current plan is billed on old2new.app. Change plans there to switch.'
-    : STORE_COPY[planSource]?.elsewhere || ''
-  const currentPlanNote = planSource === 'manual' ? 'Complimentary plan'
-    : planSource === 'stripe' ? 'Purchased on old2new.app'
-    : planSource === 'apple' ? 'Purchased through Apple'
-    : planSource === 'google' ? 'Purchased through Google Play'
+  const elsewhereMessage = planSource === 'manual' ? t('pricing.elsewhere.manual')
+    : planSource === 'stripe' ? t('pricing.elsewhere.stripe')
+    : STORE_COPY[planSource] ? t(STORE_COPY[planSource].elsewhere) : ''
+  const currentPlanNote = planSource === 'manual' ? t('pricing.note.manual')
+    : planSource === 'stripe' ? t('pricing.note.stripe')
+    : planSource === 'apple' ? t('pricing.note.apple')
+    : planSource === 'google' ? t('pricing.note.google')
     : ''
 
   return (
     <div className="animate-in">
       <div className="screen-header">
-        <button className="back-btn" onClick={onBack} aria-label="Back">←</button>
-        <h1>Pricing</h1>
+        <button className="back-btn" onClick={onBack} aria-label={t('pricing.back')}>←</button>
+        <h1>{t('pricing.title')}</h1>
       </div>
 
       {/* Header */}
       <div style={{ padding: '24px 16px 8px', textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 10 }}>🌿</div>
         <h2 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8, marginBottom: 8 }}>
-          More Monthly Recipe Transformations
+          {t('pricing.headline')}
         </h2>
         <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          Upgrade for more saved recipes every month.
+          {t('pricing.subhead')}
         </p>
 
         {plan === 'free' && (
@@ -327,8 +267,8 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
           }}>
             {swapsLeft === 0 ? '⚠️' : '✨'}
             {swapsLeft === 0
-              ? `You've used all ${FREE_LIMIT} Recipe Upgrades this month`
-              : `${swapsLeft} of ${FREE_LIMIT} Recipe Upgrades Remaining This Month`}
+              ? t('pricing.usedAll', { limit: FREE_LIMIT })
+              : t('pricing.remaining', { left: swapsLeft, limit: FREE_LIMIT })}
           </div>
         )}
       </div>
@@ -355,6 +295,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '16px 16px 8px' }}>
         {PLANS.map((p) => {
           const isCurrent = plan === p.id
+          const pName = t(p.nameKey)
           const isLoading = loading === p.stripeKey
           const price = inApp && p.stripeKey ? (storePriceFor(p.stripeKey) || p.price) : p.price
           const isPaidCurrentElsewhere = isCurrent && !!planSource && planSource !== store && inApp
@@ -370,7 +311,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
             }}>
               {p.popular && (
                 <div style={{ background: p.color, color: 'white', textAlign: 'center', fontSize: 12, fontWeight: 700, padding: '5px 0', letterSpacing: 0.5 }}>
-                  ⭐ MOST POPULAR
+                  {t('pricing.mostPopular')}
                 </div>
               )}
               <div style={{ padding: '20px 20px 16px' }}>
@@ -378,25 +319,25 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span style={{ fontSize: 28 }}>{p.emoji}</span>
                     <div>
-                      <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{p.name}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{pName}</div>
                       {isCurrent && (
                         <div style={{ fontSize: 11, fontWeight: 700, color: p.color, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                          Current Plan
+                          {t('pricing.currentPlan')}
                         </div>
                       )}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <span style={{ fontSize: 26, fontWeight: 800, color: p.color }}>{price}</span>
-                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{p.period}</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t(p.periodKey)}</span>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
                   {p.features.map((f) => (
-                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--text-secondary)' }}>
+                    <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--text-secondary)' }}>
                       <span style={{ color: p.color, fontWeight: 700, fontSize: 16, flexShrink: 0 }}>✓</span>
-                      {f}
+                      {t(f.key, f.vars)}
                     </div>
                   ))}
                 </div>
@@ -414,16 +355,16 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                       disabled={isCurrent || !!loading || !productsReady}
                     >
                       {isLoading
-                        ? <><div className="spinner" /> {inApp ? copy.opening : 'Redirecting to Stripe…'}</>
+                        ? <><div className="spinner" /> {inApp ? t('pricing.opening', { store: copy.name }) : t('pricing.redirectingStripe')}</>
                         : isCurrent
-                          ? '✓ Active'
+                          ? t('pricing.active')
                           : inApp
-                            ? (plan !== 'free' ? `Switch to ${p.name} →` : `Subscribe to ${p.name} →`)
-                            : `Start ${p.name} →`}
+                            ? (plan !== 'free' ? t('pricing.switchTo', { name: pName }) : t('pricing.subscribeTo', { name: pName }))
+                            : t('pricing.startPlan', { name: pName })}
                     </button>
                     {inApp && !isCurrent && (
                       <p style={{ fontSize: 11.5, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
-                        Old2New {p.name} · 1 month · {price}/month, billed monthly through {copy.name}, auto-renews until cancelled
+                        {t('pricing.storeTerms', { name: pName, price, store: copy.name })}
                       </p>
                     )}
                     {isPaidCurrentElsewhere && (
@@ -434,7 +375,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                   </>
                 ) : (
                   <div style={{ textAlign: 'center', fontSize: 14, color: isCurrent ? p.color : 'var(--text-muted)', fontWeight: isCurrent ? 700 : 400, padding: '10px 0' }}>
-                    {isCurrent ? '✓ Your current plan' : 'No credit card required'}
+                    {isCurrent ? t('pricing.yourCurrentPlan') : t('pricing.noCard')}
                   </div>
                 )}
               </div>
@@ -447,38 +388,38 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
         <div style={{ padding: '8px 16px 4px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button className="btn btn-outline" style={{ width: '100%' }} onClick={handleRestore} disabled={!!loading}>
-              {loading === 'restore' ? <><div className="spinner spinner-green" style={{ borderTopColor: 'var(--green)' }} /> Restoring…</> : 'Restore Purchases'}
+              {loading === 'restore' ? <><div className="spinner spinner-green" style={{ borderTopColor: 'var(--green)' }} /> {t('pricing.restoring')}</> : t('pricing.restore')}
             </button>
             {planSource === store && plan !== 'free' && onManageSubscription && (
               <button className="btn btn-ghost" style={{ width: '100%' }} onClick={onManageSubscription} disabled={!!loading}>
-                Manage Subscription
+                {t('pricing.manage')}
               </button>
             )}
           </div>
           <p style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.55, marginTop: 12 }}>
-            {copy.disclosure} {copy.manageHint}
+            {t(copy.disclosure)} {t(copy.manageHint)}
             {' '}
-            <a href="https://old2new.app/terms.html" onClick={(e) => { e.preventDefault(); openExternal('https://old2new.app/terms.html') }} style={{ color: 'var(--green-dark)', fontWeight: 700 }}>Terms of Use</a>
+            <a href="https://old2new.app/terms.html" onClick={(e) => { e.preventDefault(); openExternal('https://old2new.app/terms.html') }} style={{ color: 'var(--green-dark)', fontWeight: 700 }}>{t('pricing.terms')}</a>
             {' · '}
-            <a href="https://old2new.app/privacy.html" onClick={(e) => { e.preventDefault(); openExternal('https://old2new.app/privacy.html') }} style={{ color: 'var(--green-dark)', fontWeight: 700 }}>Privacy Policy</a>
+            <a href="https://old2new.app/privacy.html" onClick={(e) => { e.preventDefault(); openExternal('https://old2new.app/privacy.html') }} style={{ color: 'var(--green-dark)', fontWeight: 700 }}>{t('pricing.privacy')}</a>
           </p>
         </div>
       ) : (
         <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', padding: '8px 16px 4px' }}>
-          Cancel anytime · No hidden fees · Billed monthly via Stripe
+          {t('pricing.webFooter')}
         </p>
       )}
 
       {/* FAQ */}
       <div style={{ padding: '32px 16px 16px' }}>
         <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.4, marginBottom: 4 }}>
-          Frequently Asked Questions
+          {t('pricing.faqTitle')}
         </h3>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20 }}>
-          Everything you need to know about Old2New pricing.
+          {t('pricing.faqSub')}
         </p>
         <div>
-          {FAQ.map((item) => <FaqItem key={item.q} q={item.q} a={item.a} />)}
+          {FAQ.map((item) => <FaqItem key={item.q + item.a} q={t(item.q)} a={t(item.a, { limit: FREE_LIMIT })} />)}
         </div>
 
         <div style={{
@@ -486,7 +427,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
           borderRadius: 16, border: '1px solid var(--green-light)', textAlign: 'center',
         }}>
           <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 8 }}>
-            Still have questions?
+            {t('pricing.stillQuestions')}
           </p>
           <a
             href="mailto:admin@old2new.app"
@@ -499,7 +440,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
       </div>
 
       <div className="footer-disclaimer" style={{ marginTop: 8 }}>
-        <p>{SHORT_DISCLAIMER}</p>
+        <p>{t('legal.shortDisclaimer')}</p>
       </div>
     </div>
   )

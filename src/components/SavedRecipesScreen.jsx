@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { isNativeApp } from '../authRedirect'
+import { useI18n } from '../i18n/index.jsx'
+import { dietLabel } from '../recipeText.js'
 
 const DIET_EMOJI = {
   'GLP-1 Friendly': '💊', Keto: '🥑', Mediterranean: '🫒',
@@ -16,6 +18,7 @@ const BG_GRADIENTS = [
 ]
 
 export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare, plan, isTWA, showUpgrade, onUpgrade }) {
+  const { t, lang } = useI18n()
   const canUpgrade = showUpgrade ?? !isTWA
   const [copiedId,    setCopiedId]    = useState(null)
   const [downloading, setDownloading] = useState(false)
@@ -35,8 +38,8 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
         import('@react-pdf/renderer'),
         import('./CookbookPDF'),
       ])
-      const date = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-      const blob = await pdf(<CookbookPDF recipes={recipes} generatedDate={date} />).toBlob()
+      const date = new Date().toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', year: 'numeric' })
+      const blob = await pdf(<CookbookPDF recipes={recipes} generatedDate={date} lang={lang} />).toBlob()
       if (isNativeApp()) {
         // The iOS WebView ignores <a download>. Write the PDF to the app's
         // cache and hand it to the system share sheet (Save to Files, AirDrop,
@@ -52,7 +55,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
           reader.readAsDataURL(blob)
         })
         const file = await Filesystem.writeFile({ path: 'my-old2new-cookbook.pdf', data: base64, directory: Directory.Cache })
-        await Share.share({ title: 'My Old2New Cookbook', url: file.uri, dialogTitle: 'Save or share your cookbook' })
+        await Share.share({ title: t('saved.shareSheetTitle'), url: file.uri, dialogTitle: t('saved.shareSheetDialog') })
         return
       }
       const url  = URL.createObjectURL(blob)
@@ -67,7 +70,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
       // Dismissing the iOS share sheet rejects with a "canceled" error — not a failure.
       if (/cancel/i.test(String(e?.message || e))) return
       console.error('[Old2New] Cookbook download failed:', e)
-      setDownloadErr('Download failed. Please try again.')
+      setDownloadErr(t('saved.downloadFailed'))
     } finally {
       setDownloading(false)
     }
@@ -79,7 +82,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
     try {
       await onShare?.(recipe.id)
       if (navigator.share) {
-        await navigator.share({ title: recipe.transformedRecipe?.name || 'Old2New Recipe', url })
+        await navigator.share({ title: recipe.transformedRecipe?.name || t('saved.shareDefaultTitle'), url })
       } else {
         await navigator.clipboard.writeText(url)
         setCopiedId(recipe.id)
@@ -99,11 +102,11 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
         </div>
         <div className="saved-empty">
           <div className="saved-empty-icon">📚</div>
-          <h3>No Saved Recipes Yet</h3>
-          <p>Transform a recipe and tap "Save Recipe" to see it here.</p>
+          <h3>{t('saved.empty.title')}</h3>
+          <p>{t('saved.empty.body')}</p>
         </div>
         <div className="footer-disclaimer">
-          <p>Old2New is for informational purposes only. Not medical advice. Consult your physician before changing your diet.</p>
+          <p>{t('saved.disclaimer')}</p>
         </div>
       </div>
     )
@@ -117,16 +120,16 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
           <span className="header-logo-text">Old<span style={{color:'var(--amber)'}}>2</span><span>New</span></span>
         </div>
         <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>
-          {recipes.length} saved
+          {t(recipes.length === 1 ? 'saved.countOne' : 'saved.countOther', { count: recipes.length })}
         </span>
       </div>
 
       <div style={{ padding: '16px 16px 8px' }}>
         <p style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>
-          Saved Recipes
+          {t('saved.title')}
         </p>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 4 }}>
-          Tap to view your transformed recipes
+          {t('saved.subtitle')}
         </p>
       </div>
 
@@ -141,8 +144,8 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
               style={{ width: '100%', gap: 8, background: downloading ? 'var(--gray-300)' : undefined }}
             >
               {downloading
-                ? <><div className="spinner" /> Generating PDF…</>
-                : <>📖 Download My Cookbook</>}
+                ? <><div className="spinner" /> {t('saved.generating')}</>
+                : <>📖 {t('saved.download')}</>}
             </button>
             {downloadErr && (
               <p style={{ fontSize: 13, color: 'var(--red, #EF4444)', marginTop: 6, textAlign: 'center' }}>
@@ -163,10 +166,10 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
             <span style={{ fontSize: 20 }}>📖</span>
             <div style={{ flex: 1 }}>
               <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 1 }}>
-                Download My Cookbook
+                {t('saved.download')}
               </p>
               <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Plus or Premium plan required{onUpgrade ? ' · tap to see plans' : ''}
+                {t(onUpgrade ? 'saved.planRequiredTap' : 'saved.planRequired')}
               </p>
             </div>
             <span style={{ fontSize: 16, color: 'var(--text-muted)' }}>🔒</span>
@@ -176,7 +179,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
 
       <div className="saved-grid">
         {recipes.map((recipe, idx) => {
-          const name = recipe.transformedRecipe?.name || recipe.originalName || 'Transformed Recipe'
+          const name = recipe.transformedRecipe?.name || recipe.originalName || t('saved.defaultName')
           const primaryDiet = recipe.diets?.[0]
           const emoji = DIET_EMOJI[primaryDiet] || '🥗'
           const bg = BG_GRADIENTS[idx % BG_GRADIENTS.length]
@@ -204,16 +207,16 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
                   <button
                     className="saved-delete"
                     onClick={e => { e.stopPropagation(); onDelete(recipe.id) }}
-                    aria-label="Delete recipe"
-                    title="Delete"
+                    aria-label={t('saved.deleteAria')}
+                    title={t('saved.deleteTitle')}
                     style={{ position: 'static' }}
                   >
                     ✕
                   </button>
                   <button
                     onClick={e => handleShare(recipe, e)}
-                    aria-label="Copy share link"
-                    title={copiedId === recipe.id ? 'Copied!' : 'Copy link'}
+                    aria-label={t('saved.shareAria')}
+                    title={copiedId === recipe.id ? t('saved.copied') : t('saved.copyLink')}
                     style={{
                       width: 26, height: 26, borderRadius: 8,
                       background: 'rgba(255,255,255,0.85)', border: 'none',
@@ -229,11 +232,11 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
               <div className="saved-card-body">
                 <div className="saved-card-name">{name}</div>
                 <div className="saved-card-cal">
-                  {recipe.caloriesAfter} cal · {recipe.transformedRecipe?.servings || '?'} servings
+                  {t('saved.cardMeta', { cal: recipe.caloriesAfter, servings: recipe.transformedRecipe?.servings || '?' })}
                 </div>
                 <div className="saved-card-diets">
                   {recipe.diets?.slice(0, 2).map(d => (
-                    <span key={d} className="saved-card-diet">{d}</span>
+                    <span key={d} className="saved-card-diet">{dietLabel(lang, d)}</span>
                   ))}
                 </div>
               </div>
@@ -243,7 +246,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
       </div>
 
       <div className="footer-disclaimer" style={{ marginTop: 8 }}>
-        <p>Old2New is for informational purposes only. Not medical advice. Consult your physician before changing your diet.</p>
+        <p>{t('saved.disclaimer')}</p>
       </div>
     </div>
   )

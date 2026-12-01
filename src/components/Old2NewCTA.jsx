@@ -1,4 +1,5 @@
 import GooglePlayBadge from './GooglePlayBadge'
+import { useI18n } from '../i18n/index.jsx'
 
 const T   = '#111827'
 const TM  = '#6B7280'
@@ -12,6 +13,7 @@ const SRF = 'Georgia, "Times New Roman", serif'
 // launches) can simply be dropped in next to GooglePlayBadge with no
 // layout changes needed.
 export default function Old2NewCTA() {
+  const { t } = useI18n()
   return (
     <section style={{
       margin: '36px 0 0', padding: '40px 28px', background: 'var(--green-bg, #F0FDF4)',
@@ -21,17 +23,14 @@ export default function Old2NewCTA() {
         fontFamily: SRF, fontSize: 'clamp(20px, 3vw, 26px)', fontWeight: 700,
         color: T, marginBottom: 14, letterSpacing: -0.5, lineHeight: 1.25,
       }}>
-        🌿 Ready to Transform Your Favorite Recipe?
+        {t('publicpages.cta.title')}
       </h3>
 
       <p style={{
         fontSize: 15.5, color: TM, lineHeight: 1.7, maxWidth: 480,
         margin: '0 auto 28px', fontFamily: SF,
       }}>
-        You don't have to give up the comfort foods you love. Old2New transforms your
-        favorite recipes into healthier versions tailored to your goals — whether
-        that's High Protein, GLP-1 Friendly, Mediterranean, Diabetic Friendly, or
-        your own custom preferences.
+        {t('publicpages.cta.body')}
       </p>
 
       <div style={{
@@ -43,7 +42,7 @@ export default function Old2NewCTA() {
           className="btn btn-primary"
           style={{ width: 'auto', padding: '15px 32px', textDecoration: 'none' }}
         >
-          Try Old2New on the Web
+          {t('publicpages.cta.web')}
         </a>
 
         {/* Badge row — add an Apple App Store badge here alongside
@@ -55,7 +54,7 @@ export default function Old2NewCTA() {
       </div>
 
       <p style={{ fontSize: 13, color: TM, fontFamily: SF, fontStyle: 'italic' }}>
-        Better ingredients. Same comfort.
+        {t('publicpages.cta.tagline')}
       </p>
     </section>
   )

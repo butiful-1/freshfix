@@ -1,0 +1,16 @@
+export default {
+  "diets.glp1.label": "Apto para GLP-1",
+  "diets.keto.label": "Keto",
+  "diets.mediterranean.label": "Mediterránea",
+  "diets.highProtein.label": "Alta en proteína",
+  "diets.lowSugar.label": "Baja en azúcar",
+  "diets.lowCalorie.label": "Baja en calorías",
+  "diets.diabetic.label": "Apta para diabetes",
+  "diets.glp1.definition": "Arma la receta con proteína magra, verduras ricas en fibra y granos integrales, con porciones más pequeñas y menos grasosas y menos azúcar añadida — un patrón de alimentación que muchas personas eligen cuando tienen menos apetito, incluso mientras toman un medicamento GLP-1. Es un estilo de cocina, no un tratamiento médico; sigue los consejos de tu médico y de tu dietista.",
+  "diets.keto.definition": "Mantiene los carbohidratos muy bajos y obtiene la mayoría de las calorías de grasas y proteína, reemplazando la harina, el azúcar y los ingredientes con almidón por alternativas con menos carbohidratos.",
+  "diets.mediterranean.definition": "Aplica el patrón de alimentación mediterráneo: aceite de oliva en lugar de mantequilla o manteca, más verduras y legumbres, granos integrales, pescado y aves en lugar de carne roja y procesada, y menos grasa saturada y azúcar añadida — manteniendo tu platillo y su cocina.",
+  "diets.highProtein.definition": "Aumenta la proteína por porción con cortes más magros, legumbres, huevos, yogur griego, requesón o granos con más proteína, sin convertir el platillo en otra cosa.",
+  "diets.lowSugar.definition": "Reduce los azúcares añadidos — jarabes, salsas endulzadas, endulzantes refinados — usando fruta, especias o sustitutos del azúcar permitidos por la FDA donde se necesite dulzor.",
+  "diets.lowCalorie.definition": "Reduce las calorías estimadas por porción recortando grasas y azúcares añadidos y agregando volumen con verduras, manteniendo porciones que satisfagan.",
+  "diets.diabetic.definition": "Sigue las pautas generales de alimentación para la diabetes: más fibra y verduras sin almidón, granos integrales en lugar de refinados, proteína magra y menos azúcar añadida y grasa saturada. \"Apta\" describe el perfil de ingredientes de la receta; no significa que una receta sea segura o adecuada para una persona en particular — las necesidades de carbohidratos varían y tu equipo de atención médica define tus metas.",
+}

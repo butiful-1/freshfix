@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/index.jsx'
+import { categoryLabel, buildShoppingListText, buildShoppingListShareText } from '../shoppingListText.js'
 
 const CATEGORY_ICONS = {
   produce: '🥦',
@@ -8,15 +10,8 @@ const CATEGORY_ICONS = {
   other: '🛒',
 }
 
-const CATEGORY_LABELS = {
-  produce: 'Produce',
-  protein: 'Protein',
-  dairy: 'Dairy',
-  pantry: 'Pantry & Dry Goods',
-  other: 'Other',
-}
-
 export default function ShoppingListScreen({ result, onBack }) {
+  const { t, lang } = useI18n()
   const [checked, setChecked] = useState({})
   const [copied, setCopied] = useState(false)
 
@@ -34,26 +29,15 @@ export default function ShoppingListScreen({ result, onBack }) {
   const handlePrint = () => window.print()
 
   const handleCopy = async () => {
-    const lines = [`🛒 Shopping List — ${transformedRecipe?.name || 'Old2New Recipe'}\n`]
-    categories.forEach(([cat, items]) => {
-      lines.push(`${CATEGORY_LABELS[cat] || cat}:`)
-      items.forEach(item => lines.push(`  • ${item}`))
-      lines.push('')
-    })
-    lines.push('Made with Old2New · Not medical advice.')
-    await navigator.clipboard.writeText(lines.join('\n'))
+    await navigator.clipboard.writeText(buildShoppingListText(result, lang))
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
   const handleShare = async () => {
-    const lines = [`🛒 ${transformedRecipe?.name || 'Old2New Recipe'} — Shopping List\n`]
-    categories.forEach(([cat, items]) => {
-      lines.push(`${CATEGORY_LABELS[cat] || cat}: ${items.join(', ')}`)
-    })
-    const text = lines.join('\n')
+    const text = buildShoppingListShareText(result, lang)
     if (navigator.share) {
-      try { await navigator.share({ title: 'Shopping List', text }) } catch {}
+      try { await navigator.share({ title: t('shopping.shareTitle'), text }) } catch {}
     } else {
       handleCopy()
     }
@@ -62,9 +46,9 @@ export default function ShoppingListScreen({ result, onBack }) {
   return (
     <div className="animate-in">
       <div className="screen-header">
-        <button className="back-btn" onClick={onBack} aria-label="Back to results">←</button>
-        <h1>Shopping List</h1>
-        <button className="btn-icon btn" onClick={handleShare} style={{ background: 'transparent', fontSize: 18 }} title="Share">
+        <button className="back-btn" onClick={onBack} aria-label={t('shopping.backAria')}>←</button>
+        <h1>{t('shopping.title')}</h1>
+        <button className="btn-icon btn" onClick={handleShare} style={{ background: 'transparent', fontSize: 18 }} title={t('shopping.share')}>
           ↑
         </button>
       </div>
@@ -73,10 +57,10 @@ export default function ShoppingListScreen({ result, onBack }) {
       <div style={{ padding: '12px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-            {transformedRecipe?.name || 'Shopping List'}
+            {transformedRecipe?.name || t('shopping.title')}
           </span>
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            {checkedCount}/{totalItems} items
+            {t('shopping.progress', { checked: checkedCount, total: totalItems })}
           </span>
         </div>
         <div style={{ height: 6, background: 'var(--gray-200)', borderRadius: 3, overflow: 'hidden' }}>
@@ -93,8 +77,8 @@ export default function ShoppingListScreen({ result, onBack }) {
         <div key={category} className="category-section">
           <div className="category-title">
             <span>{CATEGORY_ICONS[category] || '🛒'}</span>
-            {CATEGORY_LABELS[category] || category}
-            <span style={{ marginLeft: 'auto', fontWeight: 400, letterSpacing: 0 }}>{items.length} items</span>
+            {categoryLabel(category, lang)}
+            <span style={{ marginLeft: 'auto', fontWeight: 400, letterSpacing: 0 }}>{t(items.length === 1 ? 'shopping.itemsCountOne' : 'shopping.itemsCount', { count: items.length })}</span>
           </div>
           <div className="card">
             {items.map((item, i) => {
@@ -125,10 +109,10 @@ export default function ShoppingListScreen({ result, onBack }) {
       <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="btn-row">
           <button className="btn btn-secondary" onClick={handleCopy}>
-            {copied ? '✓ Copied!' : '📋 Copy List'}
+            {copied ? t('shopping.copied') : t('shopping.copyList')}
           </button>
           <button className="btn btn-secondary" onClick={handlePrint}>
-            🖨️ Print
+            {t('shopping.print')}
           </button>
         </div>
         <button
@@ -136,12 +120,12 @@ export default function ShoppingListScreen({ result, onBack }) {
           onClick={() => setChecked({})}
           disabled={checkedCount === 0}
         >
-          Clear All Checks
+          {t('shopping.clearChecks')}
         </button>
       </div>
 
       <div className="footer-disclaimer">
-        <p>Old2New is for informational purposes only. Not medical advice. Consult your physician before changing your diet.</p>
+        <p>{t('shopping.disclaimer')}</p>
       </div>
     </div>
   )

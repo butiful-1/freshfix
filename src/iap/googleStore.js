@@ -18,6 +18,9 @@ import { GOOGLE_IAP_PRODUCTS, GOOGLE_IAP_PRODUCT_IDS, GOOGLE_PACKAGE_NAME, planF
 import { PurchaseCancelled, PurchasePending } from './store.js'
 import { apiUrl } from '../apiBase.js'
 import { supabase } from '../supabase.js'
+import { translate } from '../i18n/index.jsx'
+import { loadRecipeLanguage } from '../recipeLanguage.js'
+const tr = (key, vars) => translate(loadRecipeLanguage(), key, vars)
 
 export const PLAY_BILLING_METHOD = 'https://play.google.com/billing'
 const PLAN_LEVEL = { free: 0, wellness: 1, family: 2 }
@@ -83,7 +86,7 @@ export async function loadProducts() {
 async function authHeader() {
   const { data } = await supabase.auth.getSession()
   const token = data?.session?.access_token
-  if (!token) throw new Error('Please sign in again to continue.')
+  if (!token) throw new Error(tr('errors.signInAgainContinue'))
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
 }
 
@@ -100,8 +103,8 @@ export async function verifyWithServer(purchases) {
   const body = await res.json().catch(() => ({}))
   if (!res.ok) {
     const friendly = res.status >= 500 || res.status === 503
-      ? 'We could not confirm your subscription with our server just now. Any purchase is safe with Google Play and your plan will update automatically; you can also tap Restore Purchases in a moment.'
-      : (body.error || 'Verification failed. Please try again.')
+      ? tr('errors.verifyServer.google')
+      : (body.error || tr('errors.verifyFailed'))
     console.error('[google-iap] verify failed:', res.status, body.error)
     const err = new Error(friendly)
     err.status = res.status
@@ -132,9 +135,9 @@ export async function listOwnedPurchases() {
 // Apple behaviour described on the Pricing screen.
 export async function purchasePlan(plan) {
   const product = GOOGLE_IAP_PRODUCTS[plan]
-  if (!product) throw new Error('Unknown plan')
+  if (!product) throw new Error(tr('errors.unknownPlan'))
   const service = await getService()
-  if (!service) throw new Error('Google Play Billing is not available in this app.')
+  if (!service) throw new Error(tr('errors.googleBillingUnavailable'))
 
   const owned = await listOwnedPurchases()
   const current = owned.find(p => p.productId !== product.productId) || null
@@ -159,7 +162,7 @@ export async function purchasePlan(plan) {
     response = await request.show()
   } catch (e) {
     const msg = String(e?.message || e || '').toLowerCase()
-    if (e?.name === 'AbortError' || msg.includes('cancel') || msg.includes('abort')) throw new PurchaseCancelled('Purchase cancelled')
+    if (e?.name === 'AbortError' || msg.includes('cancel') || msg.includes('abort')) throw new PurchaseCancelled(tr('errors.purchaseCancelled'))
     throw e
   }
 
@@ -179,7 +182,7 @@ export async function purchasePlan(plan) {
 
   const mine = result?.results?.find(r => r.purchaseToken === purchaseToken) || result?.results?.[0]
   if (mine?.pending) {
-    throw new PurchasePending('Your purchase is waiting for Google Play to confirm payment. Your plan will update automatically once it is complete.')
+    throw new PurchasePending(tr('errors.purchasePendingGoogle'))
   }
   return { ...result, deferred: deferred || !!mine?.deferredProductId, deferredPlan: deferred ? plan : (mine?.deferredProductId ? planForGoogleProductId(mine.deferredProductId) : null) }
 }

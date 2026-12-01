@@ -1,0 +1,17 @@
+export default {
+  "onboarding.step": "Paso 1 de 1",
+  "onboarding.title": "¿Cuál es tu objetivo de salud?",
+  "onboarding.sub": "Elige tus preferencias de alimentación para que Old2New transforme las recetas a tu manera. Siempre puedes cambiarlas más tarde.",
+  "onboarding.sources.label": "Qué significan estos objetivos · Fuentes",
+  "onboarding.sources.title": "Objetivos de transformación",
+  "onboarding.go": "¡Vamos! ({count} seleccionados)",
+  "onboarding.skipNow": "Omitir por ahora",
+  "onboarding.skipStep": "Omitir este paso",
+  "onboarding.diet.glp1": "GLP-1 Friendly",
+  "onboarding.diet.keto": "Keto",
+  "onboarding.diet.mediterranean": "Mediterránea",
+  "onboarding.diet.highProtein": "Alta en proteínas",
+  "onboarding.diet.lowSugar": "Baja en azúcar",
+  "onboarding.diet.lowCalorie": "Baja en calorías",
+  "onboarding.diet.diabetic": "Apta para diabéticos",
+}

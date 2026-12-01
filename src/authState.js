@@ -88,3 +88,25 @@ export function decideAuthAction(event, session, ctx = {}) {
   // before cold-start restore finishes, or any stray null event): do nothing.
   return { type: 'ignore' }
 }
+
+// Maps the common English error strings Supabase Auth returns to translation
+// keys. English users keep seeing the server text unchanged; for any other
+// language known messages are translated and unknown ones pass through as-is.
+const AUTH_ERROR_PATTERNS = [
+  [/invalid login credentials/i, 'auth.error.invalidCredentials'],
+  [/email not confirmed/i, 'auth.error.emailNotConfirmed'],
+  [/user already registered/i, 'auth.error.userAlreadyRegistered'],
+  [/email rate limit exceeded/i, 'auth.error.rateLimit'],
+  [/for security purposes, you can only request this/i, 'auth.error.tooManyRequests'],
+  [/unable to validate email address/i, 'auth.error.invalidEmail'],
+  [/password should be at least/i, 'auth.error.passwordShortServer'],
+  [/new password should be different/i, 'auth.error.samePassword'],
+  [/password is too weak|weak password/i, 'auth.error.weakPassword'],
+  [/failed to fetch|network request failed|networkerror/i, 'auth.error.network'],
+]
+
+export function localizeAuthError(message, lang, t) {
+  if (lang === 'en' || !message) return message
+  const hit = AUTH_ERROR_PATTERNS.find(([re]) => re.test(message))
+  return hit ? t(hit[1]) : message
+}

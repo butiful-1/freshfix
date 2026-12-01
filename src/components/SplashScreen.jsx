@@ -3,6 +3,8 @@ import { startGoogleSignIn } from '../authRedirect'
 import { PUBLIC_RECIPES } from '../data/publicRecipes'
 import RecipeQuickViewModal from './RecipeQuickViewModal'
 import Old2NewCTA from './Old2NewCTA'
+import WelcomePanel from './WelcomePanel'
+import { useI18n } from '../i18n/index.jsx'
 
 // ── Brand tokens ──────────────────────────────────────────────────────────────
 const G   = '#22C55E'
@@ -30,42 +32,15 @@ const STEPS = [
 // specific saved transformation, used here as pure visual showcase — not
 // attributed to any customer or claimed as a specific saved recipe.
 const FOOD_SHOWCASE = [
-  {
-    src: '/images/showcase-chicken-flatbread.png',
-    alt: 'A grilled chicken flatbread with lettuce, tomato, avocado, and cucumber slices on the side',
-  },
-  {
-    src: 'https://hjtwpyauadgfhdurbmdr.supabase.co/storage/v1/object/public/recipe-images/a728fc9b-41ac-4b91-949d-47793e25bd3c.png',
-    alt: 'Four lemon lavender panna cotta desserts topped with fresh blueberries and raspberries',
-  },
-  {
-    src: '/images/showcase-banana-ice-cream.png',
-    alt: 'Two bowls of GLP-1 friendly banana ice cream topped with cinnamon, served with fresh banana and chia seeds',
-  },
+  { src: '/images/showcase-chicken-flatbread.png', altKey: 'landing.showcase.alt1' },
+  { src: 'https://hjtwpyauadgfhdurbmdr.supabase.co/storage/v1/object/public/recipe-images/a728fc9b-41ac-4b91-949d-47793e25bd3c.png', altKey: 'landing.showcase.alt2' },
+  { src: '/images/showcase-banana-ice-cream.png', altKey: 'landing.showcase.alt3' },
 ]
 
 const TRUST = [
-  {
-    title: 'Made for real kitchens',
-    paragraphs: [
-      'Everyday meals.\nBusy weeknights.\nFamily favorites.',
-      "Healthy cooking shouldn't feel complicated.",
-    ],
-  },
-  {
-    title: 'No guilt. No strict plans.',
-    paragraphs: [
-      'Keep the meals you already love.',
-      'Simply discover fresh ways to make them a little lighter and more balanced.',
-    ],
-  },
-  {
-    title: 'Save what you love',
-    paragraphs: [
-      'Build your own collection of favorite recipes.',
-      'Return to them anytime.',
-    ],
-  },
+  { title: 'landing.trust.1.title', paragraphs: ['landing.trust.1.p1', 'landing.trust.1.p2'] },
+  { title: 'landing.trust.2.title', paragraphs: ['landing.trust.2.p1', 'landing.trust.2.p2'] },
+  { title: 'landing.trust.3.title', paragraphs: ['landing.trust.3.p1', 'landing.trust.3.p2'] },
 ]
 
 // ── Social links ─────────────────────────────────────────────────────────────
@@ -112,26 +87,11 @@ const SOCIALS = [
 ]
 
 const FAQ = [
-  {
-    q: 'What is Old2New?',
-    a: 'A recipe companion that turns your favorite dishes into healthier versions — complete with ingredient swaps and a shopping list.',
-  },
-  {
-    q: 'Is this a diet app?',
-    a: 'Not at all. No calorie counting, no meal plans. Just better versions of the meals you already cook.',
-  },
-  {
-    q: 'Can I use family recipes?',
-    a: 'Yes. Paste in any recipe — a handwritten card, a dish name, or something from memory — and get a fresh new version.',
-  },
-  {
-    q: 'Will it work with comfort food?',
-    a: 'Comfort food is our specialty. Mac & cheese, lasagna, fried chicken — if you love it, we can help you feel good about eating it.',
-  },
-  {
-    q: 'How many recipes can I save for free?',
-    a: 'Free accounts include 5 Recipe Upgrades and 5 saved recipes per month. Upgrade to Plus or Premium for more.',
-  },
+  { id: 1, q: 'landing.faq.q1', a: 'landing.faq.a1' },
+  { id: 2, q: 'landing.faq.q2', a: 'landing.faq.a2' },
+  { id: 3, q: 'landing.faq.q3', a: 'landing.faq.a3' },
+  { id: 4, q: 'landing.faq.q4', a: 'landing.faq.a4' },
+  { id: 5, q: 'landing.faq.q5', a: 'landing.faq.a5', aApp: 'landing.faq.a5app' },
 ]
 
 // ── Neutral image placeholder ─────────────────────────────────────────────────
@@ -254,6 +214,7 @@ function GoogleIcon() {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
+  const { t } = useI18n()
   const [navScrolled, setNavScrolled] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -351,7 +312,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
           {/* Logo */}
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Old2New — back to top"
+            aria-label={t('landing.nav.logoLabel')}
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 9 }}
           >
             <div style={{ width: 34, height: 34, borderRadius: 8, background: G, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>🌿</div>
@@ -372,22 +333,22 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
-                >Recipes</a>
+                >{t('landing.nav.recipes')}</a>
                 <a href="/blog"
                   style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
-                >Blog</a>
+                >{t('landing.nav.blog')}</a>
                 <a href="/about"
                   style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
-                >About</a>
+                >{t('landing.nav.about')}</a>
               </>
             )}
             {[
-              { label: 'How It Works', action: () => scrollTo(howRef) },
-              { label: 'FAQ',          action: () => scrollTo(faqRef) },
+              { label: t('landing.nav.how'), action: () => scrollTo(howRef) },
+              { label: t('landing.nav.faq'), action: () => scrollTo(faqRef) },
             ].map(({ label, action }) => (
               <button key={label} onClick={action}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s' }}
@@ -399,19 +360,19 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, marginLeft: 4, transition: 'color 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.color = T}
               onMouseLeave={e => e.currentTarget.style.color = TM}
-            >Sign In</button>
+            >{t('landing.nav.signIn')}</button>
             <button onClick={onSignUp}
               style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '10px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: SF, marginLeft: 8, transition: 'background 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
-            >Get Started</button>
+            >{t('landing.nav.getStarted')}</button>
           </div>
 
           {/* Mobile controls: hamburger + CTA */}
           <div className="hp-mobile-cta" style={{ alignItems: 'center', gap: 10 }}>
             <button
               onClick={() => setMobileMenuOpen(o => !o)}
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')}
               aria-expanded={mobileMenuOpen}
               style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
@@ -425,7 +386,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             </button>
             <button onClick={onSignUp}
               style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '9px 20px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: SF }}
-            >Get Started</button>
+            >{t('landing.nav.getStarted')}</button>
           </div>
         </div>
 
@@ -437,27 +398,30 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               <>
                 <a href="/recipes"
                   style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
-                >Recipes</a>
+                >{t('landing.nav.recipes')}</a>
                 <a href="/blog"
                   style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
-                >Blog</a>
+                >{t('landing.nav.blog')}</a>
                 <a href="/about"
                   style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
-                >About</a>
+                >{t('landing.nav.about')}</a>
               </>
             )}
             <button onClick={() => closeMenuAndScrollTo(howRef)}
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
-            >How It Works</button>
+            >{t('landing.nav.how')}</button>
             <button onClick={() => closeMenuAndScrollTo(faqRef)}
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
-            >FAQ</button>
+            >{t('landing.nav.faq')}</button>
             <button onClick={() => { setMobileMenuOpen(false); onLogin() }}
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF }}
-            >Sign In</button>
+            >{t('landing.nav.signIn')}</button>
           </div>
         )}
       </nav>
+
+      {/* Language choice + Create Account / Sign In, directly under the logo bar */}
+      <WelcomePanel onSignUp={onSignUp} onLogin={onLogin} />
 
       {/* ── HERO ────────────────────────────────────────────────────────── */}
       {/*
@@ -471,31 +435,31 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <div className="hp-hero-image">
           <img
             src="/images/hero-shrimp.jpg"
-            alt="Fresh healthy shrimp dish prepared at home"
+            alt={t('landing.hero.imgAlt')}
           />
         </div>
 
         <div className="hp-hero-text">
           <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 28, fontFamily: SF }}>
-            Recipe Transformation
+            {t('landing.hero.eyebrow')}
           </p>
           <h1 style={{ fontFamily: SRF, fontSize: 'clamp(40px, 5vw, 68px)', fontWeight: 700, color: T, letterSpacing: -2, lineHeight: 1.02, marginBottom: 18 }}>
-            Eat What You Love.
+            {t('landing.hero.title')}
           </h1>
           <h2 style={{ fontFamily: SRF, fontSize: 'clamp(24px, 3vw, 42px)', fontWeight: 400, color: '#3D6B3F', letterSpacing: -0.5, lineHeight: 1.2, marginBottom: 48, fontStyle: 'italic' }}>
-            Just a Little Healthier.
+            {t('landing.hero.subtitle')}
           </h2>
           <div className="hp-hero-btns">
             <button onClick={onSignUp}
               style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '15px 38px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s', whiteSpace: 'nowrap' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
-            >Start Free</button>
+            >{t('landing.hero.startFree')}</button>
             <button onClick={() => scrollTo(recipesRef)}
               style={{ background: 'transparent', color: T, border: '1.5px solid #C2BAB0', borderRadius: 4, padding: '14px 32px', fontSize: 15, fontWeight: 500, cursor: 'pointer', fontFamily: SF, transition: 'border-color 0.15s', whiteSpace: 'nowrap' }}
               onMouseEnter={e => e.currentTarget.style.borderColor = T}
               onMouseLeave={e => e.currentTarget.style.borderColor = '#C2BAB0'}
-            >Browse Recipes</button>
+            >{t('landing.hero.browse')}</button>
           </div>
         </div>
       </section>
@@ -516,12 +480,12 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <div style={{ maxWidth: 1240, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <FadeIn style={{ textAlign: 'center', marginBottom: 20 }}>
             <h2 style={{ fontFamily: SRF, fontSize: 'clamp(30px, 4vw, 52px)', fontWeight: 700, color: T, letterSpacing: -1.5, lineHeight: 1.05 }}>
-              Old Favorites. Fresh New Twists.
+              {t('landing.gallery.title')}
             </h2>
           </FadeIn>
           <FadeIn delay={0.05} style={{ textAlign: 'center', marginBottom: 72 }}>
             <p style={{ fontSize: 17, color: TM, lineHeight: 1.7, maxWidth: 560, margin: '0 auto', fontFamily: SF }}>
-              Explore real recipe transformations created with Old2New.
+              {t('landing.gallery.subtitle')}
             </p>
           </FadeIn>
           <FadeIn delay={0.1}>
@@ -578,7 +542,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 onMouseEnter={e => e.currentTarget.style.borderColor = T}
                 onMouseLeave={e => e.currentTarget.style.borderColor = '#C2BAB0'}
               >
-                Explore All Recipe Transformations
+                {t('landing.gallery.exploreAll')}
               </a>
             </FadeIn>
           )}
@@ -591,7 +555,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <FadeIn style={{ maxWidth: 1175, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <img
             src="/images/4-easy-steps.png"
-            alt="Four Easy Steps: Transform a Recipe, See Your New Recipe, Compare the Nutrition, Save Your Favorites"
+            alt={t('landing.how.imgAlt')}
             style={{
               width: '100%',
               maxWidth: 1175,
@@ -620,7 +584,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
           Replace <ImgPh> with:
           <img
             src="/images/story-kitchen.jpg"
-            alt="A warm home kitchen with fresh ingredients on the counter"
+            alt={t('landing.kitchenAlt')}
             className="hp-editorial-img"
             style={{ objectFit: 'cover', width: '100%', height: '100%', display: 'block' }}
           />
@@ -629,20 +593,20 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <div className="hp-editorial-img" style={{ position: 'relative', zIndex: 2 }}>
           <img
             src="/images/story-kitchen.jpg"
-            alt="A warm home kitchen with fresh ingredients on the counter"
+            alt={t('landing.story.imgAlt')}
           />
         </div>
 
         <FadeIn className="hp-editorial-text" style={{ position: 'relative', zIndex: 2, background: 'rgba(255,252,246,0.96)' }}>
           <div>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 24, fontFamily: SF }}>
-              Our Story
+              {t('landing.story.eyebrow')}
             </p>
             <h2 style={{ fontFamily: SRF, fontSize: 'clamp(26px, 3.5vw, 44px)', fontWeight: 700, color: T, letterSpacing: -1.2, lineHeight: 1.15, marginBottom: 24 }}>
-              Your favorite comfort foods. Just a little better.
+              {t('landing.story.title')}
             </h2>
             <p style={{ fontSize: 16, color: TM, lineHeight: 1.85, marginBottom: 40, fontFamily: SF }}>
-              Healthy eating should feel happy. Old2New helps you discover fresh new ways to enjoy the meals you already love.
+              {t('landing.story.body')}
             </p>
             <button onClick={onSignUp}
               style={{
@@ -653,7 +617,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               }}
               onMouseEnter={e => { e.currentTarget.style.background = G; e.currentTarget.style.color = 'white'; e.currentTarget.style.borderColor = G }}
               onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = GD; e.currentTarget.style.borderColor = '#22C55E' }}
-            >Start Cooking</button>
+            >{t('landing.story.cta')}</button>
           </div>
         </FadeIn>
       </section>
@@ -664,7 +628,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <div style={{ maxWidth: 1100, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <FadeIn style={{ textAlign: 'center', marginBottom: 80 }}>
             <h2 style={{ fontFamily: SRF, fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 700, color: T, letterSpacing: -1.2 }}>
-              Why People Love Old2New
+              {t('landing.why.title')}
             </h2>
           </FadeIn>
           <FadeIn delay={0.1}>
@@ -673,7 +637,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 <div key={i} style={{ background: 'rgba(255,252,246,0.94)', borderRadius: 16, padding: '40px 36px', boxShadow: '0 8px 32px rgba(0,0,0,0.07)', border: '1px solid rgba(80,60,40,0.07)' }}>
                   <div style={{ width: 28, height: 2, background: G, marginBottom: 32 }} />
                   <h3 style={{ fontFamily: SRF, fontSize: 22, fontWeight: 700, color: T, marginBottom: 22, lineHeight: 1.25, letterSpacing: -0.5 }}>
-                    {item.title}
+                    {t(item.title)}
                   </h3>
                   {item.paragraphs.map((p, j) => (
                     <p key={j} style={{
@@ -681,7 +645,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                       whiteSpace: 'pre-line',
                       marginBottom: j < item.paragraphs.length - 1 ? 18 : 0,
                     }}>
-                      {p}
+                      {t(p)}
                     </p>
                   ))}
                 </div>
@@ -696,10 +660,10 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <FadeIn style={{ textAlign: 'center', marginBottom: 56 }}>
             <h2 style={{ fontFamily: SRF, fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 700, color: T, letterSpacing: -1.2, marginBottom: 18 }}>
-              Real Food, Real Transformations
+              {t('landing.showcase.title')}
             </h2>
             <p style={{ fontSize: 16, color: TM, lineHeight: 1.75, maxWidth: 500, margin: '0 auto', fontFamily: SF }}>
-              Every dish here started as an old favorite — just made a little lighter.
+              {t('landing.showcase.subtitle')}
             </p>
           </FadeIn>
           <FadeIn delay={0.1}>
@@ -708,7 +672,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 <img
                   key={img.src}
                   src={img.src}
-                  alt={img.alt}
+                  alt={t(img.altKey)}
                   style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 12, display: 'block' }}
                 />
               ))}
@@ -726,26 +690,24 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             {/* Left: editorial intro */}
             <div className="hp-faq-intro">
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 20, fontFamily: SF }}>
-                Questions
+                {t('landing.faq.eyebrow')}
               </p>
               <h2 style={{ fontFamily: SRF, fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 700, color: T, letterSpacing: -1, lineHeight: 1.2, marginBottom: 20 }}>
-                Questions before you start?
+                {t('landing.faq.title')}
               </h2>
               <p style={{ fontSize: 15, color: TM, lineHeight: 1.85, fontFamily: SF, marginBottom: 16 }}>
-                Old2New is simple, flexible, and made for real-life cooking.
+                {t('landing.faq.intro1')}
               </p>
               <p style={{ fontSize: 15, color: TM, lineHeight: 1.85, fontFamily: SF }}>
-                Whether you're making small changes or starting fresh, we're here to help you enjoy the meals you already love.
+                {t('landing.faq.intro2')}
               </p>
             </div>
 
             {/* Right: accordion */}
             <div style={{ flex: 1 }}>
               {FAQ.map(item => {
-                const a = (isTWA && item.q === 'How many recipes can I save for free?')
-                  ? 'Free accounts include 5 Recipe Upgrades and 5 saved recipes per month.'
-                  : item.a
-                return <FaqItem key={item.q} q={item.q} a={a} />
+                const a = (isTWA && item.aApp) ? item.aApp : item.a
+                return <FaqItem key={item.id} q={t(item.q)} a={t(a)} />
               })}
             </div>
 
@@ -774,22 +736,22 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             fontFamily: SRF, fontSize: 'clamp(30px, 4vw, 52px)', fontWeight: 700,
             color: 'white', letterSpacing: -1.5, lineHeight: 1.07, marginBottom: 20,
           }}>
-            Ready to rediscover your favorite meals?
+            {t('landing.cta.title')}
           </h2>
           <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.72)', lineHeight: 1.7, marginBottom: 48, fontFamily: SF }}>
-            Start with one recipe you already love.
+            {t('landing.cta.sub')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 300, margin: '0 auto' }}>
             <button onClick={onSignUp}
               style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '17px 36px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
-            >Start Free</button>
+            >{t('landing.cta.startFree')}</button>
             <button onClick={onLogin}
               style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: 14, cursor: 'pointer', fontFamily: SF, padding: '6px 0' }}
             >
-              Already have an account?{' '}
-              <span style={{ color: 'white', fontWeight: 600 }}>Sign In</span>
+              {t('landing.cta.haveAccount')}{' '}
+              <span style={{ color: 'white', fontWeight: 600 }}>{t('landing.cta.signIn')}</span>
             </button>
           </div>
         </FadeIn>
@@ -805,7 +767,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             <div>
               <button
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                aria-label="Back to top"
+                aria-label={t('landing.footer.backToTop')}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}
               >
                 <div style={{ width: 44, height: 44, borderRadius: 10, background: G, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }}>🌿</div>
@@ -814,7 +776,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 </span>
               </button>
               <p style={{ fontSize: 15, color: '#5A5A5A', fontFamily: SF, paddingLeft: 54 }}>
-                Your favorite recipes, a little better.
+                {t('landing.footer.tagline')}
               </p>
             </div>
             {SOCIALS_LIVE && (
@@ -845,22 +807,22 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
-                >Recipes</a>
+                >{t('landing.nav.recipes')}</a>
                 <a href="/blog"
                   style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
-                >Blog</a>
+                >{t('landing.nav.blog')}</a>
                 <a href="/about"
                   style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
-                >About</a>
+                >{t('landing.nav.about')}</a>
               </>
             )}
             {[
-              { label: 'How It Works', action: () => scrollTo(howRef) },
-              { label: 'FAQ',          action: () => scrollTo(faqRef) },
+              { label: t('landing.nav.how'), action: () => scrollTo(howRef) },
+              { label: t('landing.nav.faq'), action: () => scrollTo(faqRef) },
             ].map(({ label, action }) => (
               <button key={label} onClick={action}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4 }}
@@ -869,15 +831,15 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               >{label}</button>
             ))}
             <span style={{ color: '#D1C9BE', fontSize: 13, padding: '0 2px' }}>·</span>
-            <a href="/privacy.html" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>Privacy</a>
-            <a href="/terms.html"   style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>Terms</a>
+            <a href="/privacy.html" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.privacy')}</a>
+            <a href="/terms.html"   style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.terms')}</a>
             {/* /contact is a web-only public page (full reload, no app chrome) — hidden in-app. */}
-            {!isTWA && <a href="/contact" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>Contact</a>}
+            {!isTWA && <a href="/contact" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.contact')}</a>}
           </div>
 
           {/* Legal */}
           <p style={{ fontSize: 11, color: '#666666', textAlign: 'center', lineHeight: 1.8, fontFamily: SF }}>
-            Old2New is for informational purposes only. Not medical advice. Consult your physician before changing your diet.
+            {t('landing.footer.legal')}
           </p>
 
         </div>

@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n/index.jsx'
 import { supabase } from '../supabase'
 import PasswordInput from './auth/PasswordInput'
+import { localizeAuthError } from '../authState.js'
 import { authCallbackUrl, startGoogleSignIn, isNativeApp } from '../authRedirect'
 
 export default function LoginScreen({ onSignUp, onHome }) {
+  const { t, lang } = useI18n()
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading]   = useState(false)
@@ -20,7 +23,7 @@ export default function LoginScreen({ onSignUp, onHome }) {
 
   async function handleSignIn(e) {
     e.preventDefault()
-    if (!email.trim() || !password.trim()) { setError('Email and password are required.'); return }
+    if (!email.trim() || !password.trim()) { setError(t('auth.error.emailPasswordRequired')); return }
 
     setLoading(true); setError('')
     const { error: err } = await supabase.auth.signInWithPassword({
@@ -28,13 +31,13 @@ export default function LoginScreen({ onSignUp, onHome }) {
       password,
     })
     setLoading(false)
-    if (err) setError(err.message)
+    if (err) setError(localizeAuthError(err.message, lang, t))
     // On success, onAuthStateChange in App.jsx handles redirect
   }
 
   async function handleForgotPassword(e) {
     e.preventDefault()
-    if (!email.trim()) { setError('Enter your email address first.'); return }
+    if (!email.trim()) { setError(t('auth.error.emailRequired')); return }
 
     setLoading(true); setError('')
     const resetRedirect = authCallbackUrl('?type=recovery')
@@ -42,7 +45,7 @@ export default function LoginScreen({ onSignUp, onHome }) {
       redirectTo: resetRedirect,
     })
     setLoading(false)
-    if (err) { setError(err.message); return }
+    if (err) { setError(localizeAuthError(err.message, lang, t)); return }
     setResetSent(true)
   }
 
@@ -60,17 +63,17 @@ export default function LoginScreen({ onSignUp, onHome }) {
         <div style={{ textAlign: 'center', padding: '0 24px', maxWidth: 320 }}>
           <div style={{ fontSize: 64, marginBottom: 20 }}>🔑</div>
           <h2 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 12 }}>
-            Reset link sent!
+            {t('auth.login.resetSent.title')}
           </h2>
           <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 28 }}>
-            Check <strong>{email}</strong> for a password reset link.
+            {t('auth.login.resetSent.before')} <strong>{email}</strong> {t('auth.login.resetSent.after')}
           </p>
           <button
             className="btn btn-secondary"
             onClick={() => { setForgotMode(false); setResetSent(false) }}
             style={{ width: '100%' }}
           >
-            Back to Sign In
+            {t('auth.login.backToSignIn')}
           </button>
         </div>
       </div>
@@ -89,7 +92,7 @@ export default function LoginScreen({ onSignUp, onHome }) {
         <button
           type="button"
           onClick={onHome}
-          aria-label="Old2New — back to Home"
+          aria-label={t('auth.homeAria')}
           style={{
           width: 72, height: 72, borderRadius: 20, background: 'var(--green)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -100,10 +103,10 @@ export default function LoginScreen({ onSignUp, onHome }) {
           🌿
         </button>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8 }}>
-          {forgotMode ? 'Reset password' : 'Welcome back!'}
+          {forgotMode ? t('auth.login.title.reset') : t('auth.login.title.welcome')}
         </h1>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6 }}>
-          {forgotMode ? 'Enter your email to receive a reset link.' : 'Sign in to your Old2New account.'}
+          {forgotMode ? t('auth.login.subtitle.reset') : t('auth.login.subtitle.welcome')}
         </p>
       </div>
 
@@ -130,11 +133,11 @@ export default function LoginScreen({ onSignUp, onHome }) {
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, width: '100%', minHeight: 52, background: 'white', border: '1.5px solid #DADCE0', borderRadius: 28, fontSize: 15, fontWeight: 600, color: '#3C4043', cursor: googleLoading ? 'not-allowed' : 'pointer', opacity: googleLoading ? 0.5 : 1, marginBottom: 4 }}
             >
               <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={{ flexShrink: 0 }}><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-              {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
+              {googleLoading ? t('auth.google.connecting') : t('auth.google.continue')}
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 0' }}>
               <div style={{ flex: 1, height: 1, background: 'var(--gray-300)' }} />
-              <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>or</span>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>{t('auth.or')}</span>
               <div style={{ flex: 1, height: 1, background: 'var(--gray-300)' }} />
             </div>
           </>
@@ -146,13 +149,13 @@ export default function LoginScreen({ onSignUp, onHome }) {
         >
           <div>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
-              Email address
+              {t('auth.email.label')}
             </label>
             <input
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.email.placeholder')}
               autoComplete="email"
               required
             />
@@ -162,20 +165,20 @@ export default function LoginScreen({ onSignUp, onHome }) {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  Password
+                  {t('auth.password.label')}
                 </label>
                 <button
                   type="button"
                   onClick={() => { setForgotMode(true); setError('') }}
                   style={{ background: 'none', border: 'none', fontSize: 12, color: 'var(--green-dark)', cursor: 'pointer', fontWeight: 600 }}
                 >
-                  Forgot password?
+                  {t('auth.login.forgot')}
                 </button>
               </div>
               <PasswordInput
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="Your password"
+                placeholder={t('auth.login.passwordPlaceholder')}
                 autoComplete="current-password"
                 required
                 disabled={loading}
@@ -190,8 +193,8 @@ export default function LoginScreen({ onSignUp, onHome }) {
             style={{ marginTop: 4, minHeight: 52, fontSize: 16 }}
           >
             {loading
-              ? <><div className="spinner" /> {forgotMode ? 'Sending link…' : 'Signing in…'}</>
-              : forgotMode ? '🔑 Send Reset Link' : '→ Sign In'
+              ? <><div className="spinner" /> {forgotMode ? t('auth.login.sending') : t('auth.login.signingIn')}</>
+              : forgotMode ? t('auth.login.sendReset') : t('auth.login.signIn')
             }
           </button>
 
@@ -201,26 +204,26 @@ export default function LoginScreen({ onSignUp, onHome }) {
               className="btn btn-ghost"
               onClick={() => { setForgotMode(false); setError('') }}
             >
-              ← Back to Sign In
+              {t('auth.login.backArrow')}
             </button>
           )}
         </form>
 
         <div style={{ textAlign: 'center', marginTop: 20 }}>
           <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>
-            Don't have an account?{' '}
+            {t('auth.login.noAccount')}{' '}
             <button
               onClick={onSignUp}
               style={{ background: 'none', border: 'none', color: 'var(--green-dark)', fontWeight: 700, cursor: 'pointer', fontSize: 14 }}
             >
-              Sign Up Free
+              {t('auth.login.signUpFree')}
             </button>
           </p>
         </div>
       </div>
 
       <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginTop: 28, maxWidth: 300, lineHeight: 1.6 }}>
-        Old2New is for informational purposes only. Not medical advice.
+        {t('auth.disclaimer.notMedical')}
       </p>
     </div>
   )

@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({error: 'Method not allowed'})
 
-  const {plan, userId} = req.body || {}
+  const {plan, userId, language} = req.body || {}
   if (!['wellness', 'family'].includes(plan)) {
     return res.status(400).json({error: 'Invalid plan. Must be wellness or family.'})
   }
@@ -46,6 +46,8 @@ export default async function handler(req, res) {
       line_items: [{price: priceId, quantity: 1}],
       success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/cancel`,
+      // Stripe Checkout page language follows the app language.
+      locale: language === 'es' ? 'es' : 'en',
       metadata: {plan},
       ...(userId ? {client_reference_id: userId} : {}),
     })

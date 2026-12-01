@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { apiUrl } from '../apiBase'
+import { useI18n } from '../i18n/index.jsx'
 
 const PLAN_LABELS = {
-  wellness: { name: 'Plus',    emoji: '💚', tagline: '50 saved recipes every month unlocked!' },
-  family:   { name: 'Premium', emoji: '⚡', tagline: '150 saved recipes every month unlocked!' },
+  wellness: { nameKey: 'pricing.plan.plus',    emoji: '💚', taglineKey: 'pricing.success.plus.tagline' },
+  family:   { nameKey: 'pricing.plan.premium', emoji: '⚡', taglineKey: 'pricing.success.premium.tagline' },
 }
 
 export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContinue }) {
+  const { t } = useI18n()
   const [status, setStatus] = useState('verifying') // verifying | success | error
   const [planInfo, setPlanInfo] = useState(null)
 
@@ -41,7 +43,7 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
         <>
           <div style={{ fontSize: 64, marginBottom: 24 }}>🌿</div>
           <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 12 }}>
-            Confirming your subscription…
+            {t('pricing.success.verifying')}
           </h1>
           <div className="loading-dots" style={{ marginTop: 16 }}>
             <span /><span /><span />
@@ -61,16 +63,16 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
             {planInfo.emoji}
           </div>
           <h1 style={{ fontSize: 30, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -1, marginBottom: 10 }}>
-            Welcome to {planInfo.name}! 🎉
+            {t('pricing.success.welcome', { name: t(planInfo.nameKey) })}
           </h1>
           <p style={{ fontSize: 17, color: 'var(--green-dark)', fontWeight: 600, marginBottom: 8 }}>
-            {planInfo.tagline}
+            {t(planInfo.taglineKey)}
           </p>
           <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
-            Your subscription is active. Start fixing your favorite recipes right now!
+            {t('pricing.success.active')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>
-            🌿 Start Fixing Recipes →
+            {t('pricing.success.start')}
           </button>
         </>
       )}
@@ -79,13 +81,13 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
         <>
           <div style={{ fontSize: 64, marginBottom: 20 }}>✅</div>
           <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>
-            Payment Received!
+            {t('pricing.success.received')}
           </h1>
           <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 28 }}>
-            Your subscription is being activated. It may take a moment to reflect.
+            {t('pricing.success.activating')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>
-            Continue to Old2New →
+            {t('pricing.success.continue')}
           </button>
         </>
       )}

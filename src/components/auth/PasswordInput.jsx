@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../../i18n/index.jsx'
 
 function EyeIcon({ open }) {
   return open ? (
@@ -24,13 +25,13 @@ function scorePassword(pw) {
 }
 
 const STRENGTH_COLOR = ['', '#ef4444', '#f97316', '#eab308', '#22c55e']
-const STRENGTH_LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong']
+const STRENGTH_LABEL_KEYS = ['', 'auth.pw.weak', 'auth.pw.fair', 'auth.pw.good', 'auth.pw.strong']
 
 const REQUIREMENTS = [
-  { key: 'length', label: 'At least 8 characters' },
-  { key: 'upper',  label: 'One uppercase letter'  },
-  { key: 'lower',  label: 'One lowercase letter'  },
-  { key: 'number', label: 'One number'             },
+  { key: 'length', labelKey: 'auth.pw.req.length' },
+  { key: 'upper',  labelKey: 'auth.pw.req.upper'  },
+  { key: 'lower',  labelKey: 'auth.pw.req.lower'  },
+  { key: 'number', labelKey: 'auth.pw.req.number' },
 ]
 
 export default function PasswordInput({
@@ -43,6 +44,7 @@ export default function PasswordInput({
   showStrength = false,
   ...rest
 }) {
+  const { t } = useI18n()
   const [visible, setVisible] = useState(false)
   const [capsLock, setCapsLock] = useState(false)
   const [touched,  setTouched]  = useState(false)
@@ -78,7 +80,7 @@ export default function PasswordInput({
           type="button"
           onClick={() => setVisible(v => !v)}
           tabIndex={-1}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('auth.pw.hide') : t('auth.pw.show')}
           disabled={disabled}
           style={{
             position: 'absolute',
@@ -102,7 +104,7 @@ export default function PasswordInput({
       {capsLock && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, fontSize: 12, color: '#d97706', fontWeight: 500 }}>
           <span>⇪</span>
-          <span>Caps Lock is on</span>
+          <span>{t('auth.pw.capsLock')}</span>
         </div>
       )}
 
@@ -123,10 +125,10 @@ export default function PasswordInput({
             ))}
           </div>
           <p style={{ fontSize: 12, fontWeight: 700, color: score > 0 ? STRENGTH_COLOR[score] : 'var(--text-muted)', marginBottom: 8 }}>
-            {score === 0 ? 'Too weak' : STRENGTH_LABEL[score]}
+            {score === 0 ? t('auth.pw.tooWeak') : t(STRENGTH_LABEL_KEYS[score])}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            {REQUIREMENTS.map(({ key, label }) => (
+            {REQUIREMENTS.map(({ key, labelKey }) => (
               <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
                 <span style={{
                   width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
@@ -139,7 +141,7 @@ export default function PasswordInput({
                   ✓
                 </span>
                 <span style={{ color: checks[key] ? 'var(--text-secondary)' : 'var(--text-muted)', transition: 'color 0.2s' }}>
-                  {label}
+                  {t(labelKey)}
                 </span>
               </div>
             ))}
