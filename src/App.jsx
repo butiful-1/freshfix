@@ -7,6 +7,7 @@ import { isNativeApp, NATIVE_AUTH_SCHEME, closeNativeBrowser } from './authRedir
 import { signOutToastMessage, ACCOUNT_DELETED_MESSAGE } from './signOutToast'
 import { signOutFast } from './signOut'
 import { decideAuthAction, isPublicPath } from './authState'
+import { checkSavedSession, createSerialQueue, hasStoredSession, PROFILE_WAIT_MS } from './sessionCheck'
 import { isIOSNative } from './platform'
 import * as iap from './iap/store'
 import * as googleIap from './iap/googleStore'
@@ -16,6 +17,7 @@ import * as googleIap from './iap/googleStore'
 const withTimeout = (promise, ms, fallback) =>
   Promise.race([promise, new Promise(r => setTimeout(() => r(fallback), ms))])
 import SplashScreen from './components/SplashScreen'
+import SessionCheckScreen from './components/SessionCheckScreen'
 import SignUpScreen from './components/SignUpScreen'
 import LoginScreen from './components/LoginScreen'
 import DisclaimerPopup from './components/DisclaimerPopup'
@@ -54,10 +56,21 @@ export default function App() {
   // ── Auth ──────────────────────────────────────
   const [user, setUser]           = useState(null)
   const [profile, setProfile]     = useState(null)
+  // authChecked = the startup session check has an answer (or is not needed).
+  // While it is false the app shows the "opening your account" message — never
+  // the public sign-in page, which is only shown once the check confirms there
+  // is no session (see src/sessionCheck.js).
   const [authChecked, setAuthChecked] = useState(() => {
     const p = window.location.pathname
-    return p === '/auth/callback' || p.startsWith('/recipe/') || (p === '/' && !!new URLSearchParams(window.location.search).get('code'))
+    if (p === '/auth/callback' || p.startsWith('/recipe/') || (p === '/' && !!new URLSearchParams(window.location.search).get('code'))) return true
+    // Public marketing/SEO pages never wait on the session.
+    if (isPublicPath(p)) return true
+    // Nothing saved on this device = definitely signed out: show the public
+    // page on the very first frame, with no loading step.
+    return !hasStoredSession()
   })
+  // The check could not complete (offline / timed out): show a retry.
+  const [sessionCheckFailed, setSessionCheckFailed] = useState(false)
 
   // ── Navigation ────────────────────────────────
   const [screen, setScreen] = useState(() => {
@@ -102,6 +115,9 @@ export default function App() {
   })                                                              // null | 'recovery' | 'oauth'
   const inCallbackRef = useRef(false)
   const appInitializedRef = useRef(false)
+  // True while the startup session check is running: it owns the first routing
+  // decision, so the auth listener must not navigate underneath it.
+  const startupCheckRef = useRef(false)
   const abortControllerRef = useRef(null)
   const tryAgainTimerRef = useRef(null)
   const transformGenerationRef = useRef(0)
@@ -163,7 +179,6 @@ export default function App() {
 
   // ── Dietary preferences ───────────────────────
   const [dietaryPreferences, setDietaryPreferences] = useState({})
-  const [showLoadingRecovery, setShowLoadingRecovery] = useState(false)
 
   // ── Marketing email consent ───────────────────
   const [marketingEmailConsent, setMarketingEmailConsent] = useState(false)
@@ -212,17 +227,6 @@ export default function App() {
     return () => clearTimeout(tryAgainTimerRef.current)
   }, [isLoading])
 
-  // ── Auth loading safety net ───────────────────
-  // On Android TWA, supabase.auth.getSession() can hang indefinitely when the
-  // cached session token needs a network refresh on a poor connection. After 5s
-  // show a recovery button; after 10s auto-advance so the user is never trapped.
-  useEffect(() => {
-    if (authChecked) { setShowLoadingRecovery(false); return }
-    const recoveryTimer = setTimeout(() => setShowLoadingRecovery(true), 5000)
-    const autoAdvance   = setTimeout(() => setAuthChecked(true), 10000)
-    return () => { clearTimeout(recoveryTimer); clearTimeout(autoAdvance) }
-  }, [authChecked])
-
   // ── isLoading safety net ──────────────────────
   // If the transform overlay somehow gets stuck (e.g. Supabase update hangs
   // after setScreen on a poor Android connection), force-reset after 45s.
@@ -247,22 +251,26 @@ export default function App() {
     return () => clearTimeout(t)
   }, [justDeletedAccount])
 
-  // ── TWA visibility safety net ─────────────────
-  // When Android backgrounds then restores the TWA, React state is preserved.
-  // If we were mid-auth-check, advance past the spinner on resume.
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible' && !authChecked) setAuthChecked(true)
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [authChecked])
-
   // ── Load Supabase profile ─────────────────────
   // authUser (the Supabase auth user object, carrying user_metadata) is
   // optional and only used for the one-time marketing-consent sync below —
   // every existing call site already has it in scope.
-  const loadProfile = async (userId, authUser = null, retries = 2) => {
+  //
+  // Several startup paths ask for the same profile at the same moment (the
+  // session check and the auth listener's SIGNED_IN / INITIAL_SESSION events).
+  // While a load for a user is in flight, later callers share it instead of
+  // sending the same query again.
+  const profileLoadRef = useRef({ userId: null, promise: null })
+  const loadProfile = (userId, authUser = null) => {
+    const inFlight = profileLoadRef.current
+    if (inFlight.promise && inFlight.userId === userId) return inFlight.promise
+    const promise = fetchProfile(userId, authUser).finally(() => {
+      if (profileLoadRef.current.promise === promise) profileLoadRef.current = { userId: null, promise: null }
+    })
+    profileLoadRef.current = { userId, promise }
+    return promise
+  }
+  const fetchProfile = async (userId, authUser = null, retries = 2) => {
     try {
       const { data } = await withTimeout(
         supabase.from('profiles').select('*').eq('id', userId).single(),
@@ -271,7 +279,7 @@ export default function App() {
 
       if (!data && retries > 0) {
         await new Promise(r => setTimeout(r, 600))
-        return loadProfile(userId, authUser, retries - 1)
+        return fetchProfile(userId, authUser, retries - 1)
       }
       if (!data) return
 
@@ -349,53 +357,68 @@ export default function App() {
     }
   }
 
+  // ── Startup session check ─────────────────────
+  // Restores the saved session (refreshing it over the network if it expired)
+  // and routes on the confirmed answer. Also used by the Retry button.
+  const runSessionCheck = async () => {
+    const path = window.location.pathname
+
+    // Callback, recipe-share, and root-with-OAuth-code paths set authChecked=true via
+    // useState initializer; getSession() must not run — the URL routing effect owns those.
+    // skipAutoInitialize:true on the Supabase client prevents _recoverAndRefresh() from
+    // running automatically and blocking exchangeCodeForSession on callback paths.
+    if (path === '/auth/callback' || path.startsWith('/recipe/') || (path === '/' && new URLSearchParams(window.location.search).get('code'))) return
+
+    const startedAt = performance.now()
+    setSessionCheckFailed(false)
+    startupCheckRef.current = true
+    try {
+      // Manually initializes the auth client (non-callback paths only) so the
+      // returning user's session is loaded from localStorage, then reads it.
+      // Bounded: a refresh that cannot reach the server ends as 'error'.
+      const result = await checkSavedSession(supabase.auth)
+      console.log(`[Old2New] Session check: ${result.status}${result.reason ? ` (${result.reason})` : ''} in ${Math.round(performance.now() - startedAt)}ms`)
+      if (result.status === 'error') {
+        // Not confirmed either way: keep the sign-in page hidden, offer a retry.
+        setSessionCheckFailed(true)
+        return
+      }
+      const session = result.status === 'signed-in' ? result.session : null
+      if (session?.user) {
+        setUser(session.user)
+        // Wait briefly for the profile (plan, usage) so the account opens with
+        // the right plan; if it is slow, open anyway — it applies when it lands.
+        await withTimeout(loadProfile(session.user.id, session.user), PROFILE_WAIT_MS)
+        loadSavedRecipes(session.user.id)
+        if (path !== '/success' && path !== '/cancel') {
+          if (localStorage.getItem('old2new_pending_reset')) {
+            localStorage.removeItem('old2new_pending_reset')
+            setScreen('reset-password')
+          } else if (!isPublicPath(path)) {
+            // Public recipe pages (standalone /recipes/:slug, or the homepage
+            // while a recipe quick-view modal has the URL set to /recipes/:slug
+            // — see SplashScreen.jsx) and public blog pages (index /blog and
+            // articles /blog/:slug) must never auto-redirect a signed-in
+            // visitor into the app, same as /recipe/ share links below.
+            goToApp()
+          }
+          appInitializedRef.current = true
+        }
+      }
+      // Confirmed signed in (account opens) or confirmed signed out (public page).
+      setAuthChecked(true)
+      console.log(`[Old2New] Startup routed in ${Math.round(performance.now() - startedAt)}ms`)
+    } catch (e) {
+      console.error('[Old2New] Auth init error:', e.message)
+      setSessionCheckFailed(true)
+    } finally {
+      startupCheckRef.current = false
+    }
+  }
+
   // ── Auth initialization ───────────────────────
   useEffect(() => {
-    const init = async () => {
-      const path = window.location.pathname
-
-      // Callback, recipe-share, and root-with-OAuth-code paths set authChecked=true via
-      // useState initializer; getSession() must not run — the URL routing effect owns those.
-      // skipAutoInitialize:true on the Supabase client prevents _recoverAndRefresh() from
-      // running automatically and blocking exchangeCodeForSession on callback paths.
-      if (path === '/auth/callback' || path.startsWith('/recipe/') || (path === '/' && new URLSearchParams(window.location.search).get('code'))) return
-
-      try {
-        // Manually initialize here (non-callback paths only) so _recoverAndRefresh()
-        // loads the returning user's session from localStorage before getSession() reads it.
-        await supabase.auth.initialize()
-        // 6s timeout — on Android TWA a stale cached token triggers a network
-        // refresh that can hang indefinitely on a poor connection.
-        const { data: { session } } = await withTimeout(
-          supabase.auth.getSession(),
-          6000, { data: { session: null } }
-        )
-        if (session?.user) {
-          setUser(session.user)
-          await loadProfile(session.user.id, session.user)
-          loadSavedRecipes(session.user.id)
-          if (path !== '/success' && path !== '/cancel') {
-            if (localStorage.getItem('old2new_pending_reset')) {
-              localStorage.removeItem('old2new_pending_reset')
-              setScreen('reset-password')
-            } else if (!isPublicPath(path)) {
-              // Public recipe pages (standalone /recipes/:slug, or the homepage
-              // while a recipe quick-view modal has the URL set to /recipes/:slug
-              // — see SplashScreen.jsx) and public blog pages (index /blog and
-              // articles /blog/:slug) must never auto-redirect a signed-in
-              // visitor into the app, same as /recipe/ share links below.
-              goToApp()
-            }
-            appInitializedRef.current = true
-          }
-        }
-      } catch (e) {
-        console.error('[Old2New] Auth init error:', e.message)
-      } finally {
-        setAuthChecked(true)
-      }
-    }
-    init()
+    runSessionCheck()
 
     // Cross-tab auth sync — fires when the callback tab writes supabase-auth-complete.
     // No appInitializedRef guard: this listener must always respond to cross-tab auth
@@ -419,18 +442,28 @@ export default function App() {
     }
     window.addEventListener('storage', handleCrossTabAuth)
 
+    // Supabase calls the auth listener while it holds its auth lock and waits
+    // for the listener to return. Every Supabase query (loadProfile) needs that
+    // same lock, so awaiting one inside the listener stalls both until the
+    // query's own timeouts give up (~16 s — the old slow start). The listener
+    // therefore only records the event; the work runs from this queue, in
+    // order, after the listener has returned and the lock is free.
+    const enqueueAuthEvent = createSerialQueue(e => console.error('[Old2New] Auth state change error:', e.message))
+
     let subscription = null
     try {
       const { data } = supabase.auth.onAuthStateChange(
-        async (event, session) => {
-          try {
+        (event, session) => {
+          // Whether a callback exchange was in flight when the event was emitted.
+          const inCallback = inCallbackRef.current
+          enqueueAuthEvent(async () => {
             // decideAuthAction() encodes the fix for the intermittent OAuth
             // kick-back: a null session on INITIAL_SESSION (exchange still in
             // flight, or cold-start restore not finished) is 'ignore', NOT a
             // sign-out. Only a real SIGNED_OUT clears state and navigates. See
             // src/authState.js.
             const action = decideAuthAction(event, session, {
-              inCallback: inCallbackRef.current,
+              inCallback,
               appInitialized: appInitializedRef.current,
             })
             switch (action.type) {
@@ -440,6 +473,7 @@ export default function App() {
                 inCallbackRef.current = false
                 appInitializedRef.current = true
                 setScreen('reset-password')
+                setSessionCheckFailed(false); setAuthChecked(true)
                 break
               case 'adopt-callback':
                 // A callback code exchange is in flight; that flow owns
@@ -449,13 +483,22 @@ export default function App() {
                 await loadProfile(session.user.id, session.user)
                 appInitializedRef.current = true
                 break
-              case 'sign-in-navigate':
+              case 'sign-in-navigate': {
+                // Restoring a saved session at startup also emits SIGNED_IN. The
+                // startup check is already routing that user (and knows about
+                // the payment-return and password-reset cases) — leave it to it.
+                const duringStartupCheck = startupCheckRef.current
                 setUser(session.user)
                 await loadProfile(session.user.id, session.user)
+                if (duringStartupCheck) break
                 loadSavedRecipes(session.user.id)
                 if (!isPublicPath(window.location.pathname)) goToApp()
                 appInitializedRef.current = true
+                // A sign-in that lands while the startup check is still waiting
+                // (or showing Retry) settles it: the user is confirmed signed in.
+                setSessionCheckFailed(false); setAuthChecked(true)
                 break
+              }
               case 'refresh-user':
                 // User-bearing event that must not re-navigate (INITIAL_SESSION
                 // with a restored user, TOKEN_REFRESHED, USER_UPDATED, or a
@@ -475,6 +518,8 @@ export default function App() {
                 if (!isPublicPath(window.location.pathname)) {
                   setScreen('splash')
                 }
+                // A real sign-out is a confirmed signed-out state.
+                setSessionCheckFailed(false); setAuthChecked(true)
                 break
               case 'ignore':
               default:
@@ -482,9 +527,7 @@ export default function App() {
                 // exchange completes). Do nothing — do NOT clear or navigate.
                 break
             }
-          } catch (e) {
-            console.error('[Old2New] Auth state change error:', e.message)
-          }
+          })
         }
       )
       subscription = data.subscription
@@ -1175,29 +1218,15 @@ export default function App() {
     }
   }
 
-  // ── Auth loading screen ───────────────────────
+  // ── Startup session check screen ──────────────
+  // Shown only while a saved session is being checked (see sessionCheck.js).
   if (!authChecked) {
     return (
-      <div className="app" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-        <div style={{ textAlign: 'center', padding: '0 32px' }}>
-          <div style={{ fontSize: 56, marginBottom: 20, filter: 'drop-shadow(0 6px 16px rgba(34,197,94,0.4))' }}>🌿</div>
-          <div className="loading-dots"><span /><span /><span /></div>
-          {showLoadingRecovery && (
-            <div style={{ marginTop: 28 }}>
-              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
-                {t('common.loadingRecovery')}
-              </p>
-              <button
-                className="btn btn-primary"
-                style={{ fontSize: 14, padding: '10px 28px', width: 'auto' }}
-                onClick={() => setAuthChecked(true)}
-              >
-                {t('common.openApp')}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      <SessionCheckScreen
+        failed={sessionCheckFailed}
+        onRetry={runSessionCheck}
+        onSignIn={() => { setSessionCheckFailed(false); setAuthChecked(true) }}
+      />
     )
   }
 

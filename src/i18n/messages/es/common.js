@@ -33,6 +33,9 @@ export default {
   'common.accountDeleted': 'Cuenta eliminada correctamente',
   'common.googlePlayAria': 'Descarga Old2New en Google Play',
   'common.googlePlayAlt': 'Disponible en Google Play',
-  'common.loadingRecovery': 'Está tardando más de lo esperado. Revisa tu conexión o toca el botón de abajo.',
-  'common.openApp': 'Abrir la app →',
+  'common.checkingSession': 'Abriendo tu cuenta…',
+  'common.sessionCheckFailedTitle': 'No pudimos conectarnos a Old2New',
+  'common.sessionCheckFailed': 'Revisa tu conexión a internet e inténtalo de nuevo.',
+  'common.retry': 'Intentar de nuevo',
+  'common.sessionGoToSignIn': 'Ir a iniciar sesión',
 }

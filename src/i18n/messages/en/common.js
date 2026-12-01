@@ -33,6 +33,12 @@ export default {
   'common.accountDeleted': 'Account deleted successfully',
   'common.googlePlayAria': 'Download Old2New on Google Play',
   'common.googlePlayAlt': 'Get it on Google Play',
-  'common.loadingRecovery': 'Taking longer than expected. Check your connection or tap below.',
-  'common.openApp': 'Open App →',
+  // Startup session check (SessionCheckScreen). 'common.checkingSession' is also
+  // painted by the inline boot script in index.html — keep the two in sync
+  // (__tests__/sessionCheck.test.js checks this).
+  'common.checkingSession': 'Opening your account…',
+  'common.sessionCheckFailedTitle': 'We couldn’t reach Old2New',
+  'common.sessionCheckFailed': 'Check your internet connection and try again.',
+  'common.retry': 'Try again',
+  'common.sessionGoToSignIn': 'Go to sign-in',
 }

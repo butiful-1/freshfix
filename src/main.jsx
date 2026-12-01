@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useLayoutEffect } from 'react'
 import { isNativeApp } from './authRedirect'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -21,12 +21,23 @@ if (import.meta.env.PROD && GA_ID) {
   window.gtag('config', GA_ID)
 }
 
+// React takes over from the pre-bundle "Opening your account…" message painted
+// by the inline boot script in index.html (it hides #root until this runs).
+// Done in a layout effect — after React's first commit has replaced the
+// prerendered public page, before the browser paints — so that page never shows.
+function BootHandoff({ children }) {
+  useLayoutEffect(() => { document.documentElement.removeAttribute('data-session-boot') }, [])
+  return children
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <I18nProvider>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
+      <BootHandoff>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </BootHandoff>
     </I18nProvider>
   </StrictMode>
 )
