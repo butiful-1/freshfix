@@ -5,7 +5,8 @@ import SourcesLink from './shared/SourcesLink.jsx'
 import { topicsForGoals } from '../data/healthGoals.js'
 import { HEALTH_DISCLAIMER } from '../healthDisclaimer.js'
 
-export default function ResultsScreen({ result, onSave, onShoppingList, onStartOver, savedRecipes, onShare, onViewReferences }) {
+export default function ResultsScreen({
+  imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, onShare, onViewReferences }) {
   const [saved, setSaved] = useState(() => savedRecipes?.some(r => r.id === result?.id))
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -16,10 +17,11 @@ export default function ResultsScreen({ result, onSave, onShoppingList, onStartO
   const [ingredientsModified, setIngredientsModified] = useState(false)
   const [userNotes, setUserNotes] = useState('')
   const [imageReady, setImageReady] = useState(false)
+  const [imgBroken, setImgBroken] = useState(false)
   const [showReport, setShowReport] = useState(false)
 
   // Reset image state when a new recipe loads
-  useEffect(() => { setImageReady(false) }, [result?.id])
+  useEffect(() => { setImageReady(false); setImgBroken(false) }, [result?.id])
 
   const removeIngredient = (index) => {
     setIngredients(prev => prev.filter((_, i) => i !== index))
@@ -106,7 +108,17 @@ export default function ResultsScreen({ result, onSave, onShoppingList, onStartO
       {/* Hero image — skeleton while generating, fades in when ready */}
       {result.imagePrompt && (
         <div style={{ position: 'relative', width: '100%', height: 260, overflow: 'hidden', background: 'var(--gray-100)' }}>
-          {(!result.imageUrl || !imageReady) && (
+          {!imageReady && (imageStatus === 'failed' || imgBroken || (!result.imageUrl && imageStatus !== 'loading')) ? (
+            <div role="alert" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, textAlign: 'center' }}>
+              <div style={{ fontSize: 36 }}>🍽️</div>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
+                The image didn’t load. Your recipe is ready below.
+              </p>
+              <button className="btn btn-secondary" data-testid="retry-image" onClick={() => { setImgBroken(false); onRetryImage?.() }}>
+                Retry image
+              </button>
+            </div>
+          ) : (!result.imageUrl || !imageReady) && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <div style={{ fontSize: 36 }}>🍽️</div>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
@@ -121,7 +133,8 @@ export default function ResultsScreen({ result, onSave, onShoppingList, onStartO
                 key={result.imageUrl}
                 src={result.imageUrl}
                 alt={transformedRecipe?.name}
-                onLoad={() => setImageReady(true)}
+                onLoad={() => { setImageReady(true); setImgBroken(false) }}
+                onError={() => setImgBroken(true)}
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: imageReady ? 1 : 0, transition: 'opacity 0.5s ease' }}
               />
               {imageReady && (

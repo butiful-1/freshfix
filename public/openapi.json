@@ -581,7 +581,7 @@
           },
           "imageModel": {
             "type": "string",
-            "const": "gpt-image-1"
+            "const": "gpt-image-2.6-flare"
           }
         }
       },

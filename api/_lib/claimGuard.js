@@ -42,10 +42,30 @@ export const CLAIM_PATTERNS = [
   /\b(?:helps?|helping)\s+(?:to\s+)?(?:stabili[sz]e|regulate|control|lower|balance)\s+(?:your\s+)?(?:blood\s+sugar|blood\s+glucose|glucose|insulin|cholesterol|blood\s+pressure)\b/i,
 ]
 
+// Spanish counterparts of the highest-risk patterns above (treatment / prevention /
+// "safe for" / medication / physiology claims). Same intent, narrow on purpose.
+export const CLAIM_PATTERNS_ES = [
+  /\b(?:apto|segura?|seguro)\s+para\s+(?:(?:personas|quienes|pacientes|los|las)\s+(?:con|que\s+tienen)\s+)?(?:diabet|cel[ií]ac|al[eé]rgi|hipertens|enfermedad\s+renal|enfermedad\s+card)/i,
+  /(?:controla|controlar|regula|regular|estabiliza|estabilizar|normaliza|normalizar|reduce|reducir|baja|bajar|disminuye|disminuir)\s+(?:tu\s+|el\s+|la\s+|los\s+|las\s+)?(?:az[uú]car\s+en\s+(?:la\s+)?sangre|glucosa|glucemia|resistencia\s+a\s+la\s+insulina|colesterol|presi[oó]n\s+arterial|inflamaci[oó]n)/i,
+  /(?:trata|tratar|cura|curar|previene|prevenir|revierte|revertir|sana|sanar|combate|combatir)\s+(?:\p{L}+\s+){0,3}?(?:diabetes|enfermedad(?:es)?|c[aá]ncer|inflamaci[oó]n|obesidad|resistencia\s+a\s+la\s+insulina|hipertensi[oó]n)/iu,
+  /(?:evita|elimina|previene)\s+(?:los\s+)?(?:picos|subidas)\s+de\s+(?:az[uú]car|glucosa|insulina)/i,
+  /(?:cl[ií]nicamente|cient[ií]ficamente|m[eé]dicamente)\s+(?:comprobado|probado|demostrado|aprobado|recomendado)/i,
+  /aprobado\s+por\s+(?:m[eé]dicos|doctores)/i,
+  /(?:quema|derrite)\s+(?:la\s+)?grasa/i,
+  /(?:te\s+ayudar[aá]\s+a\s+)?(?:garantiza|garantizado)\s+(?:perder|bajar)\s+(?:de\s+)?peso/i,
+  /(?:desintoxica|desintoxicante|detox)\b/i,
+  /(?:sensibilidad\s+a\s+la\s+insulina|control\s+(?:del\s+)?(?:az[uú]car\s+en\s+la\s+sangre|glucosa))/i,
+  /(?:estudios|investigaciones|la\s+ciencia)\s+(?:demuestran|muestran|sugieren|prueban)/i,
+]
+
 export function findClaimViolations(text) {
   if (typeof text !== 'string' || !text) return []
   const hits = []
   for (const re of CLAIM_PATTERNS) {
+    const m = text.match(re)
+    if (m) hits.push(m[0])
+  }
+  for (const re of CLAIM_PATTERNS_ES) {
     const m = text.match(re)
     if (m) hits.push(m[0])
   }
@@ -106,7 +126,7 @@ export function enforceClaims(fields, violations, { neutralDefault = NEUTRAL_WHY
 
 // One model rewrite of only the offending fields, then a deterministic check;
 // anything still violating is stripped. `client` is an Anthropic client.
-export async function repairClaims(client, fields, violations, { model = 'claude-haiku-4-5-20251001' } = {}) {
+export async function repairClaims(client, fields, violations, { model = 'claude-haiku-4-5-20251001', language = 'en' } = {}) {
   if (!violations.length) return { rewritten: 0, stripped: 0 }
   let rewritten = 0
   if (client) {
@@ -115,7 +135,7 @@ export async function repairClaims(client, fields, violations, { model = 'claude
       const msg = await client.messages.create({
         model,
         max_tokens: 1500,
-        system: 'You rewrite short recipe text so it contains no medical or treatment claims. Keep the friendly tone and the cooking facts. Describe ingredient characteristics (lower in added sugar, higher in fiber, more protein) instead of effects on any disease, blood sugar, medication, or weight. Respond ONLY with JSON: {"rewrites":[{"path":"...","text":"..."}]}',
+        system: 'You rewrite short recipe text so it contains no medical or treatment claims. Keep the friendly tone and the cooking facts. Describe ingredient characteristics (lower in added sugar, higher in fiber, more protein) instead of effects on any disease, blood sugar, medication, or weight. Respond ONLY with JSON: {"rewrites":[{"path":"...","text":"..."}]}' + (language === 'es' ? ' Write each rewrite in Spanish (Español), the same language as the input text.' : ''),
         messages: [{ role: 'user', content: JSON.stringify({ items }) }],
       })
       const raw = msg.content?.[0]?.text || ''
@@ -137,12 +157,12 @@ export async function repairClaims(client, fields, violations, { model = 'claude
 }
 
 // Convenience for handlers: check → repair → enforce. Mutates `result` in place.
-export async function guardTransformResult(result, client) {
+export async function guardTransformResult(result, client, language = 'en') {
   const fields = transformTextFields(result)
   const violations = checkClaims(fields)
   if (!violations.length) return { violations: 0 }
   console.warn('[claimGuard] transform violations:', violations.map(v => `${v.path}: ${v.hits.join(' | ')}`).join('; '))
-  const out = await repairClaims(client, fields, violations)
+  const out = await repairClaims(client, fields, violations, { language })
   return { violations: violations.length, ...out }
 }
 

@@ -6,6 +6,10 @@ import OpenAI from 'openai'
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'crypto'
 
+// Verified against OpenAI's Images API reference (2026-12-01): model, prompt, n,
+// size and quality are valid; GPT image models return b64_json by default.
+export const IMAGE_MODEL = 'gpt-image-2.6-flare'
+
 export function buildFullPrompt(imagePrompt) {
   return [
     'Professional food photography of a healthy homemade dish.',
@@ -32,10 +36,10 @@ export async function generateFoodImage(imagePrompt) {
   if (!supabaseUrl || !supabaseServiceKey) throw new Error('Storage not configured')
 
   const fullPrompt = buildFullPrompt(imagePrompt)
-  const openai = new OpenAI({ apiKey: openaiKey })
+  const openai = new OpenAI({ apiKey: openaiKey, timeout: 50000, maxRetries: 0 })
 
   const response = await openai.images.generate({
-    model: 'gpt-image-1',
+    model: IMAGE_MODEL,
     prompt: fullPrompt,
     n: 1,
     size: '1024x1024',
@@ -66,7 +70,7 @@ export async function generateFoodImage(imagePrompt) {
     // removed. Not sent to clients; the response exposes imageUrl/imageModel.
     storagePath: fileName,
     imagePrompt: fullPrompt,
-    imageModel: 'gpt-image-1',
+    imageModel: IMAGE_MODEL,
     imageGeneratedAt: new Date().toISOString(),
     usage: response.usage || null,
   }

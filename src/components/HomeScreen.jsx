@@ -22,6 +22,7 @@ export default function HomeScreen({
   plan, swapUsage, onUpgrade, transformLimit,
   dietaryPreferences, onWhatSoundsGood, isTWA, showUpgrade,
   healthGoal, onHealthGoalChange, onViewReferences,
+  recipeLanguage = 'en', onRecipeLanguageChange,
 }) {
   // Upgrade controls: web always; iOS native via Apple IAP (showUpgrade);
   // Android TWA never (no Play Billing).
@@ -155,8 +156,24 @@ export default function HomeScreen({
           </div>
         )}
 
+        <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>
+            <span style={{ marginBottom: 2 }}>Recipe language</span>
+            <select
+              aria-label="Recipe language"
+              data-testid="recipe-language"
+              value={recipeLanguage}
+              onChange={e => onRecipeLanguageChange?.(e.target.value)}
+              disabled={isLoading}
+              style={{ fontSize: 14, padding: '8px 6px', borderRadius: 10, border: '1px solid var(--gray-200, #ddd)', background: 'white' }}
+            >
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
         <button
           className="btn btn-primary transform-btn"
+          style={{ flex: 1 }}
           onClick={onTransform}
           disabled={!canTransform}
         >
@@ -169,6 +186,7 @@ export default function HomeScreen({
             <>🔄 Transform My Recipe</>
           )}
         </button>
+        </div>
 
         {selectedDiets.length === 0 && healthGoal.trim().length === 0 && recipeInput.trim().length > 0 && (
           <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>

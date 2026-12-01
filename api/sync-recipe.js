@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { checkConsistency, buildDietaryRestrictionLines, parseJsonResponse, runRepair } from './recipeConsistency.js'
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
+import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 
 export const config = { maxDuration: 30 }
 
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Recipe with ingredients is required.' })
   }
 
+  const language = normalizeLanguage(recipe.language)
+
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey || apiKey === 'your_api_key_here') {
     return res.status(500).json({ error: 'API key not configured.' })
@@ -71,7 +74,7 @@ export default async function handler(req, res) {
       system: SYNC_SYSTEM_PROMPT,
       messages: [{
         role: 'user',
-        content: `Updated ingredient list: ${ingredientList}${restrictionsSection}\n\nRewrite the instructions and shoppingList to match these ingredients exactly.`,
+        content: `Updated ingredient list: ${ingredientList}${restrictionsSection}\n\nRewrite the instructions and shoppingList to match these ingredients exactly.${languageInstruction(language)}`,
       }],
     })
 
@@ -85,7 +88,7 @@ export default async function handler(req, res) {
       const violationDesc = violations.map(v => `${v.restriction}: found "${v.term}"`).join(', ')
       const isSafetyCritical = violations.some(v => v.restriction === 'noNuts')
       try {
-        await runRepair(client, recipe, violationDesc, dietaryPreferences)
+        await runRepair(client, recipe, violationDesc, dietaryPreferences, language)
       } catch (repairErr) {
         console.error(
           `[${isSafetyCritical ? 'CRITICAL' : 'HIGH'}] Sync-repair call failed — dietary violation unresolved. Violations: ${violationDesc}. Error: ${repairErr.message}`
@@ -96,7 +99,7 @@ export default async function handler(req, res) {
       }
     }
 
-    await guardTransformResult(recipe, client)
+    await guardTransformResult(recipe, client, language)
 
     return res.json(recipe)
   } catch (err) {

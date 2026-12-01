@@ -4,6 +4,8 @@
 // Remaining known false positive: "peanut butter" in a dairy-free recipe triggers
 // the "butter" check — harmless because the Haiku repair call will see the full
 // ingredient list, confirm the recipe is dairy-free, and return it unchanged.
+import { languageInstruction } from './_lib/language.js'
+
 const RESTRICTED_TERMS = {
   dairyFree: [
     'whole milk', '2% milk', 'skim milk', 'low-fat milk',
@@ -11,17 +13,28 @@ const RESTRICTED_TERMS = {
     'parmesan', 'cheddar', 'mozzarella', 'ricotta', 'brie', 'feta', 'gruyere',
     'greek yogurt', 'whey', 'casein', 'lactose', 'ghee',
     'butter',
+    // Spanish
+    'leche entera', 'leche descremada', 'leche', 'crema', 'crema agria', 'crema espesa', 'nata',
+    'queso crema', 'queso', 'parmesano', 'ricota', 'requesón', 'yogur', 'yogur griego',
+    'suero de leche', 'mantequilla', 'manteca de vaca',
   ],
   glutenFree: [
     'wheat', 'all-purpose flour', 'bread flour', 'cake flour', 'self-rising flour', 'white flour',
     'barley', 'rye', 'breadcrumb', 'semolina', 'spelt', 'couscous',
+    // Spanish
+    'trigo', 'harina de trigo', 'harina común', 'harina todo uso', 'cebada', 'centeno', 'pan rallado', 'sémola', 'espelta', 'cuscús',
   ],
   noNuts: [
     'almond', 'cashew', 'walnut', 'pecan', 'hazelnut', 'macadamia',
     'peanut', 'pistachio', 'chestnut', 'pine nut', 'brazil nut', 'praline',
+    // Spanish
+    'almendra', 'anacardo', 'nuez', 'nueces', 'pecana', 'avellana', 'macadamia', 'cacahuate', 'cacahuete', 'maní',
+    'pistacho', 'castaña', 'piñón', 'piñones', 'nuez de Brasil', 'praliné',
   ],
   noPork: [
     'pork', 'bacon', 'ham', 'lard', 'prosciutto', 'pancetta', 'salami', 'pepperoni',
+    // Spanish
+    'cerdo', 'tocino', 'jamón', 'manteca de cerdo', 'panceta', 'chorizo', 'salchicha de cerdo',
   ],
   vegan: [
     'beef', 'chicken', 'turkey', 'lamb', 'salmon', 'tuna', 'shrimp',
@@ -29,6 +42,10 @@ const RESTRICTED_TERMS = {
     'whole milk', 'heavy cream', 'butter', 'parmesan', 'cheddar',
     'mozzarella', 'ricotta', 'feta', 'greek yogurt', 'whey',
     'egg', 'honey',
+    // Spanish
+    'carne de res', 'res', 'ternera', 'pollo', 'pavo', 'cordero', 'salmón', 'atún', 'camarón', 'camarones', 'gambas',
+    'cangrejo', 'langosta', 'anchoa', 'anchoas', 'gelatina', 'leche', 'crema', 'mantequilla', 'queso', 'parmesano',
+    'ricota', 'yogur', 'huevo', 'huevos', 'miel',
   ],
 }
 
@@ -56,15 +73,28 @@ const QUALIFIER_RE = SUBSTITUTE_QUALIFIERS.map(escapeRe).join('|')
 const ABSENCE_SUFFIX_RE = '(?:-?free|less|[\\s-]+(?:substitute|replacer|replacement|alternative))'
 const DESCRIPTOR_SUFFIX_RE = '(?:-(?:like|style))'
 
+// Unicode-aware word edges: \b treats accented letters (ñ, é, í…) as non-word
+// characters, which breaks Spanish terms such as "maní" or "praliné".
+const L = '(?<![\\p{L}\\p{N}])'
+const R = '(?![\\p{L}\\p{N}])'
+
+// Spanish equivalents of the English exemptions above. Spanish puts the
+// qualifier AFTER the noun ("queso vegano", "leche de coco", "huevo de lino"),
+// and "sin X" / "libre de X" mean absence ("sin lácteos", "sin huevo").
+const ES_ABSENCE_PREFIX_RE = '(?:sin|libre\\s+de|sustituto\\s+de|reemplazo\\s+de)\\s+'
+const ES_SUBSTITUTE_SUFFIX_RE = '\\s+(?:vegan[oa]s?|vegetal(?:es)?|sin\\s+l[áa]cteos|a\\s+base\\s+de\\s+plantas|de\\s+(?:origen\\s+vegetal|coco|avena|soya|soja|arroz|almendras?|anacardos?|girasol|c[áa]ñamo|lino|ch[íi]a|man[íi]|cacahuates?|cacahuetes?))'
+
 function termMatches(text, term, category) {
   const escaped = escapeRe(term)
-  const re = new RegExp(`\\b${escaped}s?\\b`, 'gi')
+  const re = new RegExp(`${L}${escaped}s?${R}`, 'giu')
   const total = (text.match(re) || []).length
   if (total === 0) return false
-  let excused = (text.match(new RegExp(`\\b${escaped}s?${ABSENCE_SUFFIX_RE}\\b`, 'gi')) || []).length
+  let excused = (text.match(new RegExp(`${L}${escaped}s?${ABSENCE_SUFFIX_RE}${R}`, 'giu')) || []).length
+  excused += (text.match(new RegExp(`${L}${ES_ABSENCE_PREFIX_RE}${escaped}s?${R}`, 'giu')) || []).length
   if (QUALIFIED_CATEGORIES.has(category)) {
-    excused += (text.match(new RegExp(`\\b(?:${QUALIFIER_RE})[\\s-]+${escaped}s?\\b`, 'gi')) || []).length
-    excused += (text.match(new RegExp(`\\b${escaped}s?${DESCRIPTOR_SUFFIX_RE}\\b`, 'gi')) || []).length
+    excused += (text.match(new RegExp(`${L}(?:${QUALIFIER_RE})[\\s-]+${escaped}s?${R}`, 'giu')) || []).length
+    excused += (text.match(new RegExp(`${L}${escaped}s?${DESCRIPTOR_SUFFIX_RE}${R}`, 'giu')) || []).length
+    excused += (text.match(new RegExp(`${L}${escaped}s?${ES_SUBSTITUTE_SUFFIX_RE}${R}`, 'giu')) || []).length
   }
   return total > excused
 }
@@ -163,7 +193,7 @@ CRITICAL RULE: Respond ONLY with valid JSON matching this exact structure:
 
 // Mutates result in place.
 // Throws if the Haiku API call fails OR if violations remain after repair — callers catch and return 500.
-export async function runRepair(client, result, violationDesc, dietaryPreferences) {
+export async function runRepair(client, result, violationDesc, dietaryPreferences, language = 'en') {
   const ingredientList = (result.transformedRecipe?.ingredients || [])
     .map(i => `${i.amount} ${i.item}`.trim()).join(', ')
 
@@ -180,7 +210,7 @@ export async function runRepair(client, result, violationDesc, dietaryPreference
     system: REPAIR_SYSTEM_PROMPT,
     messages: [{
       role: 'user',
-      content: `Violations: ${violationDesc}${rulesSection}\n\nCurrent ingredients: ${ingredientList}\n\nReplace EVERY violating ingredient (all of the terms listed above, and any other ingredient that breaks the active restrictions) with compliant alternatives. Name substitutes by what they are, not by what they replace (write "ground flaxseed binder", not "flax egg"; "cashew-based cheese", not "vegan ricotta") and never reuse a restricted word in ingredients, instructions, or the shopping list. Return the complete updated ingredients list, rewritten instructions, and rewritten shoppingList — all consistent and free of restricted items.`,
+      content: `Violations: ${violationDesc}${rulesSection}\n\nCurrent ingredients: ${ingredientList}\n\nReplace EVERY violating ingredient (all of the terms listed above, and any other ingredient that breaks the active restrictions) with compliant alternatives. Name substitutes by what they are, not by what they replace (write "ground flaxseed binder", not "flax egg"; "cashew-based cheese", not "vegan ricotta") and never reuse a restricted word in ingredients, instructions, or the shopping list. Return the complete updated ingredients list, rewritten instructions, and rewritten shoppingList — all consistent and free of restricted items.${languageInstruction(language)}`,
     }],
   })
   const repaired = parseJsonResponse(repair.content[0].text)

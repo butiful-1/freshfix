@@ -20,6 +20,8 @@ import SignUpScreen from './components/SignUpScreen'
 import LoginScreen from './components/LoginScreen'
 import DisclaimerPopup from './components/DisclaimerPopup'
 import OnboardingScreen from './components/OnboardingScreen'
+import { fetchRecipeImage } from './recipeImage.js'
+import { loadRecipeLanguage, saveRecipeLanguage } from './recipeLanguage.js'
 import HomeScreen from './components/HomeScreen'
 import ResultsScreen from './components/ResultsScreen'
 import ShoppingListScreen from './components/ShoppingListScreen'
@@ -108,6 +110,12 @@ export default function App() {
   const [recipeInput, setRecipeInput]     = useState('')
   const [selectedDiets, setSelectedDiets] = useState([])
   const [healthGoal, setHealthGoal] = useState('')
+  // Recipe language ('en' | 'es'), remembered for the next recipe.
+  const [recipeLanguage, setRecipeLanguageState] = useState(() => loadRecipeLanguage())
+  const setRecipeLanguage = (lang) => setRecipeLanguageState(saveRecipeLanguage(lang))
+  // Image status for the CURRENT recipe: { id, status: 'loading' | 'failed' }.
+  // Kept apart from the recipe so an image failure never touches recipe text.
+  const [imageState, setImageState] = useState({ id: null, status: 'idle' })
   const [transformResult, setTransformResult] = useState(null)
   const [savedRecipes, setSavedRecipes]   = useState([])
   const [isLoading, setIsLoading]         = useState(false)
@@ -874,13 +882,13 @@ export default function App() {
       const res = await fetch(apiUrl('/api/transform'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal }),
+        body: JSON.stringify({ recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage }),
         signal: controller.signal,
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to transform recipe.')
 
-      const result = { ...data, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now() }
+      const result = { ...data, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now() }
       setTransformResult(result)
       setScreen('results')
       // Close the loading overlay NOW — before any Supabase writes.
@@ -888,28 +896,8 @@ export default function App() {
       // leaving isLoading=true on top of every screen the user navigates to.
       if (transformGenerationRef.current === generation) setIsLoading(false)
 
-      // Fire image generation asynchronously — recipe is visible, image loads in background
-      if (result.imagePrompt) {
-        fetch(apiUrl('/api/generate-image'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imagePrompt: result.imagePrompt }),
-        })
-          .then(r => r.ok ? r.json() : null)
-          .then(img => {
-            if (!img?.imageUrl) return
-            setTransformResult(prev => {
-              if (!prev || prev.id !== result.id) return prev
-              const updated = { ...prev, imageUrl: img.imageUrl, imagePrompt: img.imagePrompt, imageModel: img.imageModel, imageGeneratedAt: img.imageGeneratedAt }
-              // If the recipe was already saved (Supabase UUID), silently backfill the image
-              if (typeof prev.id === 'string' && prev.id.includes('-')) {
-                supabase.from('saved_recipes').update({ recipe_data: updated }).eq('id', prev.id).catch(() => {})
-              }
-              return updated
-            })
-          })
-          .catch(err => console.error('[Old2New] Image error:', err.message))
-      }
+      // Fire image generation asynchronously — the recipe is already on screen.
+      if (result.imagePrompt) requestRecipeImage(result.id, result.imagePrompt)
 
       const newCount = swapUsage.count + 1
       setSwapUsage(prev => ({ ...prev, count: newCount }))
@@ -936,6 +924,35 @@ export default function App() {
       // Only the current generation closes the overlay.
       if (transformGenerationRef.current === generation) setIsLoading(false)
     }
+  }
+
+  // Generates ONLY the image for a recipe already on screen. Never touches the
+  // recipe text or its language; on error/timeout it ends the spinner and
+  // leaves a "Retry image" action.
+  const requestRecipeImage = (recipeId, imagePrompt) => {
+    setImageState({ id: recipeId, status: 'loading' })
+    fetchRecipeImage(apiUrl('/api/generate-image'), imagePrompt)
+      .then(img => {
+        setImageState(cur => (cur.id === recipeId ? { id: recipeId, status: 'idle' } : cur))
+        setTransformResult(prev => {
+          if (!prev || prev.id !== recipeId) return prev
+          const updated = { ...prev, imageUrl: img.imageUrl, imagePrompt: img.imagePrompt, imageModel: img.imageModel, imageGeneratedAt: img.imageGeneratedAt }
+          // If the recipe was already saved (Supabase UUID), silently backfill the image
+          if (typeof prev.id === 'string' && prev.id.includes('-')) {
+            supabase.from('saved_recipes').update({ recipe_data: updated }).eq('id', prev.id).catch(() => {})
+          }
+          return updated
+        })
+      })
+      .catch(err => {
+        console.error('[Old2New] Image error:', err.message)
+        setImageState(cur => (cur.id === recipeId ? { id: recipeId, status: 'failed' } : cur))
+      })
+  }
+
+  const handleRetryImage = () => {
+    if (!transformResult?.imagePrompt) return
+    requestRecipeImage(transformResult.id, transformResult.imagePrompt)
   }
 
   const handleCancelTransform = () => {
@@ -1256,6 +1273,7 @@ export default function App() {
             savedRecipes={savedRecipes} onViewSaved={handleViewSaved}
             plan={plan} swapUsage={swapUsage} onUpgrade={() => { if (!isTWA || storeIAP) setScreen('pricing') }}
             transformLimit={transformLimit} dietaryPreferences={dietaryPreferences}
+            recipeLanguage={recipeLanguage} onRecipeLanguageChange={setRecipeLanguage}
             onWhatSoundsGood={() => setScreen('suggest')} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP}
             onViewReferences={goToReferences}
           />
@@ -1264,6 +1282,8 @@ export default function App() {
         return (
           <ResultsScreen
             result={transformResult} onSave={handleSaveRecipe}
+            imageStatus={imageState.id === transformResult?.id ? imageState.status : 'idle'}
+            onRetryImage={handleRetryImage}
             onShoppingList={() => setScreen('shopping')}
             onStartOver={handleStartOver} savedRecipes={savedRecipes}
             dietaryPreferences={dietaryPreferences}

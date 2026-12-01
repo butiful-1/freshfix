@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { checkConsistency, describeViolations, buildDietaryRestrictionLines, parseJsonResponse, runRepair } from './recipeConsistency.js'
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
+import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 
 export const config = { maxDuration: 55 }
 
@@ -114,6 +115,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   const { recipe, diets, dietaryPreferences, healthGoal } = req.body || {}
+  const language = normalizeLanguage((req.body || {}).language)
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
@@ -142,7 +144,7 @@ export default async function handler(req, res) {
 Recipe input:
 ${recipe}
 
-Transform it according to the diet preferences${restrictionLines.length > 0 ? ' AND dietary restrictions' : ''} and return the JSON response.`
+Transform it according to the diet preferences${restrictionLines.length > 0 ? ' AND dietary restrictions' : ''} and return the JSON response.${languageInstruction(language)}`
 
     const message = await client.messages.create({
       model: 'claude-sonnet-4-6',
@@ -160,7 +162,7 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
       const violationDesc = describeViolations(violations)
       const isSafetyCritical = violations.some(v => v.restriction === 'noNuts')
       try {
-        await runRepair(client, result, violationDesc, dietaryPreferences)
+        await runRepair(client, result, violationDesc, dietaryPreferences, language)
       } catch (repairErr) {
         // Never return a recipe we already know violates a dietary restriction.
         // noNuts is CRITICAL (life-threatening); all others are HIGH.
@@ -175,8 +177,9 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
 
     // Medical-claim language guard (App Store 1.4.1): deterministic check,
     // one cheap rewrite of offending fields, strip as a last resort.
-    await guardTransformResult(result, client)
+    await guardTransformResult(result, client, language)
 
+    result.language = language
     return res.json(result)
   } catch (err) {
     console.error('Transform error:', err.message)

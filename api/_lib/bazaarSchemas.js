@@ -53,6 +53,6 @@ export const TRANSFORM_OUTPUT_EXAMPLE = {
 
 export const TRANSFORM_IMAGE_OUTPUT_EXAMPLE = {
   ...TRANSFORM_OUTPUT_EXAMPLE,
-  image: { imageUrl: 'https://hjtwpyauadgfhdurbmdr.supabase.co/storage/v1/object/public/recipe-images/example.png', imageModel: 'gpt-image-1' },
+  image: { imageUrl: 'https://hjtwpyauadgfhdurbmdr.supabase.co/storage/v1/object/public/recipe-images/example.png', imageModel: 'gpt-image-2.6-flare' },
   disclaimer: TRANSFORM_OUTPUT_EXAMPLE.disclaimer + ' The image is an AI-generated illustration, not a photo of the actual prepared dish.',
 }
