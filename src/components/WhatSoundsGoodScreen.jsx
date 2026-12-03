@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiUrl } from '../apiBase'
+import { apiFetch } from '../apiAuth.js'
 import SourcesLink from './shared/SourcesLink.jsx'
 import { useI18n } from '../i18n/index.jsx'
 
@@ -133,12 +134,14 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
     setIdeas([])
     setStep(3)
     try {
-      const res = await fetch(apiUrl('/api/suggest'), {
+      const res = await apiFetch(apiUrl('/api/suggest'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mealType, filters: activeFilters, dietaryPreferences, healthGoal, language: lang }),
       })
       const data = await res.json()
+      if (data.code === 'rate_limited') throw new Error(t('common.rateLimited'))
+      if (data.code === 'auth_required') throw new Error(t('common.sessionExpired'))
       if (!res.ok) throw new Error(data.error || t('suggest.failed'))
       setIdeas(data.ideas || [])
     } catch (e) {

@@ -4,6 +4,7 @@ import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
+import { guardUsage, applyCors } from './_lib/usage.js'
 
 // Production logs (2026-12-01) showed Spanish transforms running past the old 55 s
 // limit (Vercel killed them with a 504 while the phone had already given up at 50 s).
@@ -13,15 +14,9 @@ export const config = { maxDuration: 120 }
 export const KEEPALIVE_AFTER_MS = 12000
 export const KEEPALIVE_EVERY_MS = 10000
 
-const ALLOWED_ORIGINS = [
-  'capacitor://localhost', // iOS app (Capacitor WebView origin)
-  'https://freshfix.app',
-  'https://www.freshfix.app',
-  'https://freshfix-app.vercel.app',
-  'http://localhost:5174',
-  'http://localhost:5173',
-  'http://localhost:4173',
-]
+// Input ceilings: far above any real recipe, low enough to bound what one request can cost.
+export const MAX_RECIPE_CHARS = 20000
+export const MAX_GOAL_CHARS = 2000
 
 export const SYSTEM_PROMPT = `You are Old2New, a warm and encouraging recipe transformation assistant for healthy eating. You help people transform their old comfort recipes into healthy new favorites matching their diet preferences.
 
@@ -111,13 +106,7 @@ Your JSON response must match this EXACT structure:
 }`
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Vary', 'Origin')
+  applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -140,8 +129,12 @@ export default async function handler(req, res) {
   }
   const streamTimer = setTimeout(startStream, KEEPALIVE_AFTER_MS)
   const stopTimers = () => { clearTimeout(streamTimer); if (keepAlive) clearInterval(keepAlive) }
-  res.on?.('close', stopTimers)
+  // If the connection closes before we answered, the person never received the
+  // recipe (they cancelled, lost signal, or their app stopped waiting).
+  let responded = false, clientGone = false
+  res.on?.('close', () => { stopTimers(); if (!responded) clientGone = true })
   const respond = (status, body) => {
+    responded = true
     stopTimers()
     if (res.headersSent) return res.end(JSON.stringify(status >= 400 ? { ...body, status } : body))
     return res.status(status).json(body)
@@ -152,8 +145,11 @@ export default async function handler(req, res) {
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
-    stopTimers()
-    return res.status(400).json({ error: 'Recipe and at least one diet preference are required.' })
+    return respond(400, { error: 'Recipe and at least one diet preference are required.' })
+  }
+  if (typeof recipe !== 'string' || recipe.length > MAX_RECIPE_CHARS || trimmedGoal.length > MAX_GOAL_CHARS
+      || diets.length > 20 || diets.some(d => typeof d !== 'string' || d.length > 100)) {
+    return respond(400, { error: 'That recipe is too long. Please shorten it and try again.', code: 'too_long' })
   }
 
   // Allergies/restrictions and goals typed in English or Spanish (e.g. "Tengo
@@ -167,8 +163,14 @@ export default async function handler(req, res) {
     return respond(500, { error: 'API key not configured. Add ANTHROPIC_API_KEY in Vercel environment variables.' })
   }
 
+  // Who is asking, are they within their plan, and are they asking too often?
+  // This reserves one transformation; it is only kept if a recipe is delivered.
+  const gate = await guardUsage(req, 'transform')
+  if (!gate.ok) return respond(gate.status, gate.body)
+
   const client = new Anthropic({ apiKey, timeout: 100000, maxRetries: 0 })
 
+  let delivered = false
   try {
     const restrictionLines = buildDietaryRestrictionLines(dietaryPreferences)
     const restrictionsSection = restrictionLines.length > 0
@@ -235,6 +237,10 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     result.detectedGoals = detected.goals
     // One line per request so the next production trace shows exactly where the time went.
     console.log('[transform] timing', JSON.stringify({ language, totalMs: Date.now() - t0, modelMs, repairMs, repaired, guardMs, outputTokens: message.usage?.output_tokens, stopReason: message.stop_reason, restrictions: result.appliedRestrictions }))
+    // Count it only now that there is a recipe AND someone still waiting for it.
+    delivered = !clientGone
+    const usage = await gate.finish(delivered)
+    if (usage) result.usage = usage
     return respond(200, result)
   } catch (err) {
     console.error('Transform error:', err.message, JSON.stringify({ totalMs: Date.now() - t0 }))
@@ -248,5 +254,9 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
       return respond(503, { error: '🌿 Our kitchen is a little busy right now. Please try again in a moment!' })
     }
     return respond(500, { error: 'Something went wrong. Please try again!' })
+  } finally {
+    // Every failure path (provider error, unsafe result, timeout, cancel) gives the
+    // reserved transformation back. No-op after a successful commit above.
+    if (!delivered) await gate.finish(false)
   }
 }

@@ -1,9 +1,9 @@
 import Stripe from 'stripe'
+import { identify, applyCors } from './_lib/usage.js'
 
 export const config = {maxDuration: 10}
 
-const ALLOWED_ORIGINS = [
-  'capacitor://localhost', // iOS app (Capacitor WebView origin)
+const RETURN_ORIGINS = [
   'https://old2new.app',
   'https://www.old2new.app',
   'http://localhost:5174',
@@ -17,27 +17,32 @@ const PLAN_PRICES = {
 }
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin
-  if (ALLOWED_ORIGINS.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin)
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Vary', 'Origin')
+  applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({error: 'Method not allowed'})
 
-  const {plan, userId, language} = req.body || {}
+  const {plan, language} = req.body || {}
   if (!['wellness', 'family'].includes(plan)) {
     return res.status(400).json({error: 'Invalid plan. Must be wellness or family.'})
   }
 
+  // The account that pays is the account that is signed in — taken from the
+  // session token, never from a user id in the request body.
+  const who = await identify(req)
+  if (who.error) return res.status(who.error.status).json(who.error.body)
+  if (!who.user) return res.status(401).json({error: 'Please sign in to subscribe.', code: 'auth_required'})
+  const user = who.user
+
   const priceId = PLAN_PRICES[plan]
-  if (!priceId) {
-    return res.status(500).json({error: `Price ID for plan "${plan}" not configured in environment variables.`})
+  if (!priceId || !process.env.STRIPE_SECRET_KEY) {
+    console.error(`Stripe checkout is not configured for plan "${plan}"`)
+    return res.status(500).json({error: 'Checkout is not available right now. Please try again later.'})
   }
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-  const baseUrl = ALLOWED_ORIGINS.includes(origin) ? origin : 'https://old2new.app'
+  const origin = req.headers.origin
+  const baseUrl = RETURN_ORIGINS.includes(origin) ? origin : 'https://old2new.app'
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -48,12 +53,16 @@ export default async function handler(req, res) {
       cancel_url: `${baseUrl}/cancel`,
       // Stripe Checkout page language follows the app language.
       locale: language === 'es' ? 'es' : 'en',
-      metadata: {plan},
-      ...(userId ? {client_reference_id: userId} : {}),
+      client_reference_id: user.id,
+      ...(user.email ? {customer_email: user.email} : {}),
+      metadata: {plan, userId: user.id},
+      // Copied onto the subscription so later events (renewal, cancellation)
+      // can be matched to this account without an email lookup.
+      subscription_data: {metadata: {plan, userId: user.id}},
     })
     return res.json({url: session.url})
   } catch (err) {
     console.error('Stripe checkout error:', err.message)
-    return res.status(500).json({error: err.message})
+    return res.status(500).json({error: 'Checkout could not be started. Please try again.'})
   }
 }

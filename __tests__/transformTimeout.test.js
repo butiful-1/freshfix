@@ -2,6 +2,7 @@
 // old 55 s limit (504) while the iPhone had already stopped waiting at 50 s.
 // All Anthropic calls are mocked with fake timers — no network, nothing paid.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { openGate } from './helpers/usageFakes.js'
 import { requestTransform, TRANSFORM_TIMEOUT_MS, TRY_AGAIN_AFTER_MS } from '../src/transformRequest.js'
 
 function streamingRes() {
@@ -23,7 +24,7 @@ const reqBody = { recipe: 'pozole', diets: ['GLP-1 Friendly'], dietaryPreference
 describe('limits are consistent', () => {
   it('the phone waits less than the server allows, and the server allows far more than the failed 55 s', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test'
-    vi.resetModules(); vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create: vi.fn() } } } }))
+    vi.resetModules(); vi.doMock('../api/_lib/usage.js', openGate); vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create: vi.fn() } } } }))
     const mod = await import('../api/transform.js')
     expect(mod.config.maxDuration).toBeGreaterThanOrEqual(120)
     expect(TRANSFORM_TIMEOUT_MS).toBeLessThan(mod.config.maxDuration * 1000)
@@ -42,7 +43,7 @@ describe('/api/transform on a slow (70 s) generation', () => {
     vi.resetModules()
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test'
     create = vi.fn()
-    vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
+    vi.doMock('../api/_lib/usage.js', openGate); vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
   })
   afterEach(() => { vi.useRealTimers() })
 
@@ -126,7 +127,8 @@ describe('requestTransform (phone side)', () => {
   })
   it('aborts when the signal fires', async () => {
     const c = new AbortController()
-    const f = (_u, { signal }) => new Promise((_, rej) => signal.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' }))))
+    // Like the real fetch: rejects at once if the signal was already aborted when it is called.
+    const f = (_u, { signal }) => new Promise((_, rej) => { const stop = () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' })); if (signal.aborted) stop(); else signal.addEventListener('abort', stop) })
     const p = requestTransform('/x', {}, { fetchImpl: f, signal: c.signal }); c.abort()
     await expect(p).rejects.toMatchObject({ name: 'AbortError' })
   })

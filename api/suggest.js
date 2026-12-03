@@ -3,19 +3,10 @@ import { checkConsistency, buildDietaryRestrictionLines, parseJsonResponse } fro
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags } from './_lib/dietaryText.js'
+import { guardUsage, applyCors } from './_lib/usage.js'
 import { guardIdeas } from './_lib/claimGuard.js'
 
 export const config = { maxDuration: 30 }
-
-const ALLOWED_ORIGINS = [
-  'capacitor://localhost', // iOS app (Capacitor WebView origin)
-  'https://old2new.app',
-  'https://www.old2new.app',
-  'https://old2new-app.vercel.app',
-  'http://localhost:5174',
-  'http://localhost:5173',
-  'http://localhost:4173',
-]
 
 export const VALID_MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert']
 
@@ -151,13 +142,7 @@ export async function generateMealIdeas({ mealType, filters: rawFilters, dietary
 }
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Vary', 'Origin')
+  applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -173,10 +158,20 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'API key not configured.' })
   }
 
+  if (typeof healthGoal === 'string' && healthGoal.length > 2000) {
+    return res.status(400).json({ error: 'That is too long. Please shorten it and try again.', code: 'too_long' })
+  }
+
+  const gate = await guardUsage(req, 'suggest')
+  if (!gate.ok) return res.status(gate.status).json(gate.body)
+
   const client = new Anthropic({ apiKey })
 
+  let ok = false
   try {
     const ideas = await generateMealIdeas({ mealType, filters, dietaryPreferences, healthGoal, language, client })
+    ok = true
+    await gate.finish(true)
     return res.json({ ideas })
   } catch (err) {
     console.error('[suggest] error:', err.message)
@@ -187,5 +182,7 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: '🌿 Our kitchen is a little busy right now. Please try again in a moment!' })
     }
     return res.status(500).json({ error: 'Something went wrong. Please try again!' })
+  } finally {
+    if (!ok) await gate.finish(false)
   }
 }

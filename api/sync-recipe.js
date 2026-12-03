@@ -3,19 +3,10 @@ import { checkConsistency, buildDietaryRestrictionLines, parseJsonResponse, runR
 import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
+import { guardUsage, applyCors } from './_lib/usage.js'
 import { restrictionFlags } from './_lib/dietaryText.js'
 
 export const config = { maxDuration: 30 }
-
-const ALLOWED_ORIGINS = [
-  'capacitor://localhost', // iOS app (Capacitor WebView origin)
-  'https://freshfix.app',
-  'https://www.freshfix.app',
-  'https://freshfix-app.vercel.app',
-  'http://localhost:5174',
-  'http://localhost:5173',
-  'http://localhost:4173',
-]
 
 const SYNC_SYSTEM_PROMPT = `You are Old2New. The user has edited the ingredient list of a recipe. Rewrite the instructions and shoppingList to match the updated ingredients exactly, following the user's dietary restrictions.
 ${CLAIM_LANGUAGE_RULES}
@@ -33,13 +24,7 @@ CRITICAL RULE: Respond ONLY with valid JSON matching this exact structure:
 }`
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin)
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Vary', 'Origin')
+  applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -59,8 +44,16 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'API key not configured.' })
   }
 
+  if (JSON.stringify(recipe).length > 60000) {
+    return res.status(400).json({ error: 'That recipe is too long. Please shorten it and try again.', code: 'too_long' })
+  }
+
+  const gate = await guardUsage(req, 'sync')
+  if (!gate.ok) return res.status(gate.status).json(gate.body)
+
   const client = new Anthropic({ apiKey })
 
+  let ok = false
   try {
     const ingredientList = recipe.transformedRecipe.ingredients
       .map(i => `${i.amount} ${i.item}`.trim())
@@ -104,6 +97,8 @@ export default async function handler(req, res) {
 
     await guardTransformResult(recipe, client, language)
 
+    ok = true
+    await gate.finish(true)
     return res.json(recipe)
   } catch (err) {
     console.error('Sync-recipe error:', err.message)
@@ -117,5 +112,7 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: '🌿 Our kitchen is a little busy right now. Please try again in a moment!' })
     }
     return res.status(500).json({ error: 'Something went wrong. Please try again!' })
+  } finally {
+    if (!ok) await gate.finish(false)
   }
 }
