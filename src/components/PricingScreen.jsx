@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiUrl } from '../apiBase'
+import { apiFetch } from '../apiAuth.js'
 import { planDisplayName } from '../iap/products.js'
 import { useI18n } from '../i18n/index.jsx'
 import { openExternal } from './shared/SourcesLink.jsx'
@@ -185,10 +186,11 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
       return
     }
     try {
-      const res = await fetch(apiUrl('/api/create-checkout'), {
+      // The server takes the account from the sign-in token, not from the request body.
+      const res = await apiFetch(apiUrl('/api/create-checkout'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planKey, language: lang, ...(user?.id ? { userId: user.id } : {}) }),
+        body: JSON.stringify({ plan: planKey, language: lang }),
       })
       const data = await res.json()
       if (data.url) { window.location.href = data.url; return }

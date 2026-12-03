@@ -1,6 +1,7 @@
 // Recipe language (English / Español) + image-only retry. All external calls
 // (Anthropic, OpenAI, Supabase, fetch) are mocked — no paid generation runs here.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { openGate } from './helpers/usageFakes.js'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { checkConsistency } from '../api/recipeConsistency.js'
@@ -63,7 +64,7 @@ describe('/api/transform language pass-through', () => {
     vi.resetModules()
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test'
     create = vi.fn()
-    vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
+    vi.doMock('../api/_lib/usage.js', openGate); vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
   })
   const run = async (body, text) => {
     create.mockResolvedValue({ content: [{ text: JSON.stringify(text) }] })

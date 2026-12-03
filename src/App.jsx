@@ -23,6 +23,7 @@ import LoginScreen from './components/LoginScreen'
 import DisclaimerPopup from './components/DisclaimerPopup'
 import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
+import { apiFetch } from './apiAuth.js'
 import { requestTransform, TRANSFORM_TIMEOUT_MS, TRY_AGAIN_AFTER_MS } from './transformRequest.js'
 import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
@@ -930,10 +931,22 @@ export default function App() {
           { signal: controller.signal })
       } catch (e) {
         if (e.name === 'AbortError') throw e
+        // The server enforces the plan. These answers arrive before any recipe is
+        // generated, so nothing was used.
+        if (e.code === 'limit_reached') {
+          if (e.usage) setSwapUsage(prev => ({ ...prev, count: e.usage.used }))
+          setShowUpgradeModal(true)
+          return
+        }
+        if (e.code === 'rate_limited') throw new Error(t('common.rateLimited'))
+        if (e.code === 'auth_required') throw new Error(t('common.sessionExpired'))
+        if (e.code === 'too_long') throw new Error(t('common.recipeTooLong'))
         // Server messages are English; keep them for English, use translated text otherwise.
         throw new Error(lang === 'en' && e.fromServer ? e.message : (e.status === 503 ? t('common.kitchenBusy') : (lang === 'en' ? t('common.transformFailed') : t('common.somethingWrong'))))
       }
-      const result = { ...data, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now() }
+      // `usage` is the server's count for this month; `usageId` ties image retries to this recipe.
+      const { usage: serverUsage, ...recipeData } = data
+      const result = { ...recipeData, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now(), ...(serverUsage?.id ? { usageId: serverUsage.id } : {}) }
       setTransformResult(result)
       setScreen('results')
       // Close the loading overlay NOW — before any Supabase writes.
@@ -942,16 +955,23 @@ export default function App() {
       if (transformGenerationRef.current === generation) setIsLoading(false)
 
       // Fire image generation asynchronously — the recipe is already on screen.
-      if (result.imagePrompt) requestRecipeImage(result.id, result.imagePrompt)
+      if (result.imagePrompt) requestRecipeImage(result.id, result.imagePrompt, result.usageId)
 
-      const newCount = swapUsage.count + 1
-      setSwapUsage(prev => ({ ...prev, count: newCount }))
-      if (user) {
-        supabase.from('profiles')
-          .update({ swaps_used: newCount })
-          .eq('id', user.id)
-          .then(() => setProfile(prev => prev ? { ...prev, swaps_used: newCount } : prev))
-          .catch(e => console.error('profile update:', e.message))
+      if (serverUsage && typeof serverUsage.used === 'number') {
+        // Counted by the server when the recipe was delivered — just show it.
+        setSwapUsage({ month: serverUsage.month || swapUsage.month, count: serverUsage.used })
+        setProfile(prev => prev ? { ...prev, swaps_used: serverUsage.used, ...(serverUsage.month ? { swaps_month: serverUsage.month } : {}) } : prev)
+      } else {
+        // Older server without server-side counting: keep the previous behaviour.
+        const newCount = swapUsage.count + 1
+        setSwapUsage(prev => ({ ...prev, count: newCount }))
+        if (user) {
+          supabase.from('profiles')
+            .update({ swaps_used: newCount })
+            .eq('id', user.id)
+            .then(() => setProfile(prev => prev ? { ...prev, swaps_used: newCount } : prev))
+            .catch(e => console.error('profile update:', e.message))
+        }
       }
     } catch (err) {
       // Stale request — a retry is already in flight, ignore this outcome entirely.
@@ -974,9 +994,9 @@ export default function App() {
   // Generates ONLY the image for a recipe already on screen. Never touches the
   // recipe text or its language; on error/timeout it ends the spinner and
   // leaves a "Retry image" action.
-  const requestRecipeImage = (recipeId, imagePrompt) => {
+  const requestRecipeImage = (recipeId, imagePrompt, transformId = null) => {
     setImageState({ id: recipeId, status: 'loading' })
-    fetchRecipeImage(apiUrl('/api/generate-image'), imagePrompt)
+    fetchRecipeImage(apiUrl('/api/generate-image'), imagePrompt, { transformId })
       .then(img => {
         setImageState(cur => (cur.id === recipeId ? { id: recipeId, status: 'idle' } : cur))
         setTransformResult(prev => {
@@ -997,7 +1017,7 @@ export default function App() {
 
   const handleRetryImage = () => {
     if (!transformResult?.imagePrompt) return
-    requestRecipeImage(transformResult.id, transformResult.imagePrompt)
+    requestRecipeImage(transformResult.id, transformResult.imagePrompt, transformResult.usageId)
   }
 
   const handleCancelTransform = () => {
@@ -1020,13 +1040,15 @@ export default function App() {
       }
 
       if (ingredientsChanged) {
-        const syncRes = await fetch(apiUrl('/api/sync-recipe'), {
+        const syncRes = await apiFetch(apiUrl('/api/sync-recipe'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ recipe: recipeToStore, dietaryPreferences }),
         })
         const syncBody = await syncRes.json()
         if (!syncRes.ok) {
+          if (syncBody.code === 'rate_limited') throw new Error(t('common.rateLimited'))
+          if (syncBody.code === 'auth_required') throw new Error(t('common.sessionExpired'))
           throw new Error(lang === 'en' ? (syncBody.error || t('common.syncFailed')) : t('common.syncFailed'))
         }
         if (syncBody.transformedRecipe?.instructions) {

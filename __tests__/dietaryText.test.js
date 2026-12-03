@@ -1,6 +1,7 @@
 // Free-text dietary needs in English or Spanish -> enforced restrictions + goals.
 // Anthropic is mocked; nothing here calls a paid service.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { openGate } from './helpers/usageFakes.js'
 import { parseDietaryText, restrictionFlags } from '../api/_lib/dietaryText.js'
 import { checkConsistency, buildDietaryRestrictionLines } from '../api/recipeConsistency.js'
 import { findClaimViolations } from '../api/_lib/claimGuard.js'
@@ -62,7 +63,7 @@ describe('/api/transform with the Spanish allergy sentence', () => {
     vi.resetModules()
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test'
     create = vi.fn()
-    vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
+    vi.doMock('../api/_lib/usage.js', openGate); vi.doMock('@anthropic-ai/sdk', () => ({ default: class { constructor() { this.messages = { create } } } }))
   })
   const body = { recipe: 'pisole', diets: ['GLP-1 Friendly'], dietaryPreferences: {}, healthGoal: 'Tengo alergia al cacahuate y quiero una receta con más fibra.', language: 'es' }
   const good = { transformedRecipe: { name: 'Pozole', servings: 4, ingredients: [{ amount: '2 tazas', item: 'maíz pozolero', note: '' }], instructions: ['Cuece.'] }, ingredientSwaps: [], whyTheseSwaps: 'Consulta a tu médico.', shoppingList: { pantry: ['maíz pozolero'] } }

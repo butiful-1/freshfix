@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiUrl } from '../apiBase'
+import { apiFetch } from '../apiAuth.js'
 import { useI18n } from '../i18n/index.jsx'
 
 const PLAN_LABELS = {
@@ -17,18 +18,31 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
       setStatus('error')
       return
     }
-    fetch(apiUrl(`/api/verify-session?sessionId=${sessionId}`))
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.plan && data.status === 'paid') {
+    // The server only confirms a checkout for the account that is signed in. Right
+    // after returning from Stripe the session may still be loading, so wait for it
+    // briefly. Stripe also notifies our server directly, so the plan activates even
+    // if this page cannot confirm it.
+    let cancelled = false
+    const verify = async (attempt = 0) => {
+      try {
+        const r = await apiFetch(apiUrl(`/api/verify-session?sessionId=${encodeURIComponent(sessionId)}`))
+        const data = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.ok && data.plan && data.status === 'paid') {
           setPlanInfo(PLAN_LABELS[data.plan] || PLAN_LABELS.wellness)
           onPlanUpdate(data.plan)
           setStatus('success')
+        } else if ((r.status === 401 || r.status === 503) && attempt < 4) {
+          setTimeout(() => { if (!cancelled) verify(attempt + 1) }, 1500)
         } else {
           setStatus('error')
         }
-      })
-      .catch(() => setStatus('error'))
+      } catch {
+        if (!cancelled) setStatus('error')
+      }
+    }
+    verify()
+    return () => { cancelled = true }
   }, [sessionId])
 
   return (
