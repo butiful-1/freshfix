@@ -8,9 +8,9 @@
   "llmsTxt": "https://old2new.app/llms.txt",
   "contact": "admin@old2new.app",
   "network": "eip155:8453",
-  "facilitator": "https://v2.facilitator.mogami.tech",
+  "facilitator": "https://facilitator.payai.network",
   "payTo": "0x2D6503F39026E53FEBadbDf54B4F56150b4f1aEE",
-  "lastUpdated": "2026-09-11",
+  "lastUpdated": "2026-12-23",
   "resources": [
     {
       "resource": "https://old2new.app/api/agent/transform",
