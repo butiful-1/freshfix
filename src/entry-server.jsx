@@ -19,7 +19,10 @@ import {
   blogItemListJsonLd, blogPostJsonLd, blogPostMeta, BLOG_INDEX_META,
   ABOUT_META, aboutPageJsonLd,
   CONTACT_META, contactPageJsonLd,
+  COOKBOOKS_META, cookbookMeta, cookbookProductJsonLd, cookbooksItemListJsonLd,
 } from './seo/seoHelpers.js'
+import { CookbooksIndex, CookbookPage } from './components/CookbookPages.jsx'
+import { VISIBLE_COOKBOOKS, getCookbook } from './data/cookbooks.js'
 
 const noop = () => {}
 
@@ -28,6 +31,7 @@ export const ROUTES = [
   '/', '/recipes', ...PUBLIC_RECIPES.map(r => `/recipes/${r.slug}`),
   '/blog', ...BLOG_POSTS.map(p => `/blog/${p.slug}`),
   '/about', '/contact',
+  '/cookbooks', ...VISIBLE_COOKBOOKS.map(b => `/cookbooks/${b.slug}`),
 ]
 
 export function renderRoute(url) {
@@ -140,6 +144,33 @@ export function renderRoute(url) {
         canonical: CONTACT_META.canonical,
         image: CONTACT_META.image,
         jsonLd: [contactPageJsonLd()],
+      },
+    }
+  }
+
+  if (url === '/cookbooks') {
+    return {
+      html: renderToStaticMarkup(<CookbooksIndex onSignUp={noop} onLogin={noop} />),
+      head: { ...COOKBOOKS_META, jsonLd: [cookbooksItemListJsonLd(VISIBLE_COOKBOOKS)] },
+    }
+  }
+
+  const cookbookMatch = url.match(/^\/cookbooks\/([^/]+)\/?$/)
+  if (cookbookMatch) {
+    const book = getCookbook(cookbookMatch[1])
+    if (!book) return null
+    return {
+      html: renderToStaticMarkup(<CookbookPage slug={book.slug} onSignUp={noop} onLogin={noop} />),
+      head: {
+        ...cookbookMeta(book),
+        jsonLd: [
+          cookbookProductJsonLd(book),
+          breadcrumbJsonLd([
+            { name: 'Home', url: '/' },
+            { name: 'Cookbooks', url: '/cookbooks' },
+            { name: book.title, url: `/cookbooks/${book.slug}` },
+          ]),
+        ],
       },
     }
   }

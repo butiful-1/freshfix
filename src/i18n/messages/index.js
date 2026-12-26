@@ -17,6 +17,7 @@ import en_landing from './en/landing.js'
 import en_legal from './en/legal.js'
 import en_publicpages from './en/publicpages.js'
 import en_errors from './en/errors.js'
+import en_cookbooks from './en/cookbooks.js'
 import es_common from './es/common.js'
 import es_language from './es/language.js'
 import es_welcome from './es/welcome.js'
@@ -36,6 +37,7 @@ import es_landing from './es/landing.js'
 import es_legal from './es/legal.js'
 import es_publicpages from './es/publicpages.js'
 import es_errors from './es/errors.js'
+import es_cookbooks from './es/cookbooks.js'
 
 export const en = {
   ...en_common,
@@ -57,6 +59,7 @@ export const en = {
   ...en_legal,
   ...en_publicpages,
   ...en_errors,
+  ...en_cookbooks,
 }
 
 export const es = {
@@ -79,5 +82,6 @@ export const es = {
   ...es_legal,
   ...es_publicpages,
   ...es_errors,
+  ...es_cookbooks,
 }
 

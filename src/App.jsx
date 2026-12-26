@@ -49,6 +49,8 @@ import ContactPage from './components/ContactPage'
 import MarketingConsentBanner from './components/MarketingConsentBanner'
 import ReferencesScreen from './components/ReferencesScreen'
 import ReferencesPage from './components/ReferencesPage'
+import { CookbooksIndex, CookbookPage, CookbookThankYou, CookbookDownload, CookbookFind } from './components/CookbookPages'
+import { cookbookRoute } from './cookbookClient'
 
 const PLAN_LIMITS = { free: 5, wellness: 50, family: 150 }
 // Internal accounts get a raised limit regardless of plan
@@ -87,6 +89,8 @@ export default function App() {
     if (p === '/about') return 'about-page'
     if (p === '/contact') return 'contact-page'
     if (p === '/references') return 'references-page'
+    const cookbook = cookbookRoute(p)
+    if (cookbook) return cookbook.screen
     if (p === '/success') return 'success'
     if (p === '/cancel') return 'cancel'
     return 'splash'
@@ -102,6 +106,8 @@ export default function App() {
     const p = window.location.pathname
     return p.startsWith('/blog/') ? p.split('/blog/')[1]?.split('?')[0] : null
   })
+  // Public /cookbooks/:slug (website cookbook store).
+  const [cookbookSlug] = useState(() => cookbookRoute(window.location.pathname)?.slug || null)
   const [showDisclaimer, setShowDisclaimer] = useState(false)
   const [callbackStatus, setCallbackStatus] = useState('loading') // 'loading' | 'success' | 'error'
   const [callbackError,  setCallbackError]  = useState('')
@@ -887,6 +893,8 @@ export default function App() {
       setScreen('contact-page')
     } else if (path === '/references') {
       setScreen('references-page')
+    } else if (cookbookRoute(path)) {
+      setScreen(cookbookRoute(path).screen)
     } else {
       console.log('[Old2New] OAuth Path Used: HOMEPAGE (NO CODE)')
     }
@@ -1343,6 +1351,12 @@ export default function App() {
   if (screen === 'references-page') {
     return <ReferencesPage onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
   }
+  // Website cookbook store — public, no sign-in, separate from app billing.
+  if (screen === 'cookbooks-index') return <CookbooksIndex onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
+  if (screen === 'cookbook-page') return <CookbookPage slug={cookbookSlug} onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
+  if (screen === 'cookbook-thanks') return <CookbookThankYou onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
+  if (screen === 'cookbook-download') return <CookbookDownload onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
+  if (screen === 'cookbook-find') return <CookbookFind onSignUp={() => setScreen('signup')} onLogin={() => setScreen('login')} />
 
   const renderScreen = () => {
     // Guard: unauthenticated users can only see landing, auth, and payment return screens
