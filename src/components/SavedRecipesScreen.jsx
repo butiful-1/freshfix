@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { isNativeApp } from '../authRedirect'
 import { useI18n } from '../i18n/index.jsx'
 import { dietLabel } from '../recipeText.js'
+import { existingShareUrl, shareSourceKey } from '../shareClient.js'
+import { copyText } from './shared/ShareActions.jsx'
 
 const DIET_EMOJI = {
   'GLP-1 Friendly': '💊', Keto: '🥑', Mediterranean: '🫒',
@@ -17,7 +19,7 @@ const BG_GRADIENTS = [
   'linear-gradient(135deg, #F1F8E9, #DCEDC8)',
 ]
 
-export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare, plan, isTWA, showUpgrade, onUpgrade }) {
+export default function SavedRecipesScreen({ recipes, onView, onDelete, shares = [], onCreateShareLink, onStopShareLink, plan, isTWA, showUpgrade, onUpgrade }) {
   const { t, lang } = useI18n()
   const canUpgrade = showUpgrade ?? !isTWA
   const [copiedId,    setCopiedId]    = useState(null)
@@ -76,20 +78,59 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
     }
   }
 
+  const [shareErr, setShareErr] = useState('')
   const handleShare = async (recipe, e) => {
     e.stopPropagation()
-    const url = `https://old2new.app/recipe/${recipe.id}`
+    setShareErr('')
     try {
-      await onShare?.(recipe.id)
-      if (navigator.share) {
-        await navigator.share({ title: recipe.transformedRecipe?.name || t('saved.shareDefaultTitle'), url })
-      } else {
-        await navigator.clipboard.writeText(url)
+      const url = await onCreateShareLink?.(recipe)
+      if (!url) return
+      const title = recipe.transformedRecipe?.name || t('saved.defaultName')
+      if (isNativeApp()) {
+        const { Share } = await import('@capacitor/share')
+        await Share.share({ title, url })
+        return
+      }
+      if (navigator.share && window.matchMedia?.('(pointer: coarse)').matches) {
+        await navigator.share({ title, url })
+        return
+      }
+      if (await copyText(url)) {
         setCopiedId(recipe.id)
         setTimeout(() => setCopiedId(null), 2000)
       }
-    } catch {}
+    } catch (err) {
+      if (err?.name === 'AbortError' || /cancel/i.test(String(err?.message || err))) return
+      setShareErr(err?.message || t('share.error'))
+    }
   }
+
+  // Links shared from the results screen without saving the recipe. They are
+  // listed here so they can still be stopped later.
+  const savedKeys = new Set(recipes.map(r => shareSourceKey(r)))
+  const looseShares = shares.filter(s => !savedKeys.has(s.sourceKey))
+  const [stoppingId, setStoppingId] = useState(null)
+  const stopLoose = async (id) => {
+    setStoppingId(id); setShareErr('')
+    try { await onStopShareLink?.(id) } catch (err) { setShareErr(err?.message || t('share.error')) } finally { setStoppingId(null) }
+  }
+  const sharedLinksSection = looseShares.length > 0 && (
+    <div data-testid="shared-links" style={{ margin: '4px 16px 16px', padding: 12, border: '1px solid var(--gray-200)', borderRadius: 14 }}>
+      <p style={{ fontSize: 14, fontWeight: 800, margin: '0 0 2px', color: 'var(--text-primary)' }}>{t('saved.sharedLinksTitle')}</p>
+      <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('saved.sharedLinksNote')}</p>
+      {looseShares.map(sh => (
+        <div key={sh.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderTop: '1px solid var(--gray-100)' }}>
+          {sh.imageUrl ? <img src={sh.imageUrl} alt="" style={{ width: 36, height: 36, borderRadius: 8, objectFit: 'cover' }} /> : <span style={{ fontSize: 24 }}>🥗</span>}
+          <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sh.name || t('saved.defaultName')}</span>
+          <a href={sh.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-dark)' }}>{t('saved.openLink')}</a>
+          <button type="button" onClick={() => stopLoose(sh.id)} disabled={stoppingId === sh.id}
+            style={{ fontSize: 12, fontWeight: 700, background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)' }}>
+            {stoppingId === sh.id ? t('share.working') : t('saved.stopSharing')}
+          </button>
+        </div>
+      ))}
+    </div>
+  )
 
   if (recipes.length === 0) {
     return (
@@ -100,6 +141,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
             <span className="header-logo-text">Old<span style={{color:'var(--amber)'}}>2</span><span>New</span></span>
           </div>
         </div>
+        {sharedLinksSection}
         <div className="saved-empty">
           <div className="saved-empty-icon">📚</div>
           <h3>{t('saved.empty.title')}</h3>
@@ -177,12 +219,16 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
         ) : null}
       </div>
 
+      {shareErr && <p role="alert" style={{ margin: '0 16px 10px', fontSize: 13, color: 'var(--red, #DC2626)' }}>{shareErr}</p>}
+      {sharedLinksSection}
+
       <div className="saved-grid">
         {recipes.map((recipe, idx) => {
           const name = recipe.transformedRecipe?.name || recipe.originalName || t('saved.defaultName')
           const primaryDiet = recipe.diets?.[0]
           const emoji = DIET_EMOJI[primaryDiet] || '🥗'
           const bg = BG_GRADIENTS[idx % BG_GRADIENTS.length]
+          const isShared = !!existingShareUrl(recipe, shares)
 
           return (
             <div
@@ -202,6 +248,11 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, onShare,
                   />
                 ) : (
                   <span style={{ fontSize: 38 }}>{emoji}</span>
+                )}
+                {isShared && (
+                  <span data-testid="shared-badge" style={{ position: 'absolute', left: 6, bottom: 6, fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 8, background: 'rgba(255,255,255,0.92)', color: 'var(--green-dark)' }}>
+                    🔗 {t('saved.sharedBadge')}
+                  </span>
                 )}
                 <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <button

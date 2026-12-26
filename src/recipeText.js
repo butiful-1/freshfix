@@ -2,6 +2,7 @@
 // headings follow the CURRENT UI language; the recipe body (name, ingredients,
 // instructions, swap text) stays in whatever language the recipe is written in.
 import { translate } from './i18n/index.jsx'
+import { sanitizePublicRecipe } from './publicRecipe.js'
 
 // Diet ids returned by the model are English strings. Map to our own keys.
 const DIET_KEYS = {
@@ -154,4 +155,53 @@ export function buildPrintHtml(result, lang) {
   html.push(`<p class="small">${e(tr('results.aiNotice'))}</p><p class="small">${e(tr('results.healthDisclaimer'))}</p><p class="small">${e(tr('results.text.shareFooter'))}</p>`)
   html.push('</body></html>')
   return html.join('')
+}
+
+// "Copy Full Recipe": the whole recipe as plain text for a Facebook group, a
+// blog or a caption. Built ONLY from the public display fields
+// (sanitizePublicRecipe), so it never carries the customer's own allergies,
+// health goals, original text or AI notes written for them. Labels follow the
+// recipe's language so a Spanish recipe copies as a Spanish post.
+export function buildCopyText(recipe, { url = '', lang } = {}) {
+  const r = sanitizePublicRecipe(recipe)
+  if (!r) return ''
+  const L = lang || r.language
+  const tr = (k, v) => translate(L, k, v)
+  const t = r.transformedRecipe
+  const lines = []
+  lines.push(`🌿 ${t.name || tr('results.defaultName')}`)
+  const meta = []
+  if (t.servings) meta.push(tr('results.text.servings', { value: t.servings }))
+  if (t.prepTime) meta.push(tr('results.text.prep', { value: t.prepTime }))
+  if (t.cookTime) meta.push(tr('results.text.cook', { value: t.cookTime }))
+  if (meta.length) lines.push(meta.join(' · '))
+  if (r.diets.length) lines.push(tr('share.copy.style', { list: r.diets.map(d => dietLabel(L, d)).join(', ') }))
+
+  if (t.ingredients.length) {
+    lines.push('', tr('results.ingredients').toUpperCase())
+    for (const ing of t.ingredients) lines.push(`• ${[ing.amount, ing.item].filter(Boolean).join(' ')}${ing.note ? ` (${ing.note})` : ''}`)
+  }
+  if (t.instructions.length) {
+    lines.push('', tr('results.instructions').toUpperCase())
+    t.instructions.forEach((s, i) => lines.push(`${i + 1}. ${s}`))
+  }
+  if (r.ingredientSwaps.length) {
+    lines.push('', tr('share.copy.swapsHeading').toUpperCase())
+    for (const s of r.ingredientSwaps) lines.push(`• ${s.original} → ${s.swapped}${s.reason ? ` (${s.reason})` : ''}`)
+  }
+  const after = r.macros?.after
+  if (r.caloriesAfter != null || after) {
+    lines.push('', tr('share.copy.nutritionHeading').toUpperCase())
+    const parts = []
+    if (r.caloriesAfter != null) parts.push(tr('share.copy.calories', { cal: r.caloriesAfter }))
+    for (const k of ['protein', 'carbs', 'fat', 'fiber']) {
+      if (after?.[k] != null) parts.push(tr('share.copy.grams', { label: tr(`results.macro.${k}`), value: after[k] }))
+    }
+    lines.push(parts.join(' · '))
+    lines.push(tr('share.copy.estimates'))
+  }
+  lines.push('')
+  if (url) lines.push(tr('share.copy.link', { url }))
+  lines.push(tr('share.copy.attribution'))
+  return lines.join('\n')
 }

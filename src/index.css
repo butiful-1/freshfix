@@ -1457,6 +1457,7 @@ textarea::placeholder { color: var(--text-muted); }
   padding-top: env(safe-area-inset-top, 0px);
 }
 .native .bottom-nav { max-width: none; }
+.native .share-cta-bar { max-width: none !important; }
 
 /* Native iPad (app runs as a real iPad app since build 3 — iPadOS 26's
    scaled iPhone-compatibility window delivers touches with the wrong

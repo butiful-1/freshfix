@@ -55,6 +55,7 @@ export default async function handler(req, res) {
   // Non-fatal: the authoritative removal is deleteUser.
   try {
     await admin.from('saved_recipes').delete().eq('user_id', user.id)
+    await admin.from('recipe_shares').delete().eq('user_id', user.id)   // public links (009)
     await admin.from('profiles').delete().eq('id', user.id)
   } catch (e) {
     console.error('[delete-account] pre-delete of user data failed (cascade will still run):', e.message)

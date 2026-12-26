@@ -24,6 +24,7 @@ import DisclaimerPopup from './components/DisclaimerPopup'
 import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
 import { apiFetch } from './apiAuth.js'
+import { createShareLink, stopSharingRecipe, stopSharing, listShares, existingShareUrl, shareSourceKey } from './shareClient.js'
 import { requestTransform, TRANSFORM_TIMEOUT_MS, TRY_AGAIN_AFTER_MS } from './transformRequest.js'
 import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
@@ -163,7 +164,22 @@ export default function App() {
   const [iapBusy, setIapBusy] = useState(false)
   const [iapMessage, setIapMessage] = useState('')
   const [referencesReturnScreen, setReferencesReturnScreen] = useState('home')
-  const [sharedRecipeId, setSharedRecipeId]     = useState(null)
+  // Read the link id from the URL on the very first render. The share screen is
+  // also chosen on the first render (see `screen` above); if the id arrived a
+  // moment later, the page used to decide "Recipe not found" and never recover.
+  const [sharedRecipeId, setSharedRecipeId]     = useState(() => {
+    const m = window.location.pathname.match(/^\/recipe\/([0-9a-f-]{36})\/?$/i)
+    return m ? m[1].toLowerCase() : null
+  })
+  // The signed-in customer's active public links ([{ id, sourceKey, url, name, imageUrl }]).
+  const [shares, setShares] = useState([])
+
+  useEffect(() => {
+    if (!user?.id) { setShares([]); return }
+    let alive = true
+    listShares().then(list => { if (alive) setShares(list) })
+    return () => { alive = false }
+  }, [user?.id])
 
   // ── TWA (Android app) detection ───────────────
   // Persisted to sessionStorage so in-app navigation doesn't lose it.
@@ -334,13 +350,13 @@ export default function App() {
     try {
       const { data, error } = await withTimeout(
         supabase.from('saved_recipes')
-          .select('id, recipe_data')
+          .select('id, recipe_data, is_shared')
           .eq('user_id', userId)
           .order('created_at', { ascending: false }),
         5000, { data: null, error: null }
       )
       if (error) throw error
-      if (data) setSavedRecipes(data.map(row => ({ ...row.recipe_data, id: row.id })))
+      if (data) setSavedRecipes(data.map(row => ({ ...row.recipe_data, id: row.id, is_shared: !!row.is_shared })))
     } catch (e) {
       console.error('loadSavedRecipes:', e.message)
     }
@@ -1116,6 +1132,33 @@ export default function App() {
     if (error) console.error('[Old2New] Could not mark recipe shared:', error.message)
   }
 
+  // Share Recipe: create (or reuse) the recipe's public link and return its URL.
+  // Works for new, unsaved recipes too; never saves the recipe, never counts as
+  // a transformation. Only display fields are published (src/publicRecipe.js).
+  const handleCreateShareLink = async (recipe) => {
+    const existing = existingShareUrl(recipe, shares)
+    if (existing) return existing
+    const { url, share } = await createShareLink(recipe, { fallbackMarkShared: handleMarkShared })
+    if (share) setShares(prev => [share, ...prev.filter(s => s.sourceKey !== share.sourceKey)])
+    return url
+  }
+
+  // Stop sharing: the link stops working; the recipe (saved or not) is kept.
+  const handleStopSharing = async (recipe) => {
+    await stopSharingRecipe(recipe, shares)
+    const key = shareSourceKey(recipe)
+    setShares(prev => prev.filter(s => s.sourceKey !== key))
+    if (typeof recipe?.id === 'string') {
+      setSavedRecipes(prev => prev.map(r => r.id === recipe.id ? { ...r, is_shared: false } : r))
+      setTransformResult(prev => prev && prev.id === recipe.id ? { ...prev, is_shared: false } : prev)
+    }
+  }
+
+  const handleStopShareLink = async (shareId) => {
+    await stopSharing({ id: shareId })
+    setShares(prev => prev.filter(s => s.id !== shareId))
+  }
+
   const handleSaveDietaryPreferences = async (prefs) => {
     if (!user) return
     setDietaryPreferences(prefs)
@@ -1339,14 +1382,16 @@ export default function App() {
             onShoppingList={() => setScreen('shopping')}
             onStartOver={handleStartOver} savedRecipes={savedRecipes}
             dietaryPreferences={dietaryPreferences}
-            onShare={handleMarkShared}
+            shareUrl={existingShareUrl(transformResult, shares)}
+            onCreateShareLink={handleCreateShareLink}
+            onStopSharing={handleStopSharing}
             onViewReferences={goToReferences}
           />
         )
       case 'shopping':
         return <ShoppingListScreen result={transformResult} onBack={() => setScreen('results')} />
       case 'saved':
-        return <SavedRecipesScreen recipes={savedRecipes} onView={handleViewSaved} onDelete={handleDeleteSaved} onShare={handleMarkShared} plan={plan} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP} onUpgrade={() => setScreen('pricing')} />
+        return <SavedRecipesScreen recipes={savedRecipes} onView={handleViewSaved} onDelete={handleDeleteSaved} shares={shares} onCreateShareLink={handleCreateShareLink} onStopShareLink={handleStopShareLink} plan={plan} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP} onUpgrade={() => setScreen('pricing')} />
       case 'pricing':
         // iOS sells Plus/Premium via Apple IAP; the Android app via Google Play
         // Billing. An Android build without billing has no in-app purchases.

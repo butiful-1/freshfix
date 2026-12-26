@@ -103,8 +103,8 @@ describe('api/delete-account.js', () => {
   it('explicitly clears the user rows before deleting the auth user (defense in depth)', async () => {
     const res = mockRes()
     await handler(mockReq({ headers: { authorization: 'Bearer good' } }), res)
-    // saved_recipes and profiles both deleted
-    expect(tableDelete).toHaveBeenCalledTimes(2)
+    // saved_recipes, recipe_shares (public links) and profiles all deleted
+    expect(tableDelete).toHaveBeenCalledTimes(3)
     expect(res.statusCode).toBe(200)
   })
 

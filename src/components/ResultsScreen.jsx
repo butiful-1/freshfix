@@ -1,18 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ReportRecipeModal from './ReportRecipeModal.jsx'
 import { MACRO_COLORS, MacroBar } from './shared/MacroBar.jsx'
 import SourcesLink from './shared/SourcesLink.jsx'
 import { topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
-import { buildShareText, dietLabel, restrictionsNotice } from '../recipeText.js'
+import { dietLabel, restrictionsNotice } from '../recipeText.js'
+import ShareActions from './shared/ShareActions.jsx'
 
 export default function ResultsScreen({
-  imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, onShare, onViewReferences }) {
+  imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, shareUrl = null, onCreateShareLink, onStopSharing, onViewReferences }) {
   const { t, lang } = useI18n()
   const [saved, setSaved] = useState(() => savedRecipes?.some(r => r.id === result?.id))
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [copied, setCopied] = useState(false)
+  const shareRef = useRef(null)
   const [activeTab, setActiveTab] = useState('recipe')
   const [ingredients, setIngredients] = useState(() => result?.transformedRecipe?.ingredients || [])
   const [newIngredient, setNewIngredient] = useState('')
@@ -60,35 +61,6 @@ export default function ResultsScreen({
     }
   }
 
-  const isSaved = saved || savedRecipes?.some(r => r.id === result?.id)
-  const shareUrl = isSaved && typeof result.id === 'string' && result.id.includes('-')
-    ? `https://old2new.app/recipe/${result.id}`
-    : null
-
-  const handleShare = async () => {
-    if (shareUrl) {
-      try {
-        await onShare?.(result.id)
-        if (navigator.share) {
-          await navigator.share({ title: transformedRecipe?.name || t('results.shareTitle'), url: shareUrl })
-        } else {
-          await navigator.clipboard.writeText(shareUrl)
-          setCopied(true)
-          setTimeout(() => setCopied(false), 2000)
-        }
-      } catch {}
-    } else {
-      const text = buildShareText(result, lang)
-      if (navigator.share) {
-        try { await navigator.share({ title: t('results.shareTitle'), text }) } catch {}
-      } else {
-        await navigator.clipboard.writeText(text)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      }
-    }
-  }
-
   return (
     <div className="animate-in">
       {/* Header */}
@@ -103,8 +75,8 @@ export default function ResultsScreen({
           <span>{t('results.home')}</span>
         </button>
         <h1>{transformedRecipe?.name || t('results.defaultName')}</h1>
-        <button className="btn-icon btn" onClick={handleShare} title={copied ? t('results.share.copied') : shareUrl ? t('results.share.copyLink') : t('results.share.share')} style={{ background: 'transparent' }}>
-          {copied ? '✓' : '↑'}
+        <button className="btn-icon btn" data-testid="header-share" onClick={() => shareRef.current?.share()} title={t('results.share.share')} aria-label={t('share.shareRecipe')} style={{ background: 'transparent' }}>
+          ↑
         </button>
       </div>
 
@@ -212,6 +184,18 @@ export default function ResultsScreen({
           {diets.map(d => <span key={d} className="badge badge-green">{dietLabel(lang, d)}</span>)}
         </div>
       )}
+
+      {/* Share Recipe · Copy Full Recipe · Share Recipe Image — no save required.
+          Shares the recipe as generated (or as saved): ingredient edits are only
+          reconciled with the instructions when the recipe is saved. */}
+      <ShareActions
+        ref={shareRef}
+        recipe={result}
+        mode="owner"
+        shareUrl={shareUrl}
+        onCreateLink={() => onCreateShareLink?.(result)}
+        onStopSharing={() => onStopSharing?.(result)}
+      />
 
       <div className="divider" />
 
@@ -459,9 +443,6 @@ export default function ResultsScreen({
         <div className="btn-row">
           <button className="btn btn-outline" onClick={onShoppingList}>
             {t('results.shoppingList')}
-          </button>
-          <button className="btn btn-outline" onClick={handleShare}>
-            {copied ? t('results.copiedBtn') : shareUrl ? t('results.copyLinkBtn') : t('results.shareBtn')}
           </button>
         </div>
 
