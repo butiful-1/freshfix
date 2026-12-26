@@ -94,11 +94,10 @@ beforeEach(() => { mails = [] })
 
 // ── Catalog, routing, config ────────────────────────────────────────────────
 describe('catalog and routing', () => {
-  it('shows the three launch books at $12.99; GLP-1 and Mediterranean are kept but hidden', () => {
-    expect(VISIBLE_COOKBOOKS.map(b => b.slug)).toEqual(['comfort-food-made-new', 'high-protein-made-simple', 'diabetic-friendly-favorites'])
+  it('sells all five cookbooks at $12.99', () => {
+    expect(VISIBLE_COOKBOOKS.map(b => b.slug)).toEqual(['comfort-food-made-new', 'high-protein-made-simple', 'diabetic-friendly-favorites', 'glp-1-friendly-favorites', 'mediterranean-made-easy'])
     expect(COOKBOOKS.every(b => b.priceCents === 1299)).toBe(true)
-    expect(getCookbook('glp-1-friendly-favorites')).toBeNull()
-    expect(getCookbook('glp-1-friendly-favorites', { includeHidden: true }).title).toBe('GLP-1 Friendly Favorites')
+    expect(getCookbook('mediterranean-made-easy').title).toBe('Mediterranean Made Easy')
   })
   it('routes the cookbook paths and treats them as public pages', () => {
     expect(cookbookRoute('/cookbooks')).toEqual({ screen: 'cookbooks-index' })
@@ -140,8 +139,8 @@ describe('POST /api/cookbooks/checkout', () => {
     expect(p).not.toHaveProperty('client_reference_id')
     expect(p.success_url).toBe('https://old2new.app/cookbooks/thank-you?session_id={CHECKOUT_SESSION_ID}')
   })
-  it('refuses unknown and hidden books', async () => {
-    for (const book of ['nope', 'glp-1-friendly-favorites', '']) {
+  it('refuses unknown books', async () => {
+    for (const book of ['nope', 'comfort-food-made-new-50-recipe-digital-cookbook', '']) {
       const res = mockRes()
       await checkoutHandler({ stripeFor: () => fakeStripe(), env: ENV })(req({ method: 'POST', body: { book } }), res)
       expect(res.statusCode).toBe(400)
@@ -154,6 +153,23 @@ describe('POST /api/cookbooks/checkout', () => {
   })
   it('Spanish checkout page when the site is in Spanish', () => {
     expect(checkoutParams(getCookbook('comfort-food-made-new'), { base: 'https://old2new.app', language: 'es' }).locale).toBe('es')
+  })
+  it('Stripe Tax: on only when COOKBOOK_STRIPE_TAX=on; e-book tax code; $12.99 plus tax', async () => {
+    const stripe = fakeStripe()
+    await checkoutHandler({ stripeFor: () => stripe, env: { ...ENV, COOKBOOK_STRIPE_TAX: 'on' } })(req({ method: 'POST', body: { book: 'mediterranean-made-easy' } }), mockRes())
+    const p = stripe.created[0]
+    expect(p.automatic_tax).toEqual({ enabled: true })
+    expect(p.billing_address_collection).toBe('required')
+    expect(p.line_items[0].price_data.tax_behavior).toBe('exclusive')
+    expect(p.line_items[0].price_data.unit_amount).toBe(1299)
+    expect(p.line_items[0].price_data.product_data.tax_code).toBe('txcd_10302000')
+    const off = checkoutParams(getCookbook('mediterranean-made-easy'), { base: 'https://old2new.app' })
+    expect(off).not.toHaveProperty('automatic_tax')
+  })
+  it('a taxed purchase ($12.99 + tax) is accepted; a discounted subtotal is not', () => {
+    expect(verifySession(paidSession({ amount_subtotal: 1299, amount_total: 1406, total_details: { amount_tax: 107 } })).ok).toBe(true)
+    expect(verifySession(paidSession({ amount_subtotal: 999, amount_total: 1081, total_details: { amount_tax: 82 } })).ok).toBe(false)
+    expect(verifySession(paidSession({ amount_subtotal: 1299, amount_total: 1500, total_details: { amount_tax: 107 } })).ok).toBe(false)
   })
 })
 

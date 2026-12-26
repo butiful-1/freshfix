@@ -56,7 +56,15 @@ export const isEmail = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(St
 export const downloadLink = (base, token) => `${base}/cookbooks/download?t=${token}`
 
 // ── Checkout ─────────────────────────────────────────────────────────────────
-export function checkoutParams(book, { base, language }) {
+// Stripe Tax (pay-as-you-go, no monthly fee) is used when COOKBOOK_STRIPE_TAX=on.
+// It needs Stripe Tax activated in the Dashboard (head office address +
+// registrations); tax is only added where the business is registered.
+// Prices are tax-exclusive: the book is $12.99 and any sales tax due in the
+// buyer's state is shown and added at checkout.
+export const EBOOK_TAX_CODE = 'txcd_10302000'   // Digital Books - downloaded - non subscription - with permanent rights
+export const stripeTaxOn = (env = process.env) => String(env.COOKBOOK_STRIPE_TAX || '').toLowerCase() === 'on'
+
+export function checkoutParams(book, { base, language, tax = false }) {
   return {
     mode: 'payment',
     line_items: [{
@@ -64,13 +72,16 @@ export function checkoutParams(book, { base, language }) {
       price_data: {
         currency: 'usd',
         unit_amount: book.priceCents,
+        ...(tax ? { tax_behavior: 'exclusive' } : {}),
         product_data: {
           name: `${book.title} (digital cookbook, PDF)`,
           description: '50-recipe digital cookbook. Instant PDF download.',
           images: [`${SITE}/cookbooks/${book.slug}/cover.jpg`],
+          tax_code: EBOOK_TAX_CODE,
         },
       },
     }],
+    ...(tax ? { automatic_tax: { enabled: true }, billing_address_collection: 'required' } : {}),
     success_url: `${base}/cookbooks/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/cookbooks/${book.slug}`,
     locale: language === 'es' ? 'es' : 'en',
@@ -93,7 +104,10 @@ export function verifySession(session) {
   if (session.payment_status !== 'paid') return { ok: false, reason: 'unpaid' }
   const book = getCookbook(session.metadata?.book, { includeHidden: true })
   if (!book) return { ok: false, reason: 'unknown_book' }
-  if (session.currency !== 'usd' || session.amount_total !== book.priceCents) return { ok: false, reason: 'amount_mismatch' }
+  // The book's price before tax must match; sales tax (if any) comes on top.
+  const subtotal = session.amount_subtotal ?? session.amount_total
+  const tax = session.total_details?.amount_tax || 0
+  if (session.currency !== 'usd' || subtotal !== book.priceCents || session.amount_total !== subtotal + tax) return { ok: false, reason: 'amount_mismatch' }
   const email = normEmail(session.customer_details?.email || session.customer_email)
   if (!isEmail(email)) return { ok: false, reason: 'no_email' }
   return { ok: true, book, email }

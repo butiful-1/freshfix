@@ -84,14 +84,13 @@ export const COOKBOOKS = [
     pdf: { path: 'diabetic-friendly-favorites.pdf', fileName: 'Old2New - Diabetic-Friendly Favorites.pdf' },
     shopifyHandle: 'diabetic-friendly-favorites-50-recipe-digital-cookbook',
   },
-  // Sold on Shopify too; not shown on the website until Kim decides.
   {
     slug: 'glp-1-friendly-favorites',
     title: 'GLP-1 Friendly Favorites',
     shortTitle: 'GLP-1 Friendly',
     tagline: 'Same comfort. Made new.',
     priceCents: 1299,
-    visible: false,
+    visible: true,
     description: [
       'GLP-1 Friendly Favorites brings 50 satisfying, protein-forward recipes sized for smaller appetites and steady energy.',
       'From Berry Greek Yogurt Protein Bowls to Lemon Herb Chicken with Green Beans. Gentle portions, real ingredients and familiar flavors, with none of the diet-culture rules.',
@@ -112,7 +111,7 @@ export const COOKBOOKS = [
     shortTitle: 'Mediterranean',
     tagline: 'Same comfort. Made new.',
     priceCents: 1299,
-    visible: false,
+    visible: true,
     description: [
       'Mediterranean Made Easy brings together 50 approachable recipes built around vegetables, whole grains, beans, seafood, poultry, yogurt, herbs and olive oil, with ingredients from a regular grocery store.',
       'Think Chicken Souvlaki with Lemon Potatoes, Shrimp Orzo with Spinach & Feta and Orange Almond Olive Oil Cake.',

@@ -26,6 +26,18 @@
       "permanent": true
     },
     {
+      "source": "/products/glp-1-friendly-favorites-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/glp-1-friendly-favorites",
+      "permanent": true
+    },
+    {
+      "source": "/products/mediterranean-made-easy-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/mediterranean-made-easy",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
       "destination": "https://old2new.app/cookbooks",

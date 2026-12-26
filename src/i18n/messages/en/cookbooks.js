@@ -17,7 +17,7 @@ export default {
   "cookbooks.book.back": "All cookbooks",
   "cookbooks.book.buy": "Buy now · {price}",
   "cookbooks.book.buying": "Opening secure checkout…",
-  "cookbooks.book.secure": "Secure checkout by Stripe. Instant PDF download. No app subscription needed.",
+  "cookbooks.book.secure": "Secure checkout by Stripe. Applicable sales tax is calculated at checkout. Instant PDF download. No app subscription needed.",
   "cookbooks.book.inside": "What's inside",
   "cookbooks.book.favorites": "Recipes you'll find",
   "cookbooks.book.peek": "A peek inside",

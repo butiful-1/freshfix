@@ -17,7 +17,7 @@ export default {
   "cookbooks.book.back": "Todos los recetarios",
   "cookbooks.book.buy": "Comprar ahora · {price}",
   "cookbooks.book.buying": "Abriendo el pago seguro…",
-  "cookbooks.book.secure": "Pago seguro con Stripe. Descarga instantánea en PDF. No necesitas suscripción a la app.",
+  "cookbooks.book.secure": "Pago seguro con Stripe. El impuesto sobre la venta aplicable se calcula al pagar. Descarga instantánea en PDF. No necesitas suscripción a la app.",
   "cookbooks.book.inside": "Qué incluye",
   "cookbooks.book.favorites": "Recetas que encontrarás",
   "cookbooks.book.peek": "Un vistazo al interior",

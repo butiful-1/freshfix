@@ -4,7 +4,7 @@ import Stripe from 'stripe'
 import { applyCors } from '../_lib/usage.js'
 import { rateLimit, clientIp } from '../_lib/rateLimit.js'
 import { getCookbook } from '../../src/data/cookbooks.js'
-import { cookbookStripeKey, checkoutParams, returnBase } from '../_lib/cookbookStore.js'
+import { cookbookStripeKey, checkoutParams, returnBase, stripeTaxOn } from '../_lib/cookbookStore.js'
 
 export const config = { maxDuration: 10 }
 
@@ -25,7 +25,7 @@ export function makeHandler({ stripeFor = (key) => new Stripe(key), env = proces
     }
     try {
       const session = await stripeFor(cfg.key).checkout.sessions.create(
-        checkoutParams(book, { base: returnBase(req.headers.origin, env), language: req.body?.language }))
+        checkoutParams(book, { base: returnBase(req.headers.origin, env), language: req.body?.language, tax: stripeTaxOn(env) }))
       return res.json({ url: session.url })
     } catch (err) {
       console.error('[cookbooks] checkout error:', err.message)

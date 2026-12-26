@@ -243,7 +243,7 @@ export function contactPageJsonLd() {
 // ── Website cookbook store (/cookbooks) ─────────────────────────────────────
 export const COOKBOOKS_META = {
   title: 'Old2New Cookbooks | Healthy Digital Cookbooks',
-  description: 'Healthy digital cookbooks from Old2New: Comfort Food, High Protein and Diabetic-Friendly favorites. 50 recipes each, instant PDF download, no subscription.',
+  description: 'Healthy digital cookbooks from Old2New: Comfort Food, High Protein, Diabetic-Friendly, GLP-1 Friendly and Mediterranean. 50 recipes each, instant PDF download, no subscription.',
   canonical: absUrl('/cookbooks'),
   image: absUrl('/cookbooks/comfort-food-made-new/cover.jpg'),
 }
