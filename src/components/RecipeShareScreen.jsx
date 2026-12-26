@@ -1,54 +1,55 @@
+// Public recipe page: /recipe/<link id>. No sign-in, no app download.
+// Data comes from /api/public-recipe, which returns display fields only
+// (src/publicRecipe.js) — never the owner's account, allergies, health goals,
+// original text or AI notes written for them.
 import SourcesLink from './shared/SourcesLink.jsx'
+import ShareActions from './shared/ShareActions.jsx'
 import { topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
-import { dietLabel, restrictionsNotice } from '../recipeText.js'
+import { dietLabel } from '../recipeText.js'
+import { apiUrl } from '../apiBase'
+import { isShareId, publicRecipeUrl } from '../publicRecipe.js'
 import { useState, useEffect } from 'react'
 
-const SUPABASE_URL      = import.meta.env.VITE_SUPABASE_URL
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+export async function fetchPublicRecipe(recipeId, fetchImpl = fetch) {
+  if (!isShareId(recipeId)) return null
+  try {
+    const res = await fetchImpl(apiUrl(`/api/public-recipe?id=${encodeURIComponent(recipeId)}`), { headers: { Accept: 'application/json' } })
+    if (!res.ok) return null
+    const body = await res.json()
+    return body?.recipe || null
+  } catch {
+    return null
+  }
+}
 
-export default function RecipeShareScreen({ recipeId, onSignUp, onLogin }) {
+const MACROS = ['protein', 'carbs', 'fat', 'fiber']
+
+export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initialRecipe = null }) {
   const { t, lang } = useI18n()
-  const [recipe, setRecipe]     = useState(null)
-  const [loading, setLoading]   = useState(true)
-  const [notFound, setNotFound] = useState(false)
+  const [recipe, setRecipe] = useState(initialRecipe)
+  const [status, setStatus] = useState(initialRecipe ? 'ready' : 'loading')   // loading | ready | notFound
   const [activeTab, setActiveTab] = useState('recipe')
-  const [copied, setCopied]     = useState(false)
 
   useEffect(() => {
-    if (!recipeId) { setNotFound(true); setLoading(false); return }
+    if (initialRecipe) return
+    let alive = true
+    // Every id change starts from "loading" — a previous miss must never stick.
+    setStatus('loading'); setRecipe(null)
+    if (!recipeId) return () => { alive = false }   // id not known yet: keep loading
+    fetchPublicRecipe(recipeId).then(r => {
+      if (!alive) return
+      if (r) { setRecipe(r); setStatus('ready') } else setStatus('notFound')
+    })
+    return () => { alive = false }
+  }, [recipeId, initialRecipe])
 
-    const fetchRecipe = async () => {
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/saved_recipes?select=recipe_data&id=eq.${recipeId}`,
-          {
-            headers: {
-              'apikey':        SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            },
-          }
-        )
-        if (!res.ok) { setNotFound(true); return }
-        const rows = await res.json()
-        if (!rows.length) setNotFound(true)
-        else setRecipe(rows[0].recipe_data)
-      } catch {
-        setNotFound(true)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchRecipe()
-  }, [recipeId])
+  useEffect(() => {
+    const name = recipe?.transformedRecipe?.name
+    if (name && typeof document !== 'undefined') document.title = `${name} | Old2New`
+  }, [recipe])
 
-  const handleCopyLink = async () => {
-    await navigator.clipboard.writeText(`https://old2new.app/recipe/${recipeId}`)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  if (loading) {
+  if (status === 'loading') {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
         <div style={{ fontSize: 48 }}>🌿</div>
@@ -57,7 +58,7 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin }) {
     )
   }
 
-  if (notFound) {
+  if (status === 'notFound') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: 24, textAlign: 'center' }}>
         <div style={{ fontSize: 56, marginBottom: 16 }}>🍽️</div>
@@ -70,170 +71,147 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin }) {
     )
   }
 
-  const { transformedRecipe, originalName, ingredientSwaps, caloriesBefore, caloriesAfter, macros, whyTheseSwaps, diets } = recipe
-  const calSaved = caloriesBefore - caloriesAfter
-  const restrictions = restrictionsNotice(lang, recipe.appliedRestrictions)
-  const calPct   = caloriesBefore > 0 ? Math.round((Math.abs(calSaved) / caloriesBefore) * 100) : 0
+  const tr = recipe.transformedRecipe || {}
+  const { ingredientSwaps = [], caloriesBefore, caloriesAfter, macros, diets = [] } = recipe
+  const after = macros?.after
+  const hasNutrition = caloriesAfter != null || (after && MACROS.some(k => after[k] != null))
+  const url = publicRecipeUrl(recipeId)
+  const name = tr.name || t('results.defaultName')
+  const contentLang = recipe.language === 'es' ? 'es' : 'en'
 
   return (
-    <div style={{ minHeight: '100vh', background: 'white', paddingBottom: 100 }}>
+    <div style={{ minHeight: '100vh', background: 'white', paddingBottom: 150 }}>
 
-      {/* Branded share header */}
-      <div style={{
-        background: 'linear-gradient(135deg, var(--green-pale), #F0FDF4)',
-        borderBottom: '1px solid var(--green-light)',
-        padding: '14px 16px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 22 }}>🌿</span>
-          <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.4 }}>
-            Old<span style={{ color: 'var(--amber)' }}>2</span><span style={{ color: 'var(--green)' }}>New</span>
-          </span>
+      {/* Brand bar */}
+      <div style={{ background: 'linear-gradient(135deg, var(--green-pale), #F0FDF4)', borderBottom: '1px solid var(--green-light)', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span style={{ fontSize: 22 }} aria-hidden="true">🌿</span>
+        <div style={{ lineHeight: 1.15 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.3 }}>
+            Old<span style={{ color: 'var(--amber)' }}>2</span><span style={{ color: 'var(--green)' }}>New</span> <span style={{ fontWeight: 700, color: 'var(--text-secondary, #475569)' }}>Healthy Recipes</span>
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 600 }}>{t('share.tagline')} · old2new.app</div>
         </div>
-        <button
-          onClick={handleCopyLink}
-          style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-dark)', background: 'white', border: '1px solid var(--green-light)', borderRadius: 10, padding: '5px 12px', cursor: 'pointer' }}
-        >
-          {copied ? t('share.copied') : t('share.share')}
-        </button>
       </div>
 
-      {/* Recipe title */}
-      <div style={{ padding: '20px 16px 8px' }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.6, lineHeight: 1.2, marginBottom: 8 }}>
-          {transformedRecipe?.name || t('results.defaultName')}
-        </h1>
-        {diets?.length > 0 && (
+      {/* Hero */}
+      {recipe.imageUrl && (
+        <div style={{ width: '100%', aspectRatio: '4 / 3', maxHeight: 420, overflow: 'hidden', background: 'var(--gray-100)' }}>
+          <img src={recipe.imageUrl} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        </div>
+      )}
+
+      {/* Title */}
+      <div style={{ padding: '18px 16px 6px' }} lang={contentLang}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.6, lineHeight: 1.2, margin: '0 0 8px' }}>{name}</h1>
+        {diets.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {diets.map(d => <span key={d} className="badge badge-green">{dietLabel(lang, d)}</span>)}
           </div>
         )}
       </div>
 
-      {/* Hero image */}
-      {recipe.imageUrl && (
-        <div style={{ position: 'relative', width: '100%', height: 260, overflow: 'hidden' }}>
-          <img src={recipe.imageUrl} alt={transformedRecipe?.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '28px 12px 10px', background: 'linear-gradient(transparent, rgba(0,0,0,0.45))', fontSize: 11, color: 'rgba(255,255,255,0.8)', fontWeight: 500, textAlign: 'center', letterSpacing: 0.4 }}>
-            {t('results.image.createdWith')}
+      {/* Servings / times */}
+      {(tr.servings || tr.prepTime || tr.cookTime) && (
+        <div style={{ display: 'flex', gap: 12, margin: '10px 16px 0', padding: '12px 8px', background: 'var(--gray-50)', borderRadius: 14 }}>
+          {[['share.servings', tr.servings], ['share.prep', tr.prepTime], ['share.cook', tr.cookTime]].filter(([, v]) => v).map(([label, val]) => (
+            <div key={label} style={{ textAlign: 'center', flex: 1 }}>
+              <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)' }}>{val}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t(label)}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Share / copy */}
+      <ShareActions recipe={recipe} mode="public" shareUrl={url} />
+
+      {/* Nutrition */}
+      {hasNutrition && (
+        <div data-testid="public-nutrition" style={{ margin: '4px 16px 0', padding: '14px 14px 10px', border: '1px solid var(--gray-200)', borderRadius: 14 }}>
+          <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('share.nutritionTitle')}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(54px, 1fr))', gap: 6 }}>
+            {caloriesAfter != null && (
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--green-dark)' }}>{caloriesAfter}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('share.caloriesLabel')}</div>
+              </div>
+            )}
+            {after && MACROS.filter(k => after[k] != null).map(k => (
+              <div key={k} style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{after[k]} g</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(`results.macro.${k}`)}</div>
+              </div>
+            ))}
           </div>
+          {caloriesBefore != null && caloriesAfter != null && caloriesBefore > caloriesAfter && (
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '10px 0 0', textAlign: 'center' }}>{t('share.originalCal', { cal: caloriesBefore })}</p>
+          )}
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 0', textAlign: 'center' }}>{t('share.estimateNote')}</p>
         </div>
       )}
-
-      {restrictions && (
-        <div role="note" style={{ margin: '12px 16px 0', padding: '10px 12px', background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: 10, fontSize: 12.5, color: '#78350F', lineHeight: 1.5 }}>
-          <strong>{restrictions.avoid}</strong> {restrictions.check}
-        </div>
-      )}
-
-      {/* Before / After */}
-      <div className="results-comparison">
-        <div className="compare-card before">
-          <div className="compare-label">{t('results.compare.before')}</div>
-          <div className="compare-name">{originalName || t('share.original')}</div>
-          <div className="compare-cal">{caloriesBefore}</div>
-          <div className="compare-cal-label">{t('share.calories')}</div>
-        </div>
-        <div className="compare-card after">
-          <div className="compare-after-badge">{t('results.compare.new')}</div>
-          <div className="compare-label">{t('results.compare.after')}</div>
-          <div className="compare-name">{transformedRecipe?.name}</div>
-          <div className="compare-cal">{caloriesAfter}</div>
-          <div className="compare-cal-label">calories</div>
-          {calSaved > 0 && <div className="compare-saved">{t('share.calSaved', { cal: calSaved, pct: calPct })}</div>}
-        </div>
-      </div>
-
-      <div className="divider" />
 
       {/* Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--gray-200)', position: 'sticky', top: 0, zIndex: 10, background: 'white' }}>
-        {[['recipe', '📋', 'results.tab.recipe'], ['swaps', '🔄', 'results.tab.swaps']].map(([tab, icon, labelKey]) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            style={{
-              flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)',
-              color: activeTab === tab ? 'var(--green-dark)' : 'var(--text-muted)',
-              borderBottom: activeTab === tab ? '2px solid var(--green)' : '2px solid transparent',
-              marginBottom: -1, transition: 'all 0.15s',
-            }}
-          >
-            {icon} {t(labelKey)}
-          </button>
+      <div style={{ display: 'flex', borderBottom: '1px solid var(--gray-200)', position: 'sticky', top: 0, zIndex: 10, background: 'white', marginTop: 14 }}>
+        {[['recipe', t('share.recipeTab')], ...(ingredientSwaps.length ? [['swaps', t('share.swapsTab')]] : [])].map(([tab, label]) => (
+          <button key={tab} onClick={() => setActiveTab(tab)} style={{
+            flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)',
+            color: activeTab === tab ? 'var(--green-dark)' : 'var(--text-muted)',
+            borderBottom: activeTab === tab ? '2px solid var(--green)' : '2px solid transparent', marginBottom: -1,
+          }}>{label}</button>
         ))}
       </div>
 
       {activeTab === 'recipe' && (
-        <div className="animate-in">
-          {transformedRecipe?.servings && (
-            <div style={{ display: 'flex', gap: 16, padding: '14px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
-              {[['results.servings', transformedRecipe.servings], ['results.prep', transformedRecipe.prepTime || '—'], ['results.cook', transformedRecipe.cookTime || '—']].map(([labelKey, val]) => (
-                <div key={labelKey} style={{ textAlign: 'center', flex: 1 }}>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{val}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t(labelKey)}</div>
-                </div>
-              ))}
+        <div className="animate-in" lang={contentLang}>
+          {tr.ingredients?.length > 0 && (
+            <div className="recipe-section">
+              <p className="section-title">🛒 {t('results.ingredients')}</p>
+              <div className="ingredient-list">
+                {tr.ingredients.map((ing, i) => (
+                  <div key={i} className="ingredient-item">
+                    <div className="ingredient-dot" />
+                    <span className="ingredient-amount">{ing.amount}</span>
+                    <div style={{ flex: 1 }}>
+                      <span className="ingredient-name">{ing.item}</span>
+                      {ing.note && <div className="ingredient-note">← {ing.note}</div>}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-          <div className="recipe-section">
-            <p className="section-title">🛒 {t('results.ingredients')}</p>
-            <div className="ingredient-list">
-              {transformedRecipe?.ingredients?.map((ing, i) => (
-                <div key={i} className="ingredient-item">
-                  <div className="ingredient-dot" />
-                  <span className="ingredient-amount">{ing.amount}</span>
-                  <div style={{ flex: 1 }}>
-                    <span className="ingredient-name">{ing.item}</span>
-                    {ing.note && <div className="ingredient-note">← {ing.note}</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
           <div className="divider" />
-          <div className="recipe-section">
-            <p className="section-title">👨‍🍳 {t('results.instructions')}</p>
-            <div className="instructions-list">
-              {transformedRecipe?.instructions?.map((step, i) => (
-                <div key={i} className="instruction-item">
-                  <div className="instruction-num">{i + 1}</div>
-                  <p>{step}</p>
-                </div>
-              ))}
+          {tr.instructions?.length > 0 && (
+            <div className="recipe-section">
+              <p className="section-title">👨‍🍳 {t('results.instructions')}</p>
+              <div className="instructions-list">
+                {tr.instructions.map((step, i) => (
+                  <div key={i} className="instruction-item">
+                    <div className="instruction-num">{i + 1}</div>
+                    <p>{step}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
       {activeTab === 'swaps' && (
-        <div className="animate-in">
-          <div className="section">
-            <p className="section-label">{t('results.swapsLabel')}</p>
-            <div className="swaps-list">
-              {ingredientSwaps?.map((swap, i) => (
-                <div key={i} className="swap-item">
-                  <div className="swap-items-row">
-                    <span className="swap-original">{swap.original}</span>
-                    <span className="swap-arrow">→</span>
-                    <span className="swap-new">{swap.swapped}</span>
-                  </div>
-                  <span className="swap-reason">{swap.reason}</span>
+        <div className="animate-in section" lang={contentLang}>
+          <p className="section-label">{t('share.swapsTitle')}</p>
+          <div className="swaps-list">
+            {ingredientSwaps.map((swap, i) => (
+              <div key={i} className="swap-item">
+                <div className="swap-items-row">
+                  <span className="swap-original">{swap.original}</span>
+                  <span className="swap-arrow">→</span>
+                  <span className="swap-new">{swap.swapped}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-          {whyTheseSwaps && (
-            <>
-              <div className="divider" />
-              <div className="section">
-                <p className="section-title">💡 {t('results.whySwaps')}</p>
-                <div className="why-box">{whyTheseSwaps}</div>
+                {swap.reason && <span className="swap-reason">{swap.reason}</span>}
               </div>
-            </>
-          )}
+            ))}
+          </div>
         </div>
       )}
 
@@ -241,27 +219,17 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin }) {
         <span className="disclaimer-badge-icon">⚕️</span>
         <p>{t('share.perServing')} {t('results.healthDisclaimer')}</p>
       </div>
-      <div style={{ padding: '0 16px 100px' }}>
-        <SourcesLink label={t('share.sourcesLabel')} title={t('share.sourcesTitle')} topics={topicsForGoals(recipe?.diets || [])} showMethodology />
+      <div style={{ padding: '0 16px 16px' }}>
+        <SourcesLink label={t('share.sourcesLabel')} title={t('share.sourcesTitle')} topics={topicsForGoals(diets)} showMethodology />
       </div>
 
-      {/* Sticky CTA */}
-      <div style={{
-        position: 'fixed', bottom: 0, left: 0, right: 0,
-        background: 'white', borderTop: '1px solid var(--gray-200)',
-        padding: '12px 16px 24px',
-        display: 'flex', flexDirection: 'column', gap: 8,
-      }}>
-        <button className="btn btn-primary" onClick={onSignUp} style={{ fontSize: 15 }}>
-          {t('share.cta')}
-        </button>
-        <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', margin: 0 }}>
-          {t('share.free')}
+      {/* Invitation (sticky, compact) */}
+      <div className="share-cta-bar" style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 430, boxSizing: 'border-box', background: 'white', borderTop: '1px solid var(--gray-200)', padding: '10px 16px calc(14px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 6, zIndex: 20 }}>
+        <p style={{ fontSize: 13, color: 'var(--text-secondary, #475569)', textAlign: 'center', margin: 0 }}>
+          <strong>{t('share.ctaTitle')}</strong> {t('share.ctaBody')}
         </p>
-        <button
-          onClick={onLogin}
-          style={{ background: 'none', border: 'none', fontSize: 13, color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}
-        >
+        <button className="btn btn-primary" onClick={onSignUp} style={{ fontSize: 15 }}>{t('share.cta')}</button>
+        <button onClick={onLogin} style={{ background: 'none', border: 'none', fontSize: 12.5, color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}>
           {t('share.signIn')}
         </button>
       </div>

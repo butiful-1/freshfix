@@ -59,4 +59,9 @@ export default {
   'saved.quick.after': 'DESPUÉS (cal, aprox.)',
   'saved.quick.love': '¿Te encanta esta receta? Transforma tus propias recetas favoritas con Old2New.',
   'saved.quick.getStarted': 'Empieza gratis',
+  "saved.sharedBadge": "Compartida",
+  "saved.sharedLinksTitle": "Tus enlaces compartidos",
+  "saved.sharedLinksNote": "Recetas que compartiste sin guardarlas. Cualquiera con el enlace puede abrirlas.",
+  "saved.stopSharing": "Dejar de compartir",
+  "saved.openLink": "Abrir"
 }

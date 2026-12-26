@@ -59,4 +59,9 @@ export default {
   'saved.quick.after': 'AFTER (cal, est.)',
   'saved.quick.love': 'Love this recipe? Transform your own favorite recipes with Old2New.',
   'saved.quick.getStarted': 'Get Started Free',
+  "saved.sharedBadge": "Shared",
+  "saved.sharedLinksTitle": "Your shared links",
+  "saved.sharedLinksNote": "Recipes you shared without saving. Anyone with the link can open them.",
+  "saved.stopSharing": "Stop sharing",
+  "saved.openLink": "Open"
 }
