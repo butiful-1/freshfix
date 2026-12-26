@@ -58,18 +58,44 @@ Unchanged: pricing, plans, recipe allowances, usage counting, saved-recipe count
 ## Cost
 None. Existing Vercel + Supabase; no new services, packages or paid APIs.
 
-## Deployment (after Kim approves)
-1. Merge `feature/recipe-sharing` into `master` and push → Vercel deploys production.
-   The code works before the migration: public pages and previews read through the server; saved
-   recipes share with their older link; unsaved sharing says "being updated" for the few minutes
-   until step 2.
-2. Run `supabase/migrations/009_recipe_sharing.sql` in Supabase → SQL Editor (project hjtwpyauadgfhdurbmdr).
-3. Verify: anon REST `saved_recipes?select=id` returns `[]`; the 9 existing links open and preview
-   correctly in the Sharing Debugger; share / copy / image / stop on desktop and phone; then the real
-   Facebook test with Kim.
+## Preview verification (2026-12-26, preview `dpl_B786HLjfxgV84GARNbywHWthbLmM`)
+- Preview is protected by Vercel Authentication: anonymous requests get 302 to Vercel sign-in, so
+  the public cannot reach it. Even signed in, it serves only the sanitized fields; `/api/share`
+  needs a real customer session. No new data exposure.
+- All 9 existing shared links, fetched as Facebook's crawler (`facebookexternalhit` user agent):
+  correct recipe title, calories/diet description and recipe photo for every one.
+- `/api/public-recipe` for all 9: 200 with exactly the 8 allowed keys; no private field names in
+  any response. Unknown id, filter-injection attempt and empty id: 404.
+- All 9 pages open the right recipe in a browser (previously "Recipe not found"). The Spanish
+  pozole (the one recipe whose owner has restrictions + health goals saved) shows none of them.
+- `originalName` repeats the customer's typed words in all 9 recipes, so it stays excluded
+  everywhere. Public titles are the AI recipe title the customer saw; they naturally share dish
+  words, and one ("GLP-1 Friendly Grandma's Mac and Cheese") keeps a family word.
+- Facebook's own Sharing Debugger cannot test the preview: Facebook can't pass Vercel sign-in,
+  and it follows `og:url` to old2new.app (production) anyway. The debugger run is therefore step 3
+  of the deployment, on production, with "Scrape Again" for all 9 links.
 
-## Rollback
-- Code: Vercel Instant Rollback to `dpl_4gQ2iZf5DweFzqvMsSu1KzzerKFW` (commit b566c20).
-- If the code is rolled back after the migration, previews for older links need the old public policy:
-  `create policy "public_read_shared" on public.saved_recipes for select using (is_shared = true);`
-  (this re-opens the exposure; prefer fixing forward). `recipe_shares` can stay; nothing old uses it.
+## Deployment order (after Kim approves) — migration FIRST
+1. Run `supabase/migrations/009_recipe_sharing.sql` in Supabase → SQL Editor (hjtwpyauadgfhdurbmdr).
+   It is one transaction with a self-check: if `owner_all` is missing or any other read policy on
+   `saved_recipes` exists, it stops and changes nothing. Then confirm the public key returns `[]`
+   for `saved_recipes?select=id`. **This closes the exposure immediately.**
+   Effect on the code still live for the next minutes: link previews show the generic Old2New card
+   (people already get "Recipe not found" today). Saving, loading, deleting, "mark as shared",
+   metrics and account deletion are unaffected (owner or service-role access).
+2. Merge `feature/recipe-sharing` into `master` and push → Vercel production deploy (~1 min).
+   Already verified against the live database on the preview.
+3. Verify on production: Sharing Debugger "Scrape Again" for all 9 links; open each; share / copy /
+   image / stop on desktop and phone; then the real Facebook test with Kim (no posting without her OK).
+
+There is no moment with more exposure than today: step 1 removes it, and no step re-adds it.
+
+## Rollback (never restores the exposure)
+- Code: Vercel Instant Rollback to `dpl_4gQ2iZf5DweFzqvMsSu1KzzerKFW` (commit b566c20). With the
+  migration in place, that old code degrades safely: generic link previews, "Recipe not found" pages
+  (as today). No data is exposed and nothing else breaks. Fix forward and redeploy.
+- Database: nothing needs undoing. `recipe_shares` is unused by the old code and can stay.
+  Do NOT recreate `public_read_shared`/`public_read`; that would reopen the exposure.
+  Removing the new table (`drop table public.recipe_shares;`) would kill new-style links and is only
+  for Kim's explicit decision.
+- If the migration's self-check stops in step 1, nothing changed; review the named policy before retrying.

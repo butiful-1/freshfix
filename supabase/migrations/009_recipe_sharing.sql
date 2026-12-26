@@ -23,9 +23,28 @@
 -- Existing links (/recipe/<saved_recipes.id> with is_shared = true) keep
 -- working: the server reads saved_recipes with the service role.
 
+begin;   -- all or nothing
+
 -- ── 1. Remove public table reads of shared recipes ─────────────────────────
 drop policy if exists "public_read_shared" on public.saved_recipes;
 drop policy if exists "public_read" on public.saved_recipes;
+
+-- Self-check (the whole script rolls back if this fails): owners must keep
+-- access, and NO other policy may still let anyone read saved recipes — e.g. a
+-- policy added by hand in the dashboard under another name.
+do $$
+declare extra text;
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'saved_recipes' and policyname = 'owner_all') then
+    raise exception '009 stopped: policy "owner_all" on saved_recipes is missing; owners would lose access. Nothing was changed.';
+  end if;
+  select string_agg(policyname, ', ') into extra from pg_policies
+   where schemaname = 'public' and tablename = 'saved_recipes'
+     and policyname <> 'owner_all' and cmd in ('SELECT', 'ALL');
+  if extra is not null then
+    raise exception '009 stopped: other read policies on saved_recipes still exist (%). Review them first. Nothing was changed.', extra;
+  end if;
+end $$;
 
 -- ── 2. Share links ─────────────────────────────────────────────────────────
 create table if not exists public.recipe_shares (
@@ -48,3 +67,5 @@ alter table public.recipe_shares enable row level security;
 -- No policies on purpose: only the service role (which bypasses RLS) can read
 -- or write. Belt and braces in case default privileges grant table access:
 revoke all on public.recipe_shares from anon, authenticated;
+
+commit;

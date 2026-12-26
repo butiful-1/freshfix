@@ -49,6 +49,25 @@ async function setup({ apply009 = true } = {}) {
   await db.query(`insert into public.saved_recipes (id, user_id, title, recipe_data, is_shared) values ($1, $3, 'Shared', '{"originalRecipe":"private"}', true), ($2, $3, 'Private', '{}', false)`, [SHARED, PRIVATE, OWNER])
 }
 
+describe('009 self-check', () => {
+  it('stops and changes nothing if an unexpected read policy exists (e.g. added by hand)', async () => {
+    await setup({ apply009: false })
+    await db.exec(`create policy "dashboard_public" on public.saved_recipes for select using (true)`)
+    await expect(db.exec(`begin; ${sql('009_recipe_sharing.sql')}; commit;`)).rejects.toThrow(/dashboard_public/)
+    await db.exec('rollback')
+    // Rolled back as a whole: the old policy is still there and no table was created.
+    expect((await db.query(`select count(*)::int n from pg_policies where tablename = 'saved_recipes' and policyname = 'public_read_shared'`)).rows[0].n).toBe(1)
+    expect((await db.query(`select to_regclass('public.recipe_shares') r`)).rows[0].r).toBeNull()
+  })
+
+  it('stops if owners would lose access', async () => {
+    await setup({ apply009: false })
+    await db.exec(`drop policy "owner_all" on public.saved_recipes`)
+    await expect(db.exec(`begin; ${sql('009_recipe_sharing.sql')}; commit;`)).rejects.toThrow(/owner_all/)
+    await db.exec('rollback')
+  })
+})
+
 describe('before 009 (the exposure this fixes)', () => {
   it('anyone could list every shared recipe with the public key, owner id and all', async () => {
     await setup({ apply009: false })
