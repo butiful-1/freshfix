@@ -1,4 +1,11 @@
-# Old2New iOS 1.1.0 (build 14) — consolidated release (prepared 2026-12-27)
+# Old2New iOS 1.1.0 — consolidated release (prepared 2026-12-27)
+
+> **Final status 2026-12-27:**
+> - **App Store:** 1.1.0 **build 15** submitted 16:28 MST, WAITING_FOR_REVIEW, release after approval (submission d1d84e1c…).
+> - **Website:** deployed via PR #13 (fda816f). The build-15 plural fix (commit "singular/plural for sheets…") is on this branch, not yet on the website.
+> - **Account migration:** done.
+> - **Tests:** all physical-iPhone tests passed (see the Obsidian note "Old2New iOS 1.1.0 Release").
+> - **Build 14:** uploaded, never submitted.
 
 Branch `ios-release-1.1.0` (pushed, not merged). Based on production `b397fbf` plus the iOS
 1.0.1/1.0.2 release branches, which had never been merged back to master. Nothing here is in
