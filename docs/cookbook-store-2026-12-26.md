@@ -105,8 +105,15 @@ The Diabetic-Friendly compressed copy was re-saved with macOS PDFKit:
 2. In Stripe (live), add a webhook destination `https://old2new.app/api/cookbooks/webhook` for
    `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Put its signing
    secret in Vercel Production as `COOKBOOK_STRIPE_WEBHOOK_SECRET`.
-3. Add `COOKBOOK_LINK_SECRET` (new random value) and `COOKBOOK_STRIPE_TAX=on` in Production.
-   Production uses the existing live `STRIPE_SECRET_KEY` (same Stripe account).
+3. Add `COOKBOOK_LINK_SECRET` (new random value, done 2026-12-26) and `COOKBOOK_STRIPE_TAX=on` in
+   Production. Production gets its own least-privilege key, `COOKBOOK_STRIPE_SECRET_KEY` (a live
+   restricted key `rk_live_`, pasted by Kim). It must not fall back to the app's `STRIPE_SECRET_KEY`.
+   - Permissions: **Checkout Sessions = Write** (covers create and retrieve). Everything else is None.
+     The cookbook code calls only `checkout.sessions.create` and `checkout.sessions.retrieve`;
+     the webhook signature check is local.
+   - Stripe's docs don't say whether inline `price_data`/`product_data`, `automatic_tax` or Checkout
+     customer creation need more permissions. Prove this first with a sandbox `rk_test_` key on the
+     preview, then give the live key exactly the permissions shown to work.
 4. Add live tax registrations in Stripe for the states where Kim is registered (Kim or her
    accountant decides). Without registrations, Stripe charges $0 tax and no Stripe Tax fee.
 5. Kim makes one real $12.99 purchase, which can be refunded.
@@ -114,6 +121,23 @@ The Diabetic-Friendly compressed copy was re-saved with macOS PDFKit:
    the redirects live.
 7. Delete test rows (`livemode = false`) from `cookbook_orders`.
 8. Kim downloads anything else she wants from Shopify, then deactivates only the cookbook store.
+
+## Production configuration (2026-12-27, Kim approved launch)
+- **Vercel Production** (Secret, Production only):
+  - `COOKBOOK_STRIPE_SECRET_KEY`: live restricted key "Old2New Cookbook Store — Production", Checkout Sessions = Write only, pasted by Kim
+  - `COOKBOOK_STRIPE_WEBHOOK_SECRET`: pasted by Kim
+  - `COOKBOOK_LINK_SECRET`
+  - `COOKBOOK_STRIPE_TAX=on`
+  - The app's `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and price IDs are untouched.
+- **Least privilege:** proven on the preview first with a sandbox `rk_test_` key that had only Checkout Sessions = Write. All 5 checkouts with tax worked, and confirm worked.
+- **Stripe live webhook:** `we_1UrH4v…` "Old2New Cookbook Store" → `https://old2new.app/api/cookbooks/webhook`, for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+  - The Hook Line & Zinger and FreshFix (app) destinations are untouched.
+  - The app webhook ignores one-time sessions (`api/webhook.js:74`).
+- **Stripe Tax:** Arizona registration added by Kim (Standard, state-administered, started 2026-12-27 13:27 UTC). Stripe's "Needs attention" clears once a cookbook checkout calculates tax.
+  - **Account identity:** the account's legal name is "Kimberly Wallace" (individual), and it was left unchanged at Kim's request. Kim confirmed which license applies.
+  - **Dashboard-created items:** "Use automatic tax" for Dashboard-created items is on (left as is). It affects only invoices, links and subscriptions created by hand in the Dashboard.
+  - **Other code:** no app, HLZ, SP, SCP or x402 code uses automatic tax, so existing subscriptions are unaffected.
+- **Rollback point:** production deployment `old2new-o5ky2av47` (commit `87da34e`). Promote it back in Vercel if needed. The cookbook env vars are harmless to the old code.
 
 ## Notes and concerns
 - The Stripe account is shared with Hook Line & Zinger. Its public name shows "Kimberly Wallace" on
