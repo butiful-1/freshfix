@@ -6,7 +6,7 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { isNativeApp, NATIVE_AUTH_SCHEME, closeNativeBrowser } from './authRedirect'
 import { signOutToastMessage, ACCOUNT_DELETED_MESSAGE } from './signOutToast'
 import { signOutFast } from './signOut'
-import { decideAuthAction, isPublicPath } from './authState'
+import { decideAuthAction, isPublicPath, postSignInNavigation, AUTH_SCREENS } from './authState'
 import { checkSavedSession, createSerialQueue, hasStoredSession, PROFILE_WAIT_MS } from './sessionCheck'
 import { isIOSNative } from './platform'
 import * as iap from './iap/store'
@@ -126,6 +126,10 @@ export default function App() {
   // True while the startup session check is running: it owns the first routing
   // decision, so the auth listener must not navigate underneath it.
   const startupCheckRef = useRef(false)
+  // Mirrors `screen` for the auth listeners below, which are registered once
+  // and would otherwise only ever see the first render's value.
+  const screenRef = useRef(screen)
+  screenRef.current = screen
   const abortControllerRef = useRef(null)
   const tryAgainTimerRef = useRef(null)
   const transformGenerationRef = useRef(0)
@@ -439,6 +443,18 @@ export default function App() {
     }
   }
 
+  // ── Navigate after a sign-in event ────────────
+  // `onAuthScreen` = the Sign In / Create Account screen was showing when the
+  // session arrived. In that case the user always enters the app, even when the
+  // URL is still a public path left over from a public page or the homepage
+  // recipe quick view. See postSignInNavigation() in src/authState.js.
+  const enterAppAfterSignIn = (onAuthScreen) => {
+    const nav = postSignInNavigation({ pathname: window.location.pathname, onAuthScreen })
+    if (nav === 'stay') return
+    if (nav === 'enter-app-reset-url') window.history.replaceState({}, '', '/')
+    goToApp()
+  }
+
   // ── Auth initialization ───────────────────────
   useEffect(() => {
     runSessionCheck()
@@ -451,13 +467,12 @@ export default function App() {
       try {
         const { data: { session } } = await supabase.auth.getSession()
         if (session?.user) {
+          const onAuthScreen = AUTH_SCREENS.has(screenRef.current)
           setUser(session.user)
           await loadProfile(session.user.id, session.user)
           loadSavedRecipes(session.user.id)
           appInitializedRef.current = true
-          if (!isPublicPath(window.location.pathname)) {
-            goToApp()
-          }
+          enterAppAfterSignIn(onAuthScreen || AUTH_SCREENS.has(screenRef.current))
         }
       } catch (err) {
         console.error('[Old2New] Cross-tab auth sync error:', err.message)
@@ -485,9 +500,11 @@ export default function App() {
             // flight, or cold-start restore not finished) is 'ignore', NOT a
             // sign-out. Only a real SIGNED_OUT clears state and navigates. See
             // src/authState.js.
+            const onAuthScreen = AUTH_SCREENS.has(screenRef.current)
             const action = decideAuthAction(event, session, {
               inCallback,
               appInitialized: appInitializedRef.current,
+              onAuthScreen,
             })
             switch (action.type) {
               case 'recovery':
@@ -515,7 +532,10 @@ export default function App() {
                 await loadProfile(session.user.id, session.user)
                 if (duringStartupCheck) break
                 loadSavedRecipes(session.user.id)
-                if (!isPublicPath(window.location.pathname)) goToApp()
+                // Signing in from the Sign In / Create Account screen always
+                // enters the app; the public-path guard only protects a
+                // signed-in visitor who is reading a public page.
+                enterAppAfterSignIn(onAuthScreen || AUTH_SCREENS.has(screenRef.current))
                 appInitializedRef.current = true
                 // A sign-in that lands while the startup check is still waiting
                 // (or showing Retry) settles it: the user is confirmed signed in.

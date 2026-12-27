@@ -2,7 +2,7 @@
 // prerendered marketing pages and the ~300 MB of blog hero images. The app
 // serves those routes from the SPA and loads blog images from production
 // (see assetUrl in src/apiBase.js). Run via `npm run ios:sync`.
-import { cpSync, rmSync, readdirSync, existsSync } from 'node:fs'
+import { cpSync, rmSync, readdirSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SRC = 'dist', OUT = 'dist-ios'
@@ -27,5 +27,13 @@ cpSync(SRC, OUT, {
     return true
   },
 })
+// Guard: a bundle built without the Supabase env vars (they live in the gitignored .env) falls back to
+// a placeholder host and nobody can sign in ("Load failed"). Fail the sync instead of shipping that.
+const assetsDir = join(OUT, 'assets')
+const bundle = readdirSync(assetsDir).filter(f => /^index-.*\.js$/.test(f)).map(f => readFileSync(join(assetsDir, f), 'utf8')).join('\n')
+if (bundle.includes('placeholder.supabase.co') || !bundle.includes('.supabase.co')) {
+  console.error('[sync-ios] ABORT: the bundle was built without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY (missing .env?). Sign-in would fail.')
+  process.exit(1)
+}
 const kept = readdirSync(join(OUT, 'images')).length
 console.log(`[sync-ios] wrote ${OUT}/ (images kept: ${kept})`)
