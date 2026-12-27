@@ -161,6 +161,11 @@ describe('ingredients that do not scale in a straight line', () => {
     expect(fixPlural('egg white', 2)).toBe('egg whites')
     expect(fixPlural('white onion', 2)).toBe('white onions') // the adjective is left alone, the noun changes
     expect(fixPlural('dientes de ajo', 1)).toBe('diente de ajo')
+    // Found on the iPhone test (2026-12-27): "2 sheets" phyllo at 1 serving read "1 sheets".
+    expect(amt('2 sheets', 'whole wheat phyllo dough', 0.5)).toBe('1 sheet')
+    expect(amt('1 sheet', 'phyllo dough', 3)).toBe('3 sheets')
+    expect(amt('2 láminas', 'pasta para lasaña', 0.5)).toBe('1 lámina')
+    expect(scaleIngredient({ amount: '2', item: 'medium bell peppers, diced' }, 0.5).item).toBe('medium bell pepper, diced')
   })
 })
 
