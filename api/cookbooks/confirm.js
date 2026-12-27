@@ -9,7 +9,7 @@ import { applyCors } from '../_lib/usage.js'
 import { rateLimit, clientIp } from '../_lib/rateLimit.js'
 import {
   cookbookStripeKey, linkSecret, verifySession, recordStripeOrder, sendPurchaseEmailOnce,
-  libraryFor, resendMailer, returnBase,
+  libraryFor, resendMailer, baseFor,
 } from '../_lib/cookbookStore.js'
 
 export const config = { maxDuration: 15 }
@@ -49,7 +49,7 @@ export function makeHandler({ stripeFor = (key) => new Stripe(key), adminFor = d
       const mailer = mailerFor()
       let emailed = false
       if (mailer) {
-        try { emailed = (await sendPurchaseEmailOnce(admin, mailer, order, token, returnBase(req.headers.origin, env))).sent || !!order.email_sent_at }
+        try { emailed = (await sendPurchaseEmailOnce(admin, mailer, order, token, baseFor(req, env))).sent || !!order.email_sent_at }
         catch (err) { console.error('[cookbooks] purchase email failed:', err.message) }
       }
       return res.json({ status: 'paid', token, books: libraryFor(order), email: order.email, emailed })

@@ -211,6 +211,23 @@ describe('GET /api/cookbooks/confirm', () => {
     expect(JSON.stringify(row)).not.toContain(r1.body.token)
     expect([...admin.touched]).toEqual(['cookbook_orders'])   // no profiles / plans / usage
   })
+  it('email link uses the site the buyer is on, even without an Origin header (regression: preview emails linked to old2new.app)', async () => {
+    const PREVIEW = 'old2new-app-git-feature-cookbook-store-store-front-signal.vercel.app'
+    const env = { ...ENV, VERCEL_BRANCH_URL: PREVIEW }
+    const s = paidSession(); const admin = fakeDb()
+    // Same-origin GET from the thank-you page: browsers send Host but no Origin.
+    await confirmHandler({ stripeFor: () => fakeStripe({ [s.id]: s }), adminFor: () => admin, mailerFor: mailer, env })(
+      req({ query: { session_id: s.id }, headers: { host: PREVIEW, 'x-forwarded-for': '10.9.9.9' } }), mockRes())
+    expect(mails[0].text).toContain(`https://${PREVIEW}/cookbooks/download?t=`)
+    expect(mails[0].text).not.toContain('https://old2new.app/cookbooks/download')
+  })
+  it('an unknown Host can never redirect email links away from old2new.app', async () => {
+    const s = paidSession(); const admin = fakeDb()
+    await confirmHandler({ stripeFor: () => fakeStripe({ [s.id]: s }), adminFor: () => admin, mailerFor: mailer, env: ENV })(
+      req({ query: { session_id: s.id }, headers: { host: 'evil.example', 'x-forwarded-host': 'evil.example', 'x-forwarded-for': '10.9.9.8' } }), mockRes())
+    expect(mails[0].text).toContain('https://old2new.app/cookbooks/download?t=')
+    expect(mails[0].text).not.toContain('evil.example')
+  })
   it('says "pending" for an unpaid session and records nothing', async () => {
     const s = paidSession({ payment_status: 'unpaid' }); const admin = fakeDb()
     const res = mockRes()

@@ -5,7 +5,7 @@ import { Resend } from 'resend'
 import { createClient } from '@supabase/supabase-js'
 import { applyCors } from '../_lib/usage.js'
 import { rateLimit, clientIp } from '../_lib/rateLimit.js'
-import { linkSecret, normEmail, isEmail, sendRecovery, resendMailer, returnBase } from '../_lib/cookbookStore.js'
+import { linkSecret, normEmail, isEmail, sendRecovery, resendMailer, baseFor } from '../_lib/cookbookStore.js'
 
 export const config = { maxDuration: 10 }
 
@@ -28,7 +28,7 @@ export function makeHandler({ adminFor = defaultAdmin, mailerFor = defaultMailer
     const mailer = mailerFor()
     if (!secret || !mailer) { console.error('[cookbooks] recovery not configured'); return res.status(503).json({ error: 'This is not available right now. Please email admin@old2new.app.' }) }
     try {
-      await sendRecovery(adminFor(), mailer, secret, email, returnBase(req.headers.origin, env))
+      await sendRecovery(adminFor(), mailer, secret, email, baseFor(req, env))
     } catch (err) {
       console.error('[cookbooks] recovery failed:', err.message)
       return res.status(500).json({ error: 'Something went wrong. Please try again or email admin@old2new.app.' })

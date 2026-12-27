@@ -45,6 +45,17 @@ export function returnBase(origin, env = process.env) {
   return SITE
 }
 
+// The site the buyer is on. Browsers send no Origin header on same-origin GET
+// requests (the thank-you page's confirm call), so fall back to the host the
+// request was made to. Either way returnBase() only accepts known addresses.
+export function requestOrigin(req) {
+  if (req?.headers?.origin) return req.headers.origin
+  const host = String(req?.headers?.['x-forwarded-host'] || req?.headers?.host || '').split(',')[0].trim()
+  if (!host) return undefined
+  return `${host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https'}://${host}`
+}
+export const baseFor = (req, env = process.env) => returnBase(requestOrigin(req), env)
+
 // ── Tokens ───────────────────────────────────────────────────────────────────
 export function orderToken(secret, orderId, version = 1) {
   return createHmac('sha256', secret).update(`${orderId}:${version}`).digest('base64url')
