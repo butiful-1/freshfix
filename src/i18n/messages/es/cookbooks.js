@@ -47,4 +47,11 @@ export default {
   "cookbooks.find.submit": "Enviarme los enlaces",
   "cookbooks.find.sending": "Enviando…",
   "cookbooks.find.help": "¿No llegó el correo? Revisa la carpeta de spam o escribe a admin@old2new.app.",
+  "cookbooks.find.sent": "Si ese correo tiene compras de recetarios, acabamos de enviarle los enlaces de descarga. Revisa tu bandeja de entrada (y la carpeta de spam) en un minuto.",
+  "cookbooks.find.invalidEmail": "Escribe un correo electrónico válido.",
+  "cookbooks.err.tooMany": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+  "cookbooks.err.unavailable": "Esto no está disponible en este momento. Inténtalo de nuevo pronto o escribe a admin@old2new.app.",
+  "cookbooks.err.notInOrder": "Ese recetario no forma parte de este pedido.",
+  "cookbooks.err.limit": "Este enlace alcanzó su límite de descargas. Escribe a admin@old2new.app y te ayudamos enseguida.",
+  "cookbooks.err.generic": "Algo salió mal. Inténtalo de nuevo.",
 }

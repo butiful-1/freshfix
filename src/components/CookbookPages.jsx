@@ -95,7 +95,7 @@ export function BuyButton({ book, testId = 'cookbook-buy' }) {
     try {
       const r = await startCheckout(book.slug, lang)
       if (r.ok && r.body.url) { window.location.assign(r.body.url); return }
-      setError(r.body.error || t('cookbooks.book.error'))
+      setError(r.status === 429 ? t('cookbooks.err.tooMany') : r.status === 503 ? t('cookbooks.err.unavailable') : t('cookbooks.book.error'))
     } catch { setError(t('cookbooks.book.error')) }
     setBusy(false)
   }
@@ -167,6 +167,14 @@ export function CookbookPage({ slug, onSignUp, onLogin }) {
 }
 
 // ── Download list (shared by thank-you and /cookbooks/download) ─────────────
+// Messages come from the page's language, not the server's (English) text.
+export function downloadError(status, t) {
+  if (status === 404) return t('cookbooks.err.notInOrder')
+  if (status === 429) return t('cookbooks.err.limit')
+  if (status === 503) return t('cookbooks.err.unavailable')
+  return t('cookbooks.err.generic')
+}
+
 function DownloadList({ token, books }) {
   const { t } = useI18n()
   const [busy, setBusy] = useState('')
@@ -176,7 +184,7 @@ function DownloadList({ token, books }) {
     try {
       const r = await requestDownload(token, slug)
       if (r.ok && r.body.url) window.location.assign(r.body.url)
-      else setError(r.body.error || t('cookbooks.download.invalid'))
+      else setError(downloadError(r.status, t))
     } catch { setError(t('cookbooks.download.invalid')) }
     setBusy('')
   }
@@ -197,25 +205,33 @@ function DownloadList({ token, books }) {
 }
 
 // ── /cookbooks/thank-you?session_id= ────────────────────────────────────────
-export function CookbookThankYou({ onSignUp, onLogin }) {
+// What the thank-you page shows for a /api/cookbooks/confirm answer.
+// (The server's own "status: paid" must never overwrite the page status.)
+export function thanksStateFrom(r, tries = 0) {
+  if (r.status === 202 && tries < 10) return { status: 'pending' }
+  if (r.ok && r.body?.status === 'paid' && r.body.token && Array.isArray(r.body.books)) {
+    return { ...r.body, status: 'ready' }
+  }
+  return { status: 'error' }
+}
+
+export function CookbookThankYou({ onSignUp, onLogin, initialState }) {
   const { t } = useI18n()
   useDocumentHead(NO_HEAD)
-  const [state, setState] = useState({ status: 'checking' })
+  const [state, setState] = useState(initialState || { status: 'checking' })
   useEffect(() => {
+    if (initialState) return
     const id = new URLSearchParams(window.location.search).get('session_id') || ''
     let tries = 0, stop = false
     const run = async () => {
       try {
         const r = await confirmOrder(id)
         if (stop) return
-        if (r.status === 202 && tries++ < 10) { setState({ status: 'pending' }); setTimeout(run, 3000); return }
-        if (r.ok && r.body.status === 'paid') {
-          setState({ status: 'ready', ...r.body })
-          // Keep the reusable download link in the address bar, not the Stripe id.
-          try { window.history.replaceState(null, '', `/cookbooks/download?t=${r.body.token}`) } catch {}
-          return
-        }
-        setState({ status: 'error' })
+        const next = thanksStateFrom(r, tries++)
+        setState(next)
+        if (next.status === 'pending') { setTimeout(run, 3000); return }
+        // Keep the reusable download link in the address bar, not the Stripe id.
+        if (next.status === 'ready') { try { window.history.replaceState(null, '', `/cookbooks/download?t=${next.token}`) } catch {} }
       } catch { if (!stop) setState({ status: 'error' }) }
     }
     run()
@@ -288,8 +304,9 @@ export function CookbookFind({ onSignUp, onLogin }) {
     setBusy(true); setMsg(null)
     try {
       const r = await recoverDownloads(email)
-      setMsg({ ok: r.ok, text: r.body.message || r.body.error })
-    } catch { setMsg({ ok: false, text: 'Something went wrong. Please try again.' }) }
+      setMsg(r.ok ? { ok: true, text: t('cookbooks.find.sent') }
+        : { ok: false, text: r.status === 400 ? t('cookbooks.find.invalidEmail') : r.status === 429 ? t('cookbooks.err.tooMany') : r.status === 503 ? t('cookbooks.err.unavailable') : t('cookbooks.err.generic') })
+    } catch { setMsg({ ok: false, text: t('cookbooks.err.generic') }) }
     setBusy(false)
   }
   return (

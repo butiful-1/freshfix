@@ -47,4 +47,11 @@ export default {
   "cookbooks.find.submit": "Email my download links",
   "cookbooks.find.sending": "Sending…",
   "cookbooks.find.help": "Didn't get an email? Check your spam folder or write to admin@old2new.app.",
+  "cookbooks.find.sent": "If that email address has cookbook purchases, we just sent the download links to it. Check your inbox (and spam folder) in a minute.",
+  "cookbooks.find.invalidEmail": "Please enter a valid email address.",
+  "cookbooks.err.tooMany": "Too many requests. Please wait a minute and try again.",
+  "cookbooks.err.unavailable": "This isn't available right now. Please try again shortly or email admin@old2new.app.",
+  "cookbooks.err.notInOrder": "That cookbook is not part of this order.",
+  "cookbooks.err.limit": "This link has reached its download limit. Please email admin@old2new.app and we'll help right away.",
+  "cookbooks.err.generic": "Something went wrong. Please try again.",
 }
