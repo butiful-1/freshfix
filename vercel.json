@@ -6,6 +6,42 @@
       "source": "/blog/high-protein-comfort-foods",
       "destination": "/blog/how-to-eat-healthier-without-giving-up-comfort-food",
       "permanent": true
+    },
+    {
+      "source": "/products/comfort-food-made-new-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/comfort-food-made-new",
+      "permanent": true
+    },
+    {
+      "source": "/products/high-protein-made-simple-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/high-protein-made-simple",
+      "permanent": true
+    },
+    {
+      "source": "/products/diabetic-friendly-favorites-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/diabetic-friendly-favorites",
+      "permanent": true
+    },
+    {
+      "source": "/products/glp-1-friendly-favorites-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/glp-1-friendly-favorites",
+      "permanent": true
+    },
+    {
+      "source": "/products/mediterranean-made-easy-50-recipe-digital-cookbook",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks/mediterranean-made-easy",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks",
+      "permanent": true
     }
   ],
   "rewrites": [

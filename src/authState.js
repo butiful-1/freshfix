@@ -34,7 +34,9 @@ export function isPublicPath(pathname = '') {
     pathname.startsWith('/blog/') ||
     pathname === '/about' ||
     pathname === '/contact' ||
-    pathname === '/references'
+    pathname === '/references' ||
+    pathname === '/cookbooks' ||
+    pathname.startsWith('/cookbooks/')
   )
 }
 

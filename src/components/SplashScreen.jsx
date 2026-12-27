@@ -334,6 +334,11 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
                 >{t('landing.nav.recipes')}</a>
+                <a href="/cookbooks"
+                  style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
+                  onMouseEnter={e => e.currentTarget.style.color = T}
+                  onMouseLeave={e => e.currentTarget.style.color = TM}
+                >{t('cookbooks.nav')}</a>
                 <a href="/blog"
                   style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
@@ -399,6 +404,9 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 <a href="/recipes"
                   style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('landing.nav.recipes')}</a>
+                <a href="/cookbooks"
+                  style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
+                >{t('cookbooks.nav')}</a>
                 <a href="/blog"
                   style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('landing.nav.blog')}</a>
@@ -808,6 +816,11 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
                 >{t('landing.nav.recipes')}</a>
+                <a href="/cookbooks"
+                  style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
+                  onMouseEnter={e => e.target.style.color = G}
+                  onMouseLeave={e => e.target.style.color = '#2B2B2B'}
+                >{t('cookbooks.nav')}</a>
                 <a href="/blog"
                   style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}

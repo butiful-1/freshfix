@@ -239,3 +239,48 @@ export function contactPageJsonLd() {
     },
   }
 }
+
+// ── Website cookbook store (/cookbooks) ─────────────────────────────────────
+export const COOKBOOKS_META = {
+  title: 'Old2New Cookbooks | Healthy Digital Cookbooks',
+  description: 'Healthy digital cookbooks from Old2New: Comfort Food, High Protein, Diabetic-Friendly, GLP-1 Friendly and Mediterranean. 50 recipes each, instant PDF download, no subscription.',
+  canonical: absUrl('/cookbooks'),
+  image: absUrl('/cookbooks/comfort-food-made-new/cover.jpg'),
+}
+
+export function cookbookMeta(book) {
+  return {
+    title: `${book.title} | 50-Recipe Digital Cookbook | Old2New`,
+    description: `${book.description[0]} Instant PDF download, $${(book.priceCents / 100).toFixed(2)}.`.slice(0, 300),
+    canonical: absUrl(`/cookbooks/${book.slug}`),
+    image: absUrl(`/cookbooks/${book.slug}/cover.jpg`),
+  }
+}
+
+export function cookbookProductJsonLd(book) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: book.title,
+    description: book.description.join(' '),
+    image: [absUrl(`/cookbooks/${book.slug}/cover.jpg`)],
+    brand: { '@type': 'Brand', name: 'Old2New' },
+    category: 'Digital cookbook (PDF)',
+    url: absUrl(`/cookbooks/${book.slug}`),
+    offers: {
+      '@type': 'Offer',
+      price: (book.priceCents / 100).toFixed(2),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: absUrl(`/cookbooks/${book.slug}`),
+    },
+  }
+}
+
+export function cookbooksItemListJsonLd(books) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: books.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(`/cookbooks/${b.slug}`), name: b.title })),
+  }
+}

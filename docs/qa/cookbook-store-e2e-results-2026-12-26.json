@@ -1,0 +1,407 @@
+{
+ "at": "2026-12-27T00:47:37.102Z",
+ "passed": 80,
+ "total": 80,
+ "results": [
+  {
+   "name": "comfort-food-made-new: checkout created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: checkout price is $12.99 (browser's \"price: 1\" ignored)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: Stripe Tax on, e-book tax code, tax added on top",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: paid with test card → back to thank-you page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: payment verified with Stripe's copy, order recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: sales tax AZ = $1.12, total $14.11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: checkout created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: checkout price is $12.99 (browser's \"price: 1\" ignored)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: Stripe Tax on, e-book tax code, tax added on top",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: paid with test card → back to thank-you page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: payment verified with Stripe's copy, order recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: sales tax NY = $0.00, total $12.99",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: checkout created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: checkout price is $12.99 (browser's \"price: 1\" ignored)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: Stripe Tax on, e-book tax code, tax added on top",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: paid with test card → back to thank-you page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: payment verified with Stripe's copy, order recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: sales tax AZ = $1.12, total $14.11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: checkout created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: checkout price is $12.99 (browser's \"price: 1\" ignored)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: Stripe Tax on, e-book tax code, tax added on top",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: paid with test card → back to thank-you page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: payment verified with Stripe's copy, order recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: sales tax NY = $0.00, total $12.99",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: checkout created",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: checkout price is $12.99 (browser's \"price: 1\" ignored)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: Stripe Tax on, e-book tax code, tax added on top",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: paid with test card → back to thank-you page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: payment verified with Stripe's copy, order recorded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: sales tax AZ = $1.12, total $14.11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: download page lists the book",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "comfort-food-made-new: downloaded PDF identical to backup (14.3 MB, SHA-256 match)",
+   "ok": true,
+   "detail": "5fdc393a3942"
+  },
+  {
+   "name": "comfort-food-made-new: friendly file name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: download page lists the book",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: downloaded PDF identical to backup (22.5 MB, SHA-256 match)",
+   "ok": true,
+   "detail": "0cc3384d24dd"
+  },
+  {
+   "name": "high-protein-made-simple: friendly file name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: download page lists the book",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: downloaded PDF identical to backup (10.7 MB, SHA-256 match)",
+   "ok": true,
+   "detail": "35c5c2cde657"
+  },
+  {
+   "name": "diabetic-friendly-favorites: friendly file name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: download page lists the book",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: downloaded PDF identical to backup (11.9 MB, SHA-256 match)",
+   "ok": true,
+   "detail": "c2ea428c7094"
+  },
+  {
+   "name": "glp-1-friendly-favorites: friendly file name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: download page lists the book",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: downloaded PDF identical to backup (14.6 MB, SHA-256 match)",
+   "ok": true,
+   "detail": "bd941df404f4"
+  },
+  {
+   "name": "mediterranean-made-easy: friendly file name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one confirmation email per order (5 orders → 5 emails)",
+   "ok": true,
+   "detail": "5 emails, 5 orders"
+  },
+  {
+   "name": "comfort-food-made-new: email to buyer from cookbooks@old2new.app with that order's download link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "high-protein-made-simple: email to buyer from cookbooks@old2new.app with that order's download link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "diabetic-friendly-favorites: email to buyer from cookbooks@old2new.app with that order's download link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "glp-1-friendly-favorites: email to buyer from cookbooks@old2new.app with that order's download link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mediterranean-made-easy: email to buyer from cookbooks@old2new.app with that order's download link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "emails stored lower-case (Repeat.Buyer@Example.com → repeat.buyer@example.com)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "download tokens are never stored (only their hashes)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "only the cookbook_orders table was touched (no profiles, plans, usage)",
+   "ok": true,
+   "detail": "cookbook_orders"
+  },
+  {
+   "name": "refreshing the thank-you page reuses the same order and link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every Stripe webhook replayed → accepted, nothing duplicated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after replays: still 5 orders and 5 emails",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a paid checkout cannot be paid a second time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forged (unsigned) webhook rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "declined card: payment refused, buyer stays on checkout, no order, no download",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "insufficient funds: payment refused, buyer stays on checkout, no order, no download",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "canceled checkout returns to the cookbook page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "canceled checkout gives no order and no download",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "failed/canceled attempts created no orders and sent no emails",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fresh signed link works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "signed link refused after 10 minutes",
+   "ok": true,
+   "detail": "{\"error\":\"InvalidJWT\",\"message\":\"exp claim timestamp check f"
+  },
+  {
+   "name": "the buyer's download link simply issues a new 10-minute link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tampered download link refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "made-up download link refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a buyer cannot download a book they did not buy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "signed link with a forged signature refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "public bucket address refused (bucket is private)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "made-up checkout id gets nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "malformed checkout id rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "unknown book cannot be bought",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recovery: same answer for buyers and strangers (reveals nothing)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recovery: exactly one email, only to the buyer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recovery: emailed link opens that buyer's cookbook",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recovery: invalid email rejected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recovery: repeated requests for one address are limited",
+   "ok": true,
+   "detail": "200,200,200,429"
+  }
+ ]
+}

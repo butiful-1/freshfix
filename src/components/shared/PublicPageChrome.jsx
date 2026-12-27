@@ -18,7 +18,7 @@ export function PublicHeader({ onSignUp, onLogin }) {
       position: 'sticky', top: 0, zIndex: 100, background: 'white',
       borderBottom: '1px solid #EDE8E1', boxShadow: '0 1px 16px rgba(0,0,0,0.05)',
     }}>
-      <div style={{
+      <div className="pub-nav-inner" style={{
         maxWidth: 1320, margin: '0 auto', padding: '0 40px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 68,
       }}>
@@ -29,10 +29,13 @@ export function PublicHeader({ onSignUp, onLogin }) {
           </span>
         </a>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div className="pub-nav-right" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <LanguageSwitcher compact label={false} testId="language-switcher-public" style={{ width: 190, marginRight: 8 }} />
           <a href="/recipes" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('publicpages.chrome.recipes')}
+          </a>
+          <a href="/cookbooks" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
+            {t('cookbooks.nav')}
           </a>
           <a href="/blog" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('publicpages.chrome.blog')}
@@ -59,6 +62,7 @@ export function PublicFooter() {
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '40px 40px 32px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, marginBottom: 20 }}>
           <a href="/recipes" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.recipes')}</a>
+          <a href="/cookbooks" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('cookbooks.nav')}</a>
           <a href="/blog" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.blog')}</a>
           <a href="/about" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.about')}</a>
           <a href="/#how-it-works" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.how')}</a>
