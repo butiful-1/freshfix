@@ -2,7 +2,8 @@
 // Every old2newcookbook.com URL found on 2026-12-26 in Blotato DM buttons,
 // scheduled posts and Old2New marketing files must land on a live page.
 // Matching follows Vercel's rules: first matching redirect wins, `has.host`
-// is a full-match regex, `/:path*` matches any path including "/".
+// is a full-match regex, and `/:path*` needs at least one path segment: on the
+// live site (2026-12-27) it did NOT match the bare "/", so "/" needs its own rule.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -13,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { redirects } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'))
 
 function sourceRegex(src) {
-  if (src.endsWith('/:path*')) return new RegExp(`^${src.slice(0, -7).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(/.*)?$`)
+  if (src.endsWith('/:path*')) return new RegExp(`^${src.slice(0, -7).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/.+$`)
   return new RegExp(`^${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?$`)
 }
 function resolve(host, path) {
@@ -21,7 +22,7 @@ function resolve(host, path) {
     const hostRule = (r.has || []).find(h => h.type === 'host')
     if (hostRule && !new RegExp(`^(?:${hostRule.value})$`).test(host)) continue
     if (!hostRule && host !== 'old2new.app') continue
-    if (sourceRegex(r.source).test(path) || (r.source === '/:path*')) return r
+    if (sourceRegex(r.source).test(path)) return r
   }
   return null
 }

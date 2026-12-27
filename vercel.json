@@ -38,6 +38,12 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
+      "destination": "https://old2new.app/cookbooks",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "(www\\.)?old2newcookbook\\.com" }],
       "destination": "https://old2new.app/cookbooks",
