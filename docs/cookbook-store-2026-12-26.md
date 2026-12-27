@@ -85,6 +85,16 @@ The Diabetic-Friendly compressed copy was re-saved with macOS PDFKit:
   - signing is refused
   - `cookbook_orders` gives 42501
 
+## Kim's manual sandbox purchase (2026-12-26)
+- Mediterranean Made Easy bought with test card 4242: all 110 pages downloaded and the email arrived.
+- Found: the email's "Download your cookbook" button opened the live app. On the thank-you page the
+  browser sends no Origin header (same-origin GET), so the link fell back to `https://old2new.app`,
+  which doesn't have the store yet. Fixed in `2dcb49f`: links now use the host the buyer is on,
+  still restricted to old2new.app or this preview. Regression tests added (598 tests pass).
+- Resent the purchase email from the fixed preview, and sent a Find My Cookbooks recovery email to
+  the same address. Both should link to the preview.
+- In production both paths link to `https://old2new.app`, which is correct there.
+
 ## Still needs Kim
 1. One manual sandbox purchase on the preview (Arizona address), to check tax, the thank-you page,
    the email, the download and recovery.
