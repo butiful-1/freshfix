@@ -95,7 +95,9 @@ export default function App() {
     if (p === '/about') return 'about-page'
     if (p === '/contact') return 'contact-page'
     if (p === '/references') return 'references-page'
-    const cookbook = cookbookRoute(p)
+    // The cookbook store (one-time Stripe purchases) is website-only: never in the
+    // installed apps (App Store / Play digital-goods rules).
+    const cookbook = !isNativeApp() && cookbookRoute(p)
     if (cookbook) return cookbook.screen
     if (p === '/success') return 'success'
     if (p === '/cancel') return 'cancel'
@@ -928,7 +930,7 @@ export default function App() {
       setScreen('contact-page')
     } else if (path === '/references') {
       setScreen('references-page')
-    } else if (cookbookRoute(path)) {
+    } else if (!isNativeApp() && cookbookRoute(path)) {
       setScreen(cookbookRoute(path).screen)
     } else {
       console.log('[Old2New] OAuth Path Used: HOMEPAGE (NO CODE)')
