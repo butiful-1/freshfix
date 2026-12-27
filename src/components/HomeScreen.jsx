@@ -2,6 +2,7 @@ import SourcesLink from './shared/SourcesLink.jsx'
 import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
 import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
+import ServingsPicker from './shared/ServingsPicker.jsx'
 
 const DIETS = [
   { id: 'GLP-1 Friendly', labelKey: 'diets.glp1.label', icon: '💊' },
@@ -23,6 +24,7 @@ export default function HomeScreen({
   plan, swapUsage, onUpgrade, transformLimit,
   dietaryPreferences, onWhatSoundsGood, isTWA, showUpgrade,
   healthGoal, onHealthGoalChange, onViewReferences,
+  servings, onServingsChange,
 }) {
   // Upgrade controls: web always; iOS native via Apple IAP (showUpgrade);
   // Android TWA never (no Play Billing).
@@ -128,6 +130,11 @@ export default function HomeScreen({
               {activePrefCount === 1 ? t('home.restrictionsOne', { count: activePrefCount }) : t('home.restrictionsMany', { count: activePrefCount })}
             </span>
           </div>
+        )}
+
+        {/* How many servings? (1 / 2 / 4 / 6) — the recipe is written for this. */}
+        {onServingsChange && (
+          <ServingsPicker value={servings} onChange={onServingsChange} disabled={isLoading} />
         )}
 
         {error && (

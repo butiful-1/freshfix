@@ -6,16 +6,22 @@ import { topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
 import { dietLabel, restrictionsNotice } from '../recipeText.js'
 import ShareActions from './shared/ShareActions.jsx'
+import ServingsPicker from './shared/ServingsPicker.jsx'
+import { baseServingsOf, currentServingsOf, canScale, scalingNotes } from '../servings.js'
 
 export default function ResultsScreen({
-  imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, shareUrl = null, onCreateShareLink, onStopSharing, onViewReferences }) {
+  imageStatus = 'idle', onRetryImage, result, onSave, onShoppingList, onStartOver, savedRecipes, shareUrl = null, onCreateShareLink, onStopSharing, onViewReferences, onChangeServings }) {
   const { t, lang } = useI18n()
   const [saved, setSaved] = useState(() => savedRecipes?.some(r => r.id === result?.id))
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const shareRef = useRef(null)
   const [activeTab, setActiveTab] = useState('recipe')
-  const [ingredients, setIngredients] = useState(() => result?.transformedRecipe?.ingredients || [])
+  // Ingredient edits are kept as "rows removed from the recipe" + "items added",
+  // so changing servings rescales the recipe's rows underneath the edits. With no
+  // edits the list is exactly the recipe's, so saving never triggers a re-sync.
+  const [removedRows, setRemovedRows] = useState(() => new Set())
+  const [addedItems, setAddedItems] = useState([])
   const [newIngredient, setNewIngredient] = useState('')
   const [ingredientsModified, setIngredientsModified] = useState(false)
   const [userNotes, setUserNotes] = useState('')
@@ -23,23 +29,40 @@ export default function ResultsScreen({
   const [imgBroken, setImgBroken] = useState(false)
   const [showReport, setShowReport] = useState(false)
 
-  // Reset image state when a new recipe loads
-  useEffect(() => { setImageReady(false); setImgBroken(false) }, [result?.id])
+  // Reset image state and ingredient edits when a different recipe loads
+  // (saving gives the recipe its saved id; the saved copy already holds the edits).
+  useEffect(() => {
+    setImageReady(false); setImgBroken(false)
+    setRemovedRows(new Set()); setAddedItems([]); setIngredientsModified(false)
+  }, [result?.id])
 
-  const removeIngredient = (index) => {
-    setIngredients(prev => prev.filter((_, i) => i !== index))
+  const recipeRows = result?.transformedRecipe?.ingredients || []
+  const rows = [
+    ...recipeRows.map((ing, i) => ({ ing, key: `r${i}`, row: i })).filter(r => !removedRows.has(r.row)),
+    ...addedItems.map((ing, j) => ({ ing, key: `a${j}`, added: j })),
+  ]
+  const ingredients = rows.map(r => r.ing)
+
+  const removeIngredient = (r) => {
+    if (r.added != null) setAddedItems(prev => prev.filter((_, j) => j !== r.added))
+    else setRemovedRows(prev => new Set(prev).add(r.row))
     setIngredientsModified(true)
   }
 
   const addIngredient = () => {
     const text = newIngredient.trim()
     if (!text) return
-    setIngredients(prev => [...prev, { item: text, amount: '' }])
+    setAddedItems(prev => [...prev, { item: text, amount: '' }])
     setNewIngredient('')
     setIngredientsModified(true)
   }
 
   if (!result) return null
+
+  const baseServings = baseServingsOf(result)
+  const servingsNow = currentServingsOf(result)
+  const scalable = !!onChangeServings && canScale(result)
+  const notes = scalingNotes(result)
 
   const { transformedRecipe, originalName, ingredientSwaps, caloriesBefore, caloriesAfter, macros, whyTheseSwaps, encouragement, diets } = result
 
@@ -238,11 +261,25 @@ export default function ResultsScreen({
             </div>
           )}
 
+          {/* Servings: rescale on the device — free, no new recipe generated. */}
+          {scalable && (
+            <div style={{ padding: '16px 16px 0' }}>
+              <ServingsPicker
+                value={servingsNow}
+                onChange={onChangeServings}
+                extraOption={baseServings}
+                title={t('servings.adjustTitle')}
+                hint={t('servings.adjustHint')}
+                testId="results-servings"
+              />
+            </div>
+          )}
+
           <div className="recipe-section">
             <p className="section-title">🛒 {t('results.ingredients')}</p>
             <div className="ingredient-list">
-              {ingredients.map((ing, i) => (
-                <div key={i} className="ingredient-item" style={{ display: 'flex', alignItems: 'flex-start' }}>
+              {rows.map((r) => { const ing = r.ing; return (
+                <div key={r.key} className="ingredient-item" style={{ display: 'flex', alignItems: 'flex-start' }}>
                   <div className="ingredient-dot" />
                   <span className="ingredient-amount">{ing.amount}</span>
                   <div style={{ flex: 1 }}>
@@ -250,20 +287,33 @@ export default function ResultsScreen({
                     {ing.note && <div className="ingredient-note">← {ing.note}</div>}
                   </div>
                   <button
-                    onClick={() => removeIngredient(i)}
+                    onClick={() => removeIngredient(r)}
                     aria-label={t('results.removeAria', { item: ing.item })}
                     style={{
-                      flexShrink: 0, marginLeft: 8, width: 22, height: 22,
+                      flexShrink: 0, marginLeft: 8, width: 32, height: 32,
                       border: 'none', borderRadius: '50%', background: 'var(--gray-200)',
-                      color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13,
+                      color: 'var(--text-muted)', cursor: 'pointer', fontSize: 16,
                       lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   >
                     ×
                   </button>
                 </div>
-              ))}
+              )})}
             </div>
+
+            {/* Rescaled recipe: where the amounts came from + kitchen guidance. */}
+            {scalable && servingsNow !== baseServings && (
+              <div role="note" data-testid="servings-notes" style={{ marginTop: 12, padding: '12px 14px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 10, fontSize: 15, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                <p style={{ margin: '0 0 6px', fontWeight: 700 }}>
+                  {baseServings === 1 ? t('servings.scaledFromOne') : t('servings.scaledFrom', { base: baseServings })}
+                </p>
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {notes.map(k => <li key={k}>{t(k)}</li>)}
+                  <li>{t('servings.nutritionSame')}</li>
+                </ul>
+              </div>
+            )}
 
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               <input

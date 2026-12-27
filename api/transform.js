@@ -5,6 +5,7 @@ import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
 import { guardUsage, applyCors } from './_lib/usage.js'
+import { normalizeServings } from '../src/servings.js'
 
 // Production logs (2026-12-01) showed Spanish transforms running past the old 55 s
 // limit (Vercel killed them with a 504 while the phone had already given up at 50 s).
@@ -70,6 +71,8 @@ When given a recipe (or just a dish name), transform it intelligently:
 - Never state or imply that a recipe is allergen-free, allergy-safe or guaranteed safe. Avoid the allergens the user lists, but remind them to check every ingredient label for hidden allergens and cross-contact
 ${CLAIM_LANGUAGE_RULES}
 NUTRITION ESTIMATES: caloriesBefore/caloriesAfter and every macro value are PER SERVING (using the "servings" you return), rounded to whole numbers, estimated from typical ingredient composition data such as USDA FoodData Central. They are estimates, not measurements.
+
+SERVINGS AND AMOUNTS: When the user asks for a number of servings, write the whole recipe for exactly that many servings and return that number as "servings". Use practical kitchen measurements with readable fractions (1/4, 1/3, 1/2, 2/3, 3/4), never awkward decimals; for 1 or 2 servings use whole eggs and realistic package or can amounts, and say how to use or store any leftover portion in the ingredient note. Put every quantity in the ingredient "amount" field. In the instructions, refer to ingredients by name rather than repeating quantities, and give pan sizes and cooking times that suit the stated number of servings. Start each shopping list item with the quantity to buy (for example "1 lb lean ground turkey").
 
 Your JSON response must match this EXACT structure:
 {
@@ -142,6 +145,9 @@ export default async function handler(req, res) {
 
   const { recipe, diets, dietaryPreferences: profilePreferences, healthGoal } = req.body || {}
   const language = normalizeLanguage((req.body || {}).language)
+  // Optional: 1–12 servings chosen in the app. Anything else is ignored (older
+  // apps send nothing, and the recipe keeps its natural serving size).
+  const servings = normalizeServings((req.body || {}).servings)
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
@@ -185,7 +191,11 @@ export default async function handler(req, res) {
       ? `\nAdditional health goal or dietary preference: ${trimmedGoal}`
       : ''
 
-    const userMessage = `Please transform this recipe for the following diet preferences: ${diets.join(', ') || trimmedGoal}.${restrictionsSection}${healthGoalSection}${goalSection}
+    const servingsSection = servings
+      ? `\nServings: write this recipe for exactly ${servings} ${servings === 1 ? 'serving' : 'servings'} and return "servings": ${servings}.`
+      : ''
+
+    const userMessage = `Please transform this recipe for the following diet preferences: ${diets.join(', ') || trimmedGoal}.${restrictionsSection}${healthGoalSection}${goalSection}${servingsSection}
 
 Recipe input:
 ${recipe}
@@ -233,6 +243,7 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     const guardMs = Date.now() - tGuard
 
     result.language = language
+    if (servings) result.requestedServings = servings
     result.appliedRestrictions = activeRestrictionIds(dietaryPreferences)
     result.detectedGoals = detected.goals
     // One line per request so the next production trace shows exactly where the time went.

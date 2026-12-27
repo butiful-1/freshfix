@@ -38,6 +38,8 @@ import es_legal from './es/legal.js'
 import es_publicpages from './es/publicpages.js'
 import es_errors from './es/errors.js'
 import es_cookbooks from './es/cookbooks.js'
+import en_servings from './en/servings.js'
+import es_servings from './es/servings.js'
 
 export const en = {
   ...en_common,
@@ -60,6 +62,7 @@ export const en = {
   ...en_publicpages,
   ...en_errors,
   ...en_cookbooks,
+  ...en_servings,
 }
 
 export const es = {
@@ -83,5 +86,6 @@ export const es = {
   ...es_publicpages,
   ...es_errors,
   ...es_cookbooks,
+  ...es_servings,
 }
 

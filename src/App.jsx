@@ -6,7 +6,7 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { isNativeApp, NATIVE_AUTH_SCHEME, closeNativeBrowser } from './authRedirect'
 import { signOutToastMessage, ACCOUNT_DELETED_MESSAGE } from './signOutToast'
 import { signOutFast } from './signOut'
-import { decideAuthAction, isPublicPath } from './authState'
+import { decideAuthAction, isPublicPath, postSignInNavigation, AUTH_SCREENS } from './authState'
 import { checkSavedSession, createSerialQueue, hasStoredSession, PROFILE_WAIT_MS } from './sessionCheck'
 import { isIOSNative } from './platform'
 import * as iap from './iap/store'
@@ -52,9 +52,15 @@ import ReferencesPage from './components/ReferencesPage'
 import { CookbooksIndex, CookbookPage, CookbookThankYou, CookbookDownload, CookbookFind } from './components/CookbookPages'
 import { cookbookRoute } from './cookbookClient'
 
-const PLAN_LIMITS = { free: 5, wellness: 50, family: 150 }
-// Internal accounts get a raised limit regardless of plan
-const INTERNAL_LIMITS = { 'kim@butiful.info': 250 }
+// Allowances are shared with the server; the owner's raised allowance is keyed
+// by user id so it survives an email change (src/planLimits.js).
+import { monthlyLimitFor } from './planLimits.js'
+import { DEFAULT_SERVINGS, normalizeServings, scaleRecipe, rebaseRecipe, currentServingsOf } from './servings.js'
+
+const SERVINGS_KEY = 'old2new_servings'
+const readServingsChoice = () => {
+  try { return normalizeServings(Number(localStorage.getItem(SERVINGS_KEY))) ?? DEFAULT_SERVINGS } catch { return DEFAULT_SERVINGS }
+}
 
 export default function App() {
   // ── Auth ──────────────────────────────────────
@@ -89,7 +95,9 @@ export default function App() {
     if (p === '/about') return 'about-page'
     if (p === '/contact') return 'contact-page'
     if (p === '/references') return 'references-page'
-    const cookbook = cookbookRoute(p)
+    // The cookbook store (one-time Stripe purchases) is website-only: never in the
+    // installed apps (App Store / Play digital-goods rules).
+    const cookbook = !isNativeApp() && cookbookRoute(p)
     if (cookbook) return cookbook.screen
     if (p === '/success') return 'success'
     if (p === '/cancel') return 'cancel'
@@ -126,7 +134,12 @@ export default function App() {
   // True while the startup session check is running: it owns the first routing
   // decision, so the auth listener must not navigate underneath it.
   const startupCheckRef = useRef(false)
+  // Mirrors `screen` for the auth listeners below, which are registered once
+  // and would otherwise only ever see the first render's value.
+  const screenRef = useRef(screen)
+  screenRef.current = screen
   const abortControllerRef = useRef(null)
+  const servingsPersistRef = useRef(null) // debounces saving a servings change
   const tryAgainTimerRef = useRef(null)
   const transformGenerationRef = useRef(0)
   const isTimeoutRef = useRef(false)
@@ -150,7 +163,12 @@ export default function App() {
   // ── Subscription ──────────────────────────────
   const [plan, setPlan]                     = useState('free')
   const [swapUsage, setSwapUsage]           = useState({ month: '', count: 0 })
+  // Monthly allowance as last reported by the server (it enforces the limit);
+  // null until a transform answers. Shown in preference to the local table.
+  const [serverLimit, setServerLimit]       = useState(null)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  // Servings chosen on the recipe screen (remembered on this device).
+  const [servingsChoice, setServingsChoice] = useState(readServingsChoice)
   const [stripeSessionId, setStripeSessionId]   = useState(null)
   // Apple In-App Purchase (iOS only). The plan itself always comes from the
   // server-written profiles.plan; these hold StoreKit product info and the
@@ -179,6 +197,9 @@ export default function App() {
   })
   // The signed-in customer's active public links ([{ id, sourceKey, url, name, imageUrl }]).
   const [shares, setShares] = useState([])
+
+  // A different account has a different allowance.
+  useEffect(() => { setServerLimit(null) }, [user?.id])
 
   useEffect(() => {
     if (!user?.id) { setShares([]); return }
@@ -439,6 +460,18 @@ export default function App() {
     }
   }
 
+  // ── Navigate after a sign-in event ────────────
+  // `onAuthScreen` = the Sign In / Create Account screen was showing when the
+  // session arrived. In that case the user always enters the app, even when the
+  // URL is still a public path left over from a public page or the homepage
+  // recipe quick view. See postSignInNavigation() in src/authState.js.
+  const enterAppAfterSignIn = (onAuthScreen) => {
+    const nav = postSignInNavigation({ pathname: window.location.pathname, onAuthScreen })
+    if (nav === 'stay') return
+    if (nav === 'enter-app-reset-url') window.history.replaceState({}, '', '/')
+    goToApp()
+  }
+
   // ── Auth initialization ───────────────────────
   useEffect(() => {
     runSessionCheck()
@@ -451,13 +484,12 @@ export default function App() {
       try {
         const { data: { session } } = await supabase.auth.getSession()
         if (session?.user) {
+          const onAuthScreen = AUTH_SCREENS.has(screenRef.current)
           setUser(session.user)
           await loadProfile(session.user.id, session.user)
           loadSavedRecipes(session.user.id)
           appInitializedRef.current = true
-          if (!isPublicPath(window.location.pathname)) {
-            goToApp()
-          }
+          enterAppAfterSignIn(onAuthScreen || AUTH_SCREENS.has(screenRef.current))
         }
       } catch (err) {
         console.error('[Old2New] Cross-tab auth sync error:', err.message)
@@ -485,9 +517,11 @@ export default function App() {
             // flight, or cold-start restore not finished) is 'ignore', NOT a
             // sign-out. Only a real SIGNED_OUT clears state and navigates. See
             // src/authState.js.
+            const onAuthScreen = AUTH_SCREENS.has(screenRef.current)
             const action = decideAuthAction(event, session, {
               inCallback,
               appInitialized: appInitializedRef.current,
+              onAuthScreen,
             })
             switch (action.type) {
               case 'recovery':
@@ -515,7 +549,10 @@ export default function App() {
                 await loadProfile(session.user.id, session.user)
                 if (duringStartupCheck) break
                 loadSavedRecipes(session.user.id)
-                if (!isPublicPath(window.location.pathname)) goToApp()
+                // Signing in from the Sign In / Create Account screen always
+                // enters the app; the public-path guard only protects a
+                // signed-in visitor who is reading a public page.
+                enterAppAfterSignIn(onAuthScreen || AUTH_SCREENS.has(screenRef.current))
                 appInitializedRef.current = true
                 // A sign-in that lands while the startup check is still waiting
                 // (or showing Retry) settles it: the user is confirmed signed in.
@@ -893,7 +930,7 @@ export default function App() {
       setScreen('contact-page')
     } else if (path === '/references') {
       setScreen('references-page')
-    } else if (cookbookRoute(path)) {
+    } else if (!isNativeApp() && cookbookRoute(path)) {
       setScreen(cookbookRoute(path).screen)
     } else {
       console.log('[Old2New] OAuth Path Used: HOMEPAGE (NO CODE)')
@@ -918,7 +955,14 @@ export default function App() {
       prev.includes(diet) ? prev.filter(d => d !== diet) : [...prev, diet]
     )
 
-  const transformLimit = INTERNAL_LIMITS[user?.email?.toLowerCase()] ?? PLAN_LIMITS[plan]
+  const transformLimit = serverLimit ?? monthlyLimitFor(plan, user || {})
+
+  const handleServingsChoice = (n) => {
+    const v = normalizeServings(n)
+    if (!v) return
+    setServingsChoice(v)
+    try { localStorage.setItem(SERVINGS_KEY, String(v)) } catch {}
+  }
 
   const handleTransform = async () => {
     if (!recipeInput.trim()) { setError(t('common.enterDish')); return }
@@ -951,7 +995,7 @@ export default function App() {
       let data
       try {
         data = await requestTransform(apiUrl('/api/transform'),
-          { recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage },
+          { recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage, servings: servingsChoice },
           { signal: controller.signal })
       } catch (e) {
         if (e.name === 'AbortError') throw e
@@ -959,6 +1003,7 @@ export default function App() {
         // generated, so nothing was used.
         if (e.code === 'limit_reached') {
           if (e.usage) setSwapUsage(prev => ({ ...prev, count: e.usage.used }))
+          if (Number.isInteger(e.usage?.limit)) setServerLimit(e.usage.limit)
           setShowUpgradeModal(true)
           return
         }
@@ -970,7 +1015,15 @@ export default function App() {
       }
       // `usage` is the server's count for this month; `usageId` ties image retries to this recipe.
       const { usage: serverUsage, ...recipeData } = data
-      const result = { ...recipeData, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now(), ...(serverUsage?.id ? { usageId: serverUsage.id } : {}) }
+      const generated = { ...recipeData, language: data.language || recipeLanguage, originalRecipe: recipeInput, diets: selectedDiets, id: Date.now(), ...(serverUsage?.id ? { usageId: serverUsage.id } : {}) }
+      // The server writes the recipe for the chosen servings. If it came back with
+      // a different number (older server, or the model ignored it), rescale here so
+      // the person always gets what they picked. The written recipe is kept as the
+      // original for later adjustments.
+      const result = currentServingsOf(generated) && currentServingsOf(generated) !== servingsChoice
+        ? scaleRecipe(generated, servingsChoice)
+        : generated
+      if (Number.isInteger(serverUsage?.limit)) setServerLimit(serverUsage.limit)
       setTransformResult(result)
       setScreen('results')
       // Close the loading overlay NOW — before any Supabase writes.
@@ -1067,7 +1120,9 @@ export default function App() {
         const syncRes = await apiFetch(apiUrl('/api/sync-recipe'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ recipe: recipeToStore, dietaryPreferences }),
+          // The stored original amounts (servingScale) are not needed for a re-sync;
+          // the edited list becomes the new original once it returns.
+          body: JSON.stringify({ recipe: { ...recipeToStore, servingScale: undefined }, dietaryPreferences }),
         })
         const syncBody = await syncRes.json()
         if (!syncRes.ok) {
@@ -1084,16 +1139,20 @@ export default function App() {
         if (syncBody.shoppingList) recipeToStore.shoppingList = syncBody.shoppingList
       }
 
+      // Edited ingredients become the recipe's original for later serving changes.
+      const toStore = ingredientsChanged ? rebaseRecipe(recipeToStore) : recipeToStore
+
       const { data, error } = await supabase
         .from('saved_recipes')
-        .insert({ user_id: user.id, title, recipe_data: recipeToStore })
+        .insert({ user_id: user.id, title, recipe_data: toStore })
         .select('id')
         .single()
       if (error) throw error
       const savedResult = {
         ...transformResult,
-        transformedRecipe: recipeToStore.transformedRecipe,
-        shoppingList: recipeToStore.shoppingList,
+        transformedRecipe: toStore.transformedRecipe,
+        shoppingList: toStore.shoppingList,
+        ...(toStore.servingScale ? { servingScale: toStore.servingScale } : {}),
         id: data.id,
       }
       setTransformResult(savedResult)
@@ -1111,6 +1170,31 @@ export default function App() {
     } catch (e) {
       console.error('handleDeleteSaved:', e.message)
     }
+  }
+
+  // Change servings on the recipe on screen: rescaled on the device from the
+  // original amounts — no AI call, no recipe credit. A saved recipe keeps the
+  // new servings; an active public link is refreshed with the new amounts.
+  const handleChangeServings = (n) => {
+    const current = transformResult
+    if (!current) return
+    const next = scaleRecipe(current, n)
+    if (next === current) return
+    setTransformResult(next)
+    const savedId = typeof next.id === 'string' && next.id.includes('-') ? next.id : null
+    if (savedId) setSavedRecipes(prev => prev.map(r => r.id === savedId ? { ...next, is_shared: r.is_shared } : r))
+    clearTimeout(servingsPersistRef.current)
+    servingsPersistRef.current = setTimeout(() => {
+      if (savedId && user) {
+        const { id: _id, is_shared: _shared, ...recipe_data } = next
+        supabase.from('saved_recipes').update({ recipe_data }).eq('id', savedId)
+          .then(({ error }) => { if (error) console.error('[Old2New] Could not save servings:', error.message) })
+      }
+      // Links from earlier app versions read the saved recipe itself (updated above).
+      if (user && shares.some(s => s.sourceKey === shareSourceKey(next))) {
+        createShareLink(next, {}).catch(e => console.error('[Old2New] Could not refresh shared recipe:', e.message))
+      }
+    }, 600)
   }
 
   const handleViewSaved  = (recipe) => { setTransformResult(recipe); setScreen('results') }
@@ -1385,6 +1469,7 @@ export default function App() {
             transformLimit={transformLimit} dietaryPreferences={dietaryPreferences}
             onWhatSoundsGood={() => setScreen('suggest')} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP}
             onViewReferences={goToReferences}
+            servings={servingsChoice} onServingsChange={handleServingsChoice}
           />
         )
       case 'results':
@@ -1400,6 +1485,7 @@ export default function App() {
             onCreateShareLink={handleCreateShareLink}
             onStopSharing={handleStopSharing}
             onViewReferences={goToReferences}
+            onChangeServings={handleChangeServings}
           />
         )
       case 'shopping':
