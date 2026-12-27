@@ -23,13 +23,10 @@ import { createClient } from '@supabase/supabase-js'
 import { createHash, randomUUID } from 'crypto'
 import { rateLimit, clientIp } from './rateLimit.js'
 
-export const PLAN_LIMITS = { free: 5, wellness: 50, family: 150 }
-// Owner test account (same value the app has always used).
-const INTERNAL_LIMITS = { 'kim@butiful.info': 250 }
-
-export function monthlyLimitFor(plan, email) {
-  return INTERNAL_LIMITS[String(email || '').toLowerCase()] ?? PLAN_LIMITS[plan] ?? PLAN_LIMITS.free
-}
+// Allowances live in src/planLimits.js (shared with the app). The owner's raised
+// allowance is keyed by user id there, so it survives an email change.
+import { PLAN_LIMITS, monthlyLimitFor } from '../../src/planLimits.js'
+export { PLAN_LIMITS, monthlyLimitFor }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 export const isUuid = (v) => typeof v === 'string' && UUID.test(v)
@@ -107,7 +104,7 @@ export async function guardUsage(req, kind, { parentId = null, env = process.env
       return { ok: false, ...deny(503, 'usage_unavailable', 'We could not check your plan just now. Please try again.') }
     }
     profile = data
-    limit = monthlyLimitFor(data?.plan, user.email)
+    limit = monthlyLimitFor(data?.plan, user)
   }
 
   const requestId = randomUUID()

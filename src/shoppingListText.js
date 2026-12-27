@@ -23,8 +23,15 @@ function recipeName(result, lang) {
   return result?.transformedRecipe?.name || translate(lang, 'shopping.defaultRecipe')
 }
 
+// "Servings: 2" — quantities on the list are for this many servings.
+export function servingsLine(result, lang) {
+  const n = Number(result?.transformedRecipe?.servings)
+  return Number.isFinite(n) && n > 0 ? translate(lang, 'results.text.servings', { value: n }) : ''
+}
+
 export function buildShoppingListText(result, lang) {
-  const lines = [translate(lang, 'shopping.copyHeader', { name: recipeName(result, lang) }) + '\n']
+  const sv = servingsLine(result, lang)
+  const lines = [translate(lang, 'shopping.copyHeader', { name: recipeName(result, lang) }) + (sv ? `\n${sv}` : '') + '\n']
   nonEmptyCategories(result).forEach(([cat, items]) => {
     lines.push(`${categoryLabel(cat, lang)}:`)
     items.forEach(item => lines.push(`  • ${item}`))
@@ -35,7 +42,8 @@ export function buildShoppingListText(result, lang) {
 }
 
 export function buildShoppingListShareText(result, lang) {
-  const lines = [translate(lang, 'shopping.shareHeader', { name: recipeName(result, lang) }) + '\n']
+  const sv = servingsLine(result, lang)
+  const lines = [translate(lang, 'shopping.shareHeader', { name: recipeName(result, lang) }) + (sv ? `\n${sv}` : '') + '\n']
   nonEmptyCategories(result).forEach(([cat, items]) => {
     lines.push(`${categoryLabel(cat, lang)}: ${items.join(', ')}`)
   })
@@ -46,6 +54,8 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 export function buildShoppingListHtml(result, lang) {
   const parts = [`<h1>${esc(translate(lang, 'shopping.copyHeader', { name: recipeName(result, lang) }))}</h1>`]
+  const sv = servingsLine(result, lang)
+  if (sv) parts.push(`<p>${esc(sv)}</p>`)
   nonEmptyCategories(result).forEach(([cat, items]) => {
     parts.push(`<h2>${esc(categoryLabel(cat, lang))}</h2>`)
     parts.push(`<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`)

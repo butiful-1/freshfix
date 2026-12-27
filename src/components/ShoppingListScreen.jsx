@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/index.jsx'
-import { categoryLabel, buildShoppingListText, buildShoppingListShareText } from '../shoppingListText.js'
+import { categoryLabel, buildShoppingListText, buildShoppingListShareText, servingsLine } from '../shoppingListText.js'
 
 const CATEGORY_ICONS = {
   produce: '🥦',
@@ -58,6 +58,11 @@ export default function ShoppingListScreen({ result, onBack }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
             {transformedRecipe?.name || t('shopping.title')}
+            {servingsLine(result, lang) && (
+              <span data-testid="shopping-servings" style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginTop: 2 }}>
+                {servingsLine(result, lang)}
+              </span>
+            )}
           </span>
           <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
             {t('shopping.progress', { checked: checkedCount, total: totalItems })}
