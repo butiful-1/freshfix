@@ -27,6 +27,7 @@ import { apiFetch } from './apiAuth.js'
 import { createShareLink, stopSharingRecipe, stopSharing, listShares, existingShareUrl, shareSourceKey } from './shareClient.js'
 import { requestTransform, TRANSFORM_TIMEOUT_MS } from './transformRequest.js'
 import LoadingProgress from './components/shared/LoadingProgress.jsx'
+import { linkOnlyProblem } from './recipeLinks.js'
 import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
 import ResultsScreen from './components/ResultsScreen'
@@ -955,6 +956,9 @@ export default function App() {
 
   const handleTransform = async () => {
     if (!recipeInput.trim()) { setError(t('common.enterDish')); return }
+    // A link alone can't be read: ask for the recipe text (nothing is sent or counted).
+    const linkProblem = linkOnlyProblem(recipeInput)
+    if (linkProblem) { setError(t(linkProblem.social ? 'common.linkOnlySocial' : 'common.linkOnly')); return }
     if (selectedDiets.length === 0 && !healthGoal.trim()) { setError(t('common.selectDiet')); return }
 
     const limit = transformLimit

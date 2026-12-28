@@ -2,6 +2,8 @@ export default {
   'common.somethingWrong': 'Something went wrong. Please try again.',
   'common.cancel': 'Cancel',
   'common.enterDish': 'Please enter a recipe or dish name.',
+  'common.linkOnly': "Old2New can't open links. Please copy the recipe's ingredients and steps and paste them here, or type the dish name. No Recipe Upgrade was used.",
+  'common.linkOnlySocial': "Old2New can't open Facebook, Instagram, TikTok or other social media links. Please copy the recipe's ingredients and steps from the post and paste them here, or type the dish name. No Recipe Upgrade was used.",
   'common.selectDiet': 'Please select a diet preference or enter a health goal.',
   'common.transformFailed': 'Failed to transform recipe.',
   'common.transformTimeout': 'The transformation timed out. Please check your connection and try again.',

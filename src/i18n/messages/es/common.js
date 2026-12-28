@@ -2,6 +2,8 @@ export default {
   'common.somethingWrong': 'Algo salió mal. Inténtalo de nuevo.',
   'common.cancel': 'Cancelar',
   'common.enterDish': 'Escribe una receta o el nombre de un platillo.',
+  'common.linkOnly': 'Old2New no puede abrir enlaces. Copia los ingredientes y los pasos de la receta y pégalos aquí, o escribe el nombre del platillo. No se usó ninguna mejora de receta.',
+  'common.linkOnlySocial': 'Old2New no puede abrir enlaces de Facebook, Instagram, TikTok ni de otras redes sociales. Copia los ingredientes y los pasos de la publicación y pégalos aquí, o escribe el nombre del platillo. No se usó ninguna mejora de receta.',
   'common.selectDiet': 'Elige una preferencia de dieta o escribe un objetivo de salud.',
   'common.transformFailed': 'No se pudo transformar la receta.',
   'common.transformTimeout': 'La transformación tardó demasiado. Revisa tu conexión e inténtalo de nuevo.',

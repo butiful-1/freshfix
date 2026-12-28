@@ -6,6 +6,7 @@ import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
 import { guardUsage, applyCors } from './_lib/usage.js'
 import { normalizeServings } from '../src/servings.js'
+import { linkOnlyProblem } from '../src/recipeLinks.js'
 
 // Production logs (2026-12-01) showed Spanish transforms running past the old 55 s
 // limit (Vercel killed them with a 504 while the phone had already given up at 50 s).
@@ -156,6 +157,17 @@ export default async function handler(req, res) {
   if (typeof recipe !== 'string' || recipe.length > MAX_RECIPE_CHARS || trimmedGoal.length > MAX_GOAL_CHARS
       || diets.length > 20 || diets.some(d => typeof d !== 'string' || d.length > 100)) {
     return respond(400, { error: 'That recipe is too long. Please shorten it and try again.', code: 'too_long' })
+  }
+  // A link on its own cannot be read (and social sites block it): ask for the
+  // recipe text instead of guessing, before the allowance is touched.
+  const linkProblem = linkOnlyProblem(recipe)
+  if (linkProblem) {
+    return respond(400, {
+      error: language === 'es'
+        ? 'Old2New no puede abrir enlaces. Copia los ingredientes y los pasos de la receta y pégalos aquí. No se usó ninguna mejora de receta.'
+        : "Old2New can't open links. Please copy the recipe's ingredients and steps and paste them here. No Recipe Upgrade was used.",
+      code: 'link_only', social: linkProblem.social,
+    })
   }
 
   // Allergies/restrictions and goals typed in English or Spanish (e.g. "Tengo
