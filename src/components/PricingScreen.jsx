@@ -4,21 +4,28 @@ import { apiFetch } from '../apiAuth.js'
 import { planDisplayName } from '../iap/products.js'
 import { useI18n } from '../i18n/index.jsx'
 import { openExternal } from './shared/SourcesLink.jsx'
+import { PLAN_LIMITS } from '../planLimits.js'
 
-const FREE_LIMIT = 5
+const FREE_LIMIT = PLAN_LIMITS.free
+const MEMBER_LIMIT = PLAN_LIMITS.wellness
 const PLAN_NAME_KEY = { wellness: 'pricing.plan.plus', family: 'pricing.plan.premium' }
 
-const PLANS = [
+// 2027: one paid plan for new customers (Old2New Membership, internal id
+// 'wellness'). Premium ('family') is shown only to accounts that already have it,
+// as their current plan, and is never offered for purchase.
+export const PLANS = [
   {
     id: 'free',
     nameKey: 'pricing.plan.free',
     price: '$0',
     periodKey: 'pricing.period.forever',
     emoji: '🌱',
-    color: '#6B9E6D',
+    color: '#4E7A50',
     features: [
-      { key: 'pricing.feat.saved', vars: { count: 5 } },
-      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.upgrades', vars: { count: FREE_LIMIT } },
+      { key: 'pricing.feat.saveAll' },
+      { key: 'pricing.feat.photos' },
+      { key: 'pricing.feat.servings' },
       { key: 'pricing.feat.shopping' },
     ],
     stripeKey: null,
@@ -26,17 +33,18 @@ const PLANS = [
   {
     id: 'wellness',
     nameKey: 'pricing.plan.plus',
-    price: '$14.99',
+    price: '$7.99',
     periodKey: 'pricing.period.month',
     emoji: '💚',
-    color: '#22C55E',
-    popular: true,
+    color: '#15803D',
     features: [
-      { key: 'pricing.feat.saved', vars: { count: 50 } },
-      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.upgrades', vars: { count: MEMBER_LIMIT } },
+      { key: 'pricing.feat.saveAll' },
+      { key: 'pricing.feat.photos' },
+      { key: 'pricing.feat.servings' },
       { key: 'pricing.feat.shopping' },
       { key: 'pricing.feat.pdf' },
-      { key: 'pricing.feat.priority' },
+      { key: 'pricing.feat.diets' },
     ],
     stripeKey: 'wellness',
   },
@@ -46,18 +54,24 @@ const PLANS = [
     price: '$24.99',
     periodKey: 'pricing.period.month',
     emoji: '⚡',
-    color: '#16A34A',
+    color: '#166534',
+    legacy: true,
     features: [
-      { key: 'pricing.feat.saved', vars: { count: 150 } },
-      { key: 'pricing.feat.diets' },
+      { key: 'pricing.feat.upgrades', vars: { count: PLAN_LIMITS.family } },
+      { key: 'pricing.feat.saveAll' },
+      { key: 'pricing.feat.photos' },
+      { key: 'pricing.feat.servings' },
       { key: 'pricing.feat.shopping' },
       { key: 'pricing.feat.pdf' },
-      { key: 'pricing.feat.priority' },
-      { key: 'pricing.feat.support' },
     ],
     stripeKey: 'family',
   },
 ]
+
+// Plans to show: Free + Membership; Premium only as the customer's own current plan.
+export function visiblePlans(plan) {
+  return PLANS.filter(p => !p.legacy || p.id === plan)
+}
 
 // FAQ entries hold catalog keys (q/a); {limit} is filled in at render time.
 const FAQ_WEB = [
@@ -126,7 +140,7 @@ function FaqItem({ q, a }) {
           fontFamily: 'var(--font)',
         }}
       >
-        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.4 }}>{q}</span>
+        <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.4 }}>{q}</span>
         <span style={{
           fontSize: 18, color: 'var(--green)', flexShrink: 0,
           transform: open ? 'rotate(45deg)' : 'rotate(0)',
@@ -135,7 +149,7 @@ function FaqItem({ q, a }) {
         }}>+</span>
       </button>
       {open && (
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65, paddingBottom: 16, marginTop: -4 }}>
+        <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.65, paddingBottom: 16, marginTop: -4 }}>
           {a}
         </p>
       )}
@@ -254,7 +268,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
         <h2 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8, marginBottom: 8 }}>
           {t('pricing.headline')}
         </h2>
-        <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.5 }}>
           {t('pricing.subhead')}
         </p>
 
@@ -265,7 +279,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
             color: swapsLeft === 0 ? 'var(--red)' : 'var(--green-dark)',
             border: `1px solid ${swapsLeft === 0 ? '#FFCDD2' : 'var(--green-light)'}`,
             borderRadius: 20, padding: '6px 14px',
-            fontSize: 13, fontWeight: 600, marginTop: 12,
+            fontSize: 15, fontWeight: 600, marginTop: 12,
           }}>
             {swapsLeft === 0 ? '⚠️' : '✨'}
             {swapsLeft === 0
@@ -282,7 +296,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
         </div>
       )}
       {notice && (
-        <div role="status" style={{ margin: '0 16px 8px', fontSize: 13, color: 'var(--green-dark)', background: 'var(--green-pale)', border: '1px solid var(--green-light)', borderRadius: 10, padding: '10px 12px', lineHeight: 1.5 }}>
+        <div role="status" style={{ margin: '0 16px 8px', fontSize: 15, color: 'var(--green-dark)', background: 'var(--green-pale)', border: '1px solid var(--green-light)', borderRadius: 10, padding: '10px 12px', lineHeight: 1.5 }}>
           {notice}
         </div>
       )}
@@ -295,7 +309,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
 
       {/* Plan cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '16px 16px 8px' }}>
-        {PLANS.map((p) => {
+        {visiblePlans(plan).map((p) => {
           const isCurrent = plan === p.id
           const pName = t(p.nameKey)
           const isLoading = loading === p.stripeKey
@@ -312,7 +326,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
               position: 'relative',
             }}>
               {p.popular && (
-                <div style={{ background: p.color, color: 'white', textAlign: 'center', fontSize: 12, fontWeight: 700, padding: '5px 0', letterSpacing: 0.5 }}>
+                <div style={{ background: p.color, color: 'white', textAlign: 'center', fontSize: 14, fontWeight: 700, padding: '5px 0', letterSpacing: 0.5 }}>
                   {t('pricing.mostPopular')}
                 </div>
               )}
@@ -323,7 +337,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                     <div>
                       <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{pName}</div>
                       {isCurrent && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: p.color, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: p.color, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                           {t('pricing.currentPlan')}
                         </div>
                       )}
@@ -331,21 +345,31 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <span style={{ fontSize: 26, fontWeight: 800, color: p.color }}>{price}</span>
-                    <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t(p.periodKey)}</span>
+                    <span style={{ fontSize: 15, color: 'var(--text-muted)' }}>{t(p.periodKey)}</span>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
                   {p.features.map((f) => (
-                    <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--text-secondary)' }}>
-                      <span style={{ color: p.color, fontWeight: 700, fontSize: 16, flexShrink: 0 }}>✓</span>
-                      {t(f.key, f.vars)}
+                    <div key={f.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 16, lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                      <span aria-hidden="true" style={{ color: p.color, fontWeight: 700, fontSize: 17, flexShrink: 0 }}>✓</span>
+                      <span>
+                        {t(f.key, f.vars)}
+                        {f.key === 'pricing.feat.upgrades' && (
+                          <span style={{ display: 'block', fontSize: 16, color: 'var(--text-muted)', marginTop: 2 }}>{t('pricing.feat.upgradesHint')}</span>
+                        )}
+                      </span>
                     </div>
                   ))}
                 </div>
 
-                {p.stripeKey && managedElsewhere && !isCurrent ? (
-                  <p style={{ fontSize: 12.5, color: 'var(--text-muted)', textAlign: 'center', padding: '10px 0', lineHeight: 1.5 }}>
+                {p.legacy ? (
+                  <p style={{ fontSize: 16, color: 'var(--text-muted)', textAlign: 'center', padding: '10px 0', lineHeight: 1.5 }}>
+                    {t('pricing.legacyPremium')}
+                    {isPaidCurrentElsewhere && currentPlanNote ? ` ${currentPlanNote}.` : ''}
+                  </p>
+                ) : p.stripeKey && managedElsewhere && !isCurrent ? (
+                  <p style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', padding: '10px 0', lineHeight: 1.5 }}>
                     {elsewhereMessage}
                   </p>
                 ) : p.stripeKey ? (
@@ -365,18 +389,18 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
                             : t('pricing.startPlan', { name: pName })}
                     </button>
                     {inApp && !isCurrent && (
-                      <p style={{ fontSize: 11.5, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
+                      <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
                         {t('pricing.storeTerms', { name: pName, price, store: copy.name })}
                       </p>
                     )}
                     {isPaidCurrentElsewhere && (
-                      <p style={{ fontSize: 11.5, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
+                      <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
                         {currentPlanNote}
                       </p>
                     )}
                   </>
                 ) : (
-                  <div style={{ textAlign: 'center', fontSize: 14, color: isCurrent ? p.color : 'var(--text-muted)', fontWeight: isCurrent ? 700 : 400, padding: '10px 0' }}>
+                  <div style={{ textAlign: 'center', fontSize: 16, color: isCurrent ? p.color : 'var(--text-muted)', fontWeight: isCurrent ? 700 : 400, padding: '10px 0' }}>
                     {isCurrent ? t('pricing.yourCurrentPlan') : t('pricing.noCard')}
                   </div>
                 )}
@@ -398,7 +422,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
               </button>
             )}
           </div>
-          <p style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.55, marginTop: 12 }}>
+          <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55, marginTop: 12 }}>
             {t(copy.disclosure)} {t(copy.manageHint)}
             {' '}
             <a href="https://old2new.app/terms.html" onClick={(e) => { e.preventDefault(); openExternal('https://old2new.app/terms.html') }} style={{ color: 'var(--green-dark)', fontWeight: 700 }}>{t('pricing.terms')}</a>
@@ -407,7 +431,7 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
           </p>
         </div>
       ) : (
-        <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted)', padding: '8px 16px 4px' }}>
+        <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--text-muted)', padding: '8px 16px 4px' }}>
           {t('pricing.webFooter')}
         </p>
       )}
@@ -417,24 +441,24 @@ export default function PricingScreen({ plan, swapUsage, onBack, user, appleIAP 
         <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.4, marginBottom: 4 }}>
           {t('pricing.faqTitle')}
         </h3>
-        <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20 }}>
+        <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 20 }}>
           {t('pricing.faqSub')}
         </p>
         <div>
-          {FAQ.map((item) => <FaqItem key={item.q + item.a} q={t(item.q)} a={t(item.a, { limit: FREE_LIMIT })} />)}
+          {FAQ.map((item) => <FaqItem key={item.q + item.a} q={t(item.q)} a={t(item.a, { limit: FREE_LIMIT, member: MEMBER_LIMIT })} />)}
         </div>
 
         <div style={{
           marginTop: 28, padding: '20px', background: 'var(--green-pale)',
           borderRadius: 16, border: '1px solid var(--green-light)', textAlign: 'center',
         }}>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 8 }}>
+          <p style={{ fontSize: 16, color: 'var(--text-secondary)', marginBottom: 8 }}>
             {t('pricing.stillQuestions')}
           </p>
           <a
             href="mailto:admin@old2new.app"
             onClick={(e) => { e.preventDefault(); window.open('mailto:admin@old2new.app'); }}
-            style={{ fontSize: 14, fontWeight: 700, color: 'var(--green-dark)', textDecoration: 'none', cursor: 'pointer' }}
+            style={{ fontSize: 16, fontWeight: 700, color: 'var(--green-dark)', textDecoration: 'none', cursor: 'pointer' }}
           >
             ✉️ admin@old2new.app
           </a>

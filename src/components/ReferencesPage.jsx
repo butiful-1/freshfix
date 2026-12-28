@@ -19,7 +19,7 @@ export default function ReferencesPage({ onSignUp, onLogin }) {
       <PublicHeader onSignUp={onSignUp} onLogin={onLogin} />
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px 40px' }}>
         <h1 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: 34, fontWeight: 700, color: '#111827', letterSpacing: -1, marginBottom: 6 }}>{t('publicpages.references.title')}</h1>
-        <p style={{ fontSize: 15, color: '#6B7280', lineHeight: 1.6, marginBottom: 16 }}>
+        <p style={{ fontSize: 17, color: '#6B7280', lineHeight: 1.6, marginBottom: 16 }}>
           {t('publicpages.references.lead')}
         </p>
         <ReferencesScreen embedded />

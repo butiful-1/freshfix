@@ -12,10 +12,10 @@ export default function PaymentCancelScreen({ onBack }) {
       <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8, marginBottom: 10 }}>
         {t('pricing.cancel.title')}
       </h1>
-      <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 8 }}>
+      <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 8 }}>
         {t('pricing.cancel.notCharged')}
       </p>
-      <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
+      <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
         {t('pricing.cancel.later')}
       </p>
 

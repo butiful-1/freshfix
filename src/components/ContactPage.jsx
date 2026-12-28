@@ -11,7 +11,7 @@ const TM  = '#6B7280'
 const SF  = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
 const SRF = 'Georgia, "Times New Roman", serif'
 
-const labelStyle = { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, fontFamily: SF }
+const labelStyle = { display: 'block', fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, fontFamily: SF }
 
 // Static public page — same skeleton as AboutPage.jsx. Submits to
 // api/contact.js (Resend-backed). On failure, the UI falls back to
@@ -59,7 +59,7 @@ export default function ContactPage({ onSignUp, onLogin }) {
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
         <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
-          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
+          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 15, color: TM, fontFamily: SF }}>
             <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: T, fontWeight: 600 }}>{t('publicpages.contact.crumb')}</li>
@@ -117,7 +117,7 @@ export default function ContactPage({ onSignUp, onLogin }) {
                 padding: '14px 16px',
                 background: 'var(--green-bg)', border: '1px solid var(--green-pale)',
                 borderRadius: 'var(--radius-sm)', color: 'var(--green-dark)',
-                fontSize: 14, lineHeight: 1.5, fontFamily: SF,
+                fontSize: 16, lineHeight: 1.5, fontFamily: SF,
               }}>
                 <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>✅</span>
                 <span>{t('publicpages.contact.success', { email: form.email })}</span>

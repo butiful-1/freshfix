@@ -53,13 +53,13 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
       </button>
 
       <p style={{
-        fontSize: 14, fontWeight: 600, color: 'var(--text-primary)',
+        fontSize: 16, fontWeight: 600, color: 'var(--text-primary)',
         lineHeight: 1.45, margin: '0 24px 6px 0', fontFamily: 'var(--font)',
       }}>
         🌿 {t('legal.marketingBannerCopy')}
       </p>
       <p style={{
-        fontSize: 12.5, color: 'var(--text-muted)',
+        fontSize: 14, color: 'var(--text-muted)',
         lineHeight: 1.5, margin: '0 24px 12px 0', fontFamily: 'var(--font)',
       }}>
         {t('legal.marketingBannerSubtitle')}
@@ -70,7 +70,7 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
           type="button"
           onClick={onYes}
           className="btn btn-primary"
-          style={{ width: 'auto', minHeight: 40, padding: '10px 16px', fontSize: 13.5 }}
+          style={{ width: 'auto', minHeight: 40, padding: '10px 16px', fontSize: 15 }}
         >
           {t('legal.banner.yes')}
         </button>
@@ -78,7 +78,7 @@ export default function MarketingConsentBanner({ onYes, onMaybeLater, onDecline 
           type="button"
           onClick={onMaybeLater}
           className="btn btn-ghost"
-          style={{ width: 'auto', minHeight: 40, padding: '10px 14px', fontSize: 13.5 }}
+          style={{ width: 'auto', minHeight: 40, padding: '10px 14px', fontSize: 15 }}
         >
           {t('legal.banner.later')}
         </button>

@@ -66,7 +66,7 @@ function FilterChip({ label, selected, onClick }) {
         border: `1.5px solid ${selected ? 'var(--green)' : '#E5E7EB'}`,
         background: selected ? 'var(--green-pale)' : 'white',
         color: selected ? 'var(--green-dark)' : 'var(--text-secondary)',
-        fontSize: 13, fontWeight: selected ? 700 : 500,
+        fontSize: 15, fontWeight: selected ? 700 : 500,
         cursor: 'pointer', fontFamily: 'var(--font)',
         whiteSpace: 'nowrap',
       }}
@@ -89,10 +89,10 @@ function IdeaCard({ idea, onTransform }) {
           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 4 }}>
             {idea.name}
           </div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 8 }}>
+          <div style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 8 }}>
             {idea.description}
           </div>
-          <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', gap: 14, fontSize: 14, color: 'var(--text-muted)' }}>
             {idea.cookingTime && <span>⏱ {idea.cookingTime}</span>}
             {idea.calories    && <span>{t('suggest.cal', { cal: idea.calories })}</span>}
           </div>
@@ -101,7 +101,7 @@ function IdeaCard({ idea, onTransform }) {
       <button
         className="btn btn-primary"
         onClick={() => onTransform(idea)}
-        style={{ width: '100%', fontSize: 14, padding: '11px 20px' }}
+        style={{ width: '100%', fontSize: 16, padding: '11px 20px' }}
       >
         {t('suggest.transformThis')}
       </button>
@@ -176,7 +176,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
     lineHeight: 1, marginRight: 8, flexShrink: 0,
   }
   const sectionLabelStyle = {
-    fontSize: 12, fontWeight: 700, color: 'var(--text-muted)',
+    fontSize: 14, fontWeight: 700, color: 'var(--text-muted)',
     letterSpacing: '0.06em', textTransform: 'uppercase',
     marginBottom: 10, marginTop: 20,
   }
@@ -197,7 +197,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           <h2 style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-primary)', marginBottom: 6 }}>
             {t('suggest.title')}
           </h2>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 28, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 17, color: 'var(--text-muted)', marginBottom: 28, lineHeight: 1.5 }}>
             {t('suggest.intro')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -233,7 +233,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
           <button style={backBtnStyle} onClick={handleBack} aria-label={t('suggest.back')}>‹</button>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{t('suggest.ideasFor', { meal: mealLabel })}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('suggest.addFilters')}</div>
+            <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t('suggest.addFilters')}</div>
           </div>
         </div>
 
@@ -289,7 +289,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             style={{
               display: 'block', width: '100%', marginTop: 8,
               background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: 13, fontWeight: 600, color: 'var(--text-muted)',
+              fontSize: 15, fontWeight: 600, color: 'var(--text-muted)',
               fontFamily: 'var(--font)', padding: '4px 0', textAlign: 'center',
             }}
           >
@@ -308,7 +308,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>{t('suggest.ideasFor', { meal: mealLabel })}</div>
           {!isLoading && ideas.length > 0 && ideas.length < 5 && (
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
               {t('suggest.matchedCount', { count: ideas.length })}
             </div>
           )}
@@ -327,7 +327,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
               {t('suggest.finding')}
             </p>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 24 }}>
+            <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 24 }}>
               {t('suggest.checking')}
             </p>
             <div className="loading-dots"><span /><span /><span /></div>
@@ -341,7 +341,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
               {t('suggest.wrong')}
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>{error}</p>
+            <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>{error}</p>
             <button className="btn btn-primary" onClick={() => handleGenerate()} style={{ width: '100%', marginBottom: 10 }}>
               {t('suggest.tryAgain')}
             </button>
@@ -349,7 +349,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
               type="button" onClick={() => setStep(2)}
               style={{
                 background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', fontFamily: 'var(--font)',
+                fontSize: 15, fontWeight: 600, color: 'var(--text-muted)', fontFamily: 'var(--font)',
               }}
             >
               {t('suggest.changeFilters')}
@@ -364,7 +364,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
               {t('suggest.noneTitle')}
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>
+            <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>
               {t('suggest.noneBody')}
             </p>
             <button className="btn btn-primary" onClick={() => handleGenerate()} style={{ width: '100%', marginBottom: 10 }}>
@@ -375,7 +375,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
               style={{
                 display: 'block', width: '100%', marginTop: 4,
                 background: 'none', border: 'none', cursor: 'pointer',
-                fontSize: 13, fontWeight: 600, color: 'var(--text-muted)',
+                fontSize: 15, fontWeight: 600, color: 'var(--text-muted)',
                 fontFamily: 'var(--font)', padding: '8px 0',
               }}
             >
@@ -390,7 +390,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '10px 14px', marginBottom: 16,
             background: 'var(--amber-pale)', border: '1px solid #FCD34D',
-            borderRadius: 10, fontSize: 13, color: 'var(--amber-dark)',
+            borderRadius: 10, fontSize: 15, color: 'var(--amber-dark)',
           }}>
             <span>ℹ️</span>
             <span style={{ fontWeight: 600 }}>
@@ -411,7 +411,7 @@ export default function WhatSoundsGoodScreen({ dietaryPreferences, onSelectIdea,
             style={{
               display: 'block', width: '100%', marginTop: 8,
               background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: 13, fontWeight: 600, color: 'var(--text-muted)',
+              fontSize: 15, fontWeight: 600, color: 'var(--text-muted)',
               fontFamily: 'var(--font)', padding: '8px 0', textAlign: 'center',
             }}
           >

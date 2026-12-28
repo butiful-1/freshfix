@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/index.jsx'
+import { PLAN_LIMITS } from '../planLimits.js'
 
-const FREE_LIMIT = 5
+const FREE_LIMIT = PLAN_LIMITS.free
 
 const NAV_ITEMS = [
   { id: 'home',    labelKey: 'nav.home',    icon: '🏠', activeIcon: '🏡' },

@@ -82,7 +82,7 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
           <p style={{ fontSize: 17, color: 'var(--green-dark)', fontWeight: 600, marginBottom: 8 }}>
             {t(planInfo.taglineKey)}
           </p>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
+          <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
             {t('pricing.success.active')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>
@@ -97,7 +97,7 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
           <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>
             {t('pricing.success.received')}
           </h1>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 28 }}>
+          <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 28 }}>
             {t('pricing.success.activating')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>

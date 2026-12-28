@@ -25,14 +25,14 @@ export default function SessionCheckScreen({ failed = false, onRetry, onSignIn }
             <p style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.35 }}>
               {t('common.sessionCheckFailedTitle')}
             </p>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 20, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 16, color: 'var(--text-muted)', marginBottom: 20, lineHeight: 1.5 }}>
               {t('common.sessionCheckFailed')}
             </p>
             <button
               type="button"
               className="btn btn-primary"
               data-testid="session-retry"
-              style={{ fontSize: 15, padding: '12px 32px', width: 'auto' }}
+              style={{ fontSize: 17, padding: '12px 32px', width: 'auto' }}
               onClick={onRetry}
             >
               {t('common.retry')}
@@ -41,7 +41,7 @@ export default function SessionCheckScreen({ failed = false, onRetry, onSignIn }
               <button
                 type="button"
                 data-testid="session-go-sign-in"
-                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 13, textDecoration: 'underline', cursor: 'pointer', padding: 8 }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 15, textDecoration: 'underline', cursor: 'pointer', padding: 8 }}
                 onClick={onSignIn}
               >
                 {t('common.sessionGoToSignIn')}
@@ -51,7 +51,7 @@ export default function SessionCheckScreen({ failed = false, onRetry, onSignIn }
         ) : (
           <div role="status" aria-live="polite">
             <div className="loading-dots"><span /><span /><span /></div>
-            <p style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 18, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 17, color: 'var(--text-muted)', marginTop: 18, lineHeight: 1.5 }}>
               {t('common.checkingSession')}
             </p>
           </div>

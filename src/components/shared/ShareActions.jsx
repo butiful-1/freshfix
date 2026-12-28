@@ -9,7 +9,7 @@ import { facebookShareUrl } from '../../shareClient.js'
 
 const isTouch = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
 // Two-up buttons: labels may wrap (Spanish labels are longer).
-const PAIR = { flex: 1, minWidth: 130, whiteSpace: 'normal', lineHeight: 1.25, height: 'auto', minHeight: 44, padding: '9px 10px', fontSize: 13.5, textAlign: 'center' }
+const PAIR = { flex: 1, minWidth: 130, whiteSpace: 'normal', lineHeight: 1.25, height: 'auto', minHeight: 44, padding: '9px 10px', fontSize: 15, textAlign: 'center' }
 
 const isCancel = (e) => e?.name === 'AbortError' || /cancel/i.test(String(e?.message || e))
 
@@ -127,19 +127,19 @@ const ShareActions = forwardRef(function ShareActions({ recipe, mode = 'owner', 
   return (
     <div className="share-actions" data-testid="share-actions" style={{ margin: '12px 16px', padding: 14, border: '1.5px solid var(--green-light)', borderRadius: 16, background: 'var(--green-pale, #F0FDF4)' }}>
       {mode === 'owner' && (
-        <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('share.sectionTitle')}</p>
+        <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('share.sectionTitle')}</p>
       )}
       <button className="btn btn-primary" data-testid="share-recipe" onClick={handleShareRecipe} disabled={busy === 'link'} style={{ width: '100%' }}>
         {busy === 'link' ? <><div className="spinner" /> {t('share.working')}</> : t('share.shareRecipe')}
       </button>
       {mode === 'owner' && !url && (
-        <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '6px 2px 0', lineHeight: 1.4 }}>{t('share.publicNote')}</p>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '6px 2px 0', lineHeight: 1.4 }}>{t('share.publicNote')}</p>
       )}
 
       {url && (
         <div data-testid="share-link-panel" style={{ marginTop: 10, padding: '10px 12px', background: 'white', border: '1px solid var(--gray-200)', borderRadius: 12 }}>
           {mode === 'owner' && (
-            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-dark)', margin: '0 0 8px' }}>{t('share.publicOn')}</p>
+            <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--green-dark)', margin: '0 0 8px' }}>{t('share.publicOn')}</p>
           )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a className="btn btn-outline" href={facebookShareUrl(url)} target="_blank" rel="noopener noreferrer" style={{ ...PAIR, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -149,7 +149,7 @@ const ShareActions = forwardRef(function ShareActions({ recipe, mode = 'owner', 
           </div>
           {mode === 'owner' && onStopSharing && (
             <button type="button" data-testid="stop-sharing" onClick={handleStop} disabled={busy === 'stop'}
-              style={{ marginTop: 8, background: 'none', border: 'none', padding: 4, color: 'var(--text-muted)', fontSize: 12, fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)' }}>
+              style={{ marginTop: 8, background: 'none', border: 'none', padding: 4, color: 'var(--text-muted)', fontSize: 14, fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)' }}>
               {busy === 'stop' ? t('share.working') : t('share.stop')}
             </button>
           )}
@@ -166,7 +166,7 @@ const ShareActions = forwardRef(function ShareActions({ recipe, mode = 'owner', 
       </div>
 
       {(notice || error) && (
-        <p role="status" style={{ fontSize: 13, margin: '10px 2px 0', fontWeight: 600, color: error ? 'var(--red, #DC2626)' : 'var(--green-dark)' }}>
+        <p role="status" style={{ fontSize: 15, margin: '10px 2px 0', fontWeight: 600, color: error ? 'var(--red, #DC2626)' : 'var(--green-dark)' }}>
           {error || notice}
         </p>
       )}

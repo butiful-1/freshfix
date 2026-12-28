@@ -350,12 +350,12 @@ describe('owner allowance survives an email change (account recovery)', () => {
     expect(monthlyLimitFor('free', { email: 'KIM@butiful.info' })).toBe(250)
     expect(monthlyLimitFor('free', 'kim@butiful.info')).toBe(250)
     expect(monthlyLimitFor('free', { id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', email: 'shopbutiful@gmail.com' })).toBe(PLAN_LIMITS.free)
-    expect(monthlyLimitFor('wellness', {})).toBe(50)
+    expect(monthlyLimitFor('wellness', {})).toBe(20)
     expect(monthlyLimitFor('family', {})).toBe(150)
-    expect(monthlyLimitFor(undefined, {})).toBe(5)
+    expect(monthlyLimitFor(undefined, {})).toBe(3)
   })
-  it('plan allowances are unchanged', () => {
-    expect(PLAN_LIMITS).toEqual({ free: 5, wellness: 50, family: 150 })
+  it('plan allowances match the 2027 pricing (Free 3, Membership 20, existing Premium 150)', () => {
+    expect(PLAN_LIMITS).toEqual({ free: 3, wellness: 20, family: 150 })
   })
   it('the server enforces the same table', async () => {
     vi.resetModules()

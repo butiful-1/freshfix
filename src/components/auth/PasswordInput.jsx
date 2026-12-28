@@ -102,7 +102,7 @@ export default function PasswordInput({
       </div>
 
       {capsLock && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, fontSize: 12, color: '#d97706', fontWeight: 500 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, fontSize: 14, color: '#d97706', fontWeight: 500 }}>
           <span>⇪</span>
           <span>{t('auth.pw.capsLock')}</span>
         </div>
@@ -124,17 +124,17 @@ export default function PasswordInput({
               />
             ))}
           </div>
-          <p style={{ fontSize: 12, fontWeight: 700, color: score > 0 ? STRENGTH_COLOR[score] : 'var(--text-muted)', marginBottom: 8 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: score > 0 ? STRENGTH_COLOR[score] : 'var(--text-muted)', marginBottom: 8 }}>
             {score === 0 ? t('auth.pw.tooWeak') : t(STRENGTH_LABEL_KEYS[score])}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {REQUIREMENTS.map(({ key, labelKey }) => (
-              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
+              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 14 }}>
                 <span style={{
                   width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
                   background: checks[key] ? 'var(--green-pale)' : 'var(--gray-200)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 9, fontWeight: 800,
+                  fontSize: 13, fontWeight: 800,
                   color: checks[key] ? 'var(--green-dark)' : 'transparent',
                   transition: 'all 0.2s',
                 }}>

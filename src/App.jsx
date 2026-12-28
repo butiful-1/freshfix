@@ -25,7 +25,8 @@ import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
 import { apiFetch } from './apiAuth.js'
 import { createShareLink, stopSharingRecipe, stopSharing, listShares, existingShareUrl, shareSourceKey } from './shareClient.js'
-import { requestTransform, TRANSFORM_TIMEOUT_MS, TRY_AGAIN_AFTER_MS } from './transformRequest.js'
+import { requestTransform, TRANSFORM_TIMEOUT_MS } from './transformRequest.js'
+import LoadingProgress from './components/shared/LoadingProgress.jsx'
 import { useI18n } from './i18n/index.jsx'
 import HomeScreen from './components/HomeScreen'
 import ResultsScreen from './components/ResultsScreen'
@@ -140,7 +141,6 @@ export default function App() {
   screenRef.current = screen
   const abortControllerRef = useRef(null)
   const servingsPersistRef = useRef(null) // debounces saving a servings change
-  const tryAgainTimerRef = useRef(null)
   const transformGenerationRef = useRef(0)
   const isTimeoutRef = useRef(false)
 
@@ -157,7 +157,6 @@ export default function App() {
   const [transformResult, setTransformResult] = useState(null)
   const [savedRecipes, setSavedRecipes]   = useState([])
   const [isLoading, setIsLoading]         = useState(false)
-  const [showTryAgain, setShowTryAgain]   = useState(false)
   const [error, setError]                 = useState('')
 
   // ── Subscription ──────────────────────────────
@@ -260,16 +259,6 @@ export default function App() {
   // the generic sign-out toast — the sign-out call itself is the same.
   const [justDeletedAccount, setJustDeletedAccount] = useState(false)
 
-  // ── 15-second "Try Again" timer ───────────────
-  useEffect(() => {
-    if (isLoading) {
-      tryAgainTimerRef.current = setTimeout(() => setShowTryAgain(true), TRY_AGAIN_AFTER_MS)
-    } else {
-      clearTimeout(tryAgainTimerRef.current)
-      setShowTryAgain(false)
-    }
-    return () => clearTimeout(tryAgainTimerRef.current)
-  }, [isLoading])
 
   // ── isLoading safety net ──────────────────────
   // If the transform overlay somehow gets stuck (e.g. Supabase update hangs
@@ -1399,7 +1388,7 @@ export default function App() {
               position: 'fixed', left: '50%', bottom: 'calc(24px + env(safe-area-inset-bottom, 0px))',
               transform: 'translateX(-50%)', zIndex: 1000,
               background: 'var(--text-primary)', color: 'white',
-              padding: '12px 22px', borderRadius: 24, fontSize: 14, fontWeight: 600,
+              padding: '12px 22px', borderRadius: 24, fontSize: 16, fontWeight: 600,
               boxShadow: '0 8px 24px rgba(0,0,0,0.22)', whiteSpace: 'nowrap',
               animation: 'fadeIn 0.2s ease',
             }}
@@ -1521,7 +1510,7 @@ export default function App() {
                 <h2 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 12 }}>
                   {t('common.emailVerifiedTitle')}
                 </h2>
-                <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 28 }}>
+                <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 28 }}>
                   {t('common.accountReady')}
                 </p>
                 <button
@@ -1543,7 +1532,7 @@ export default function App() {
                 <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>
                   {t('common.verificationFailedTitle')}
                 </h2>
-                <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: 28 }}>
+                <p style={{ fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: 28 }}>
                   {callbackError || t('common.verificationFailedFallback')}
                 </p>
                 <button
@@ -1567,13 +1556,13 @@ export default function App() {
         return (
           <div style={wrapStyle}>
             <div style={{ fontSize: 56, marginBottom: 16, filter: 'drop-shadow(0 6px 16px rgba(34,197,94,0.4))' }}>🌿</div>
-            <p style={{ fontSize: 13, fontWeight: 800, letterSpacing: 0.5, color: 'var(--green-dark)', marginBottom: 8 }}>
+            <p style={{ fontSize: 15, fontWeight: 800, letterSpacing: 0.5, color: 'var(--green-dark)', marginBottom: 8 }}>
               Old2New
             </p>
             <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
               {callbackType === 'recovery' ? 'Verifying your reset link…' : callbackType === 'oauth' ? 'Signing you in…' : 'Verifying your email…'}
             </h2>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 24 }}>
+            <p style={{ fontSize: 16, color: 'var(--text-muted)', marginBottom: 24 }}>
               {callbackType === 'recovery' ? 'Setting up your new password…' : callbackType === 'oauth' ? 'Preparing your cookbook…' : 'Just a moment while we log you in.'}
             </p>
             <div className="loading-dots"><span /><span /><span /></div>
@@ -1647,7 +1636,8 @@ export default function App() {
 
       {showUpgradeModal && (
         <UpgradeModal
-          swapUsage={swapUsage}
+          swapUsage={{ ...(swapUsage || {}), limit: transformLimit }}
+          plan={plan}
           isTWA={isTWA}
           appleIAP={appleIAP} storeIAP={storeIAP} appleProducts={appleProducts}
           onApplePurchase={handleApplePurchase}
@@ -1658,68 +1648,11 @@ export default function App() {
       )}
 
       {isLoading && (
-        <div className="loading-overlay">
-          <div className="loading-overlay-icon">🌿</div>
-          <h2>{t('common.transforming')}</h2>
-          <p>{t('common.transformingSub')}</p>
-          <div className="loading-dots"><span /><span /><span /></div>
-          {showTryAgain ? (
-            <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', margin: 0 }}>
-                {t('common.takingLonger')}
-              </p>
-              <button
-                onClick={handleTransform}
-                style={{
-                  background: 'white',
-                  color: 'var(--green-dark)',
-                  border: '2px solid var(--green-light)',
-                  borderRadius: 12,
-                  padding: '10px 28px',
-                  fontSize: 15,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font)',
-                  boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
-                }}
-              >
-                {t('common.tryAgain')}
-              </button>
-              <button
-                onClick={handleCancelTransform}
-                style={{
-                  background: 'transparent',
-                  color: 'rgba(255,255,255,0.75)',
-                  border: 'none',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font)',
-                  padding: '4px 12px',
-                }}
-              >
-                {t('common.backToRecipe')}
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={handleCancelTransform}
-              style={{
-                marginTop: 24,
-                background: 'transparent',
-                color: 'rgba(255,255,255,0.5)',
-                border: 'none',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontFamily: 'var(--font)',
-                padding: '4px 12px',
-              }}
-            >
-              {t('common.cancel')}
-            </button>
-          )}
-        </div>
+        <LoadingProgress
+          servings={servingsChoice}
+          onStartOver={handleTransform}
+          onCancel={handleCancelTransform}
+        />
       )}
 
       <main className={`screen ${!showNav ? 'no-nav' : ''} ${showMarketingBanner ? 'banner-visible' : ''}`}>

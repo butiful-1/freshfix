@@ -40,6 +40,8 @@ import es_errors from './es/errors.js'
 import es_cookbooks from './es/cookbooks.js'
 import en_servings from './en/servings.js'
 import es_servings from './es/servings.js'
+import en_loading from './en/loading.js'
+import es_loading from './es/loading.js'
 
 export const en = {
   ...en_common,
@@ -63,6 +65,7 @@ export const en = {
   ...en_errors,
   ...en_cookbooks,
   ...en_servings,
+  ...en_loading,
 }
 
 export const es = {
@@ -87,5 +90,6 @@ export const es = {
   ...es_errors,
   ...es_cookbooks,
   ...es_servings,
+  ...es_loading,
 }
 

@@ -30,7 +30,7 @@ export default function DisclaimerPopup({ onAgree }) {
             {t('legal.popup.bullet3')}
           </p>
           <p>
-            <button type="button" onClick={() => setShowSources(true)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 14 }}>
+            <button type="button" onClick={() => setShowSources(true)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)', fontSize: 16 }}>
               {t('legal.popup.sources')}
             </button>
           </p>

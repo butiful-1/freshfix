@@ -31,22 +31,22 @@ export function PublicHeader({ onSignUp, onLogin }) {
 
         <div className="pub-nav-right" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <LanguageSwitcher compact label={false} testId="language-switcher-public" style={{ width: 190, marginRight: 8 }} />
-          <a href="/recipes" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
+          <a href="/recipes" style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('publicpages.chrome.recipes')}
           </a>
-          <a href="/cookbooks" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
+          <a href="/cookbooks" style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('cookbooks.nav')}
           </a>
-          <a href="/blog" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
+          <a href="/blog" style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('publicpages.chrome.blog')}
           </a>
-          <a href="/about" style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
+          <a href="/about" style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, textDecoration: 'none' }}>
             {t('publicpages.chrome.about')}
           </a>
-          <button onClick={onLogin} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, marginLeft: 4 }}>
+          <button onClick={onLogin} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, marginLeft: 4 }}>
             {t('publicpages.chrome.signIn')}
           </button>
-          <button onClick={onSignUp} style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '10px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: SF, marginLeft: 8 }}>
+          <button onClick={onSignUp} style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '10px 24px', fontSize: 16, fontWeight: 600, cursor: 'pointer', fontFamily: SF, marginLeft: 8 }}>
             {t('publicpages.chrome.getStarted')}
           </button>
         </div>
@@ -61,18 +61,18 @@ export function PublicFooter() {
     <footer style={{ background: '#F2EDE5', marginTop: 40 }}>
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '40px 40px 32px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, marginBottom: 20 }}>
-          <a href="/recipes" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.recipes')}</a>
-          <a href="/cookbooks" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('cookbooks.nav')}</a>
-          <a href="/blog" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.blog')}</a>
-          <a href="/about" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.about')}</a>
-          <a href="/#how-it-works" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.how')}</a>
-          <a href="/#faq" style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.faq')}</a>
-          <span style={{ color: '#D1C9BE', fontSize: 13 }}>·</span>
-          <a href="/privacy.html" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.privacy')}</a>
-          <a href="/terms.html" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.terms')}</a>
-          <a href="/contact" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.contact')}</a>
+          <a href="/recipes" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.recipes')}</a>
+          <a href="/cookbooks" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('cookbooks.nav')}</a>
+          <a href="/blog" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.blog')}</a>
+          <a href="/about" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.about')}</a>
+          <a href="/#how-it-works" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.how')}</a>
+          <a href="/#faq" style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', textDecoration: 'none' }}>{t('publicpages.chrome.faq')}</a>
+          <span style={{ color: '#D1C9BE', fontSize: 15 }}>·</span>
+          <a href="/privacy.html" style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.privacy')}</a>
+          <a href="/terms.html" style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.terms')}</a>
+          <a href="/contact" style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }}>{t('publicpages.chrome.contact')}</a>
         </div>
-        <p style={{ fontSize: 11, color: '#666666', textAlign: 'center', lineHeight: 1.8, fontFamily: SF }}>
+        <p style={{ fontSize: 13, color: '#666666', textAlign: 'center', lineHeight: 1.8, fontFamily: SF }}>
           {t('publicpages.chrome.legal')}
         </p>
       </div>

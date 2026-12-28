@@ -48,25 +48,39 @@ describe('/api/transform — who may generate, and what is counted', () => {
     const res = await call('transform', { token: 'tok-free', body: transformBody() })
     expect(res.statusCode).toBe(200)
     expect(res.body.transformedRecipe.name).toBe('Lighter Lasagna')
-    expect(res.body.usage).toMatchObject({ used: 1, limit: 5, month })
+    expect(res.body.usage).toMatchObject({ used: 1, limit: 3, month })
     expect(db.state.profiles[FREE.id].swaps_used).toBe(1)
     expect(create).toHaveBeenCalledTimes(1)
   })
 
-  it('free plan: 5 succeed, the 6th is refused BEFORE the model is called', async () => {
-    db.state.profiles[FREE.id].swaps_used = 5
+  it('free plan: 3 succeed, the 4th is refused BEFORE the model is called', async () => {
+    db.state.profiles[FREE.id].swaps_used = 3
     const res = await call('transform', { token: 'tok-free', body: transformBody() })
     expect(res.statusCode).toBe(403)
-    expect(res.body).toMatchObject({ code: 'limit_reached', used: 5, limit: 5 })
+    expect(res.body).toMatchObject({ code: 'limit_reached', used: 3, limit: 3 })
     expect(create).not.toHaveBeenCalled()
   })
 
-  it('Plus (50) and Premium (150) subscribers keep their allowances', async () => {
-    db.state.profiles[PLUS.id].swaps_used = 49
-    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.usage).toMatchObject({ used: 50, limit: 50 })
+  it('Membership (20) and existing Premium (150) subscribers get their allowances', async () => {
+    db.state.profiles[PLUS.id].swaps_used = 19
+    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.usage).toMatchObject({ used: 20, limit: 20 })
     expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.code).toBe('limit_reached')
     db.state.profiles[PLUS.id].plan = 'family'
-    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.usage).toMatchObject({ used: 51, limit: 150 })
+    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.usage).toMatchObject({ used: 21, limit: 150 })
+  })
+
+  it('members who bought before the price change keep their purchased allowance (server-only list)', async () => {
+    process.env.LEGACY_MONTHLY_LIMITS = JSON.stringify({ [PLUS.id]: 50 })
+    db.state.profiles[PLUS.id].swaps_used = 20
+    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.usage).toMatchObject({ used: 21, limit: 50 })
+    // a lapsed subscription falls back to Free: the legacy allowance never applies to a free account
+    db.state.profiles[PLUS.id].plan = 'free'
+    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.code).toBe('limit_reached')
+    // everyone else is unaffected, and a malformed setting is ignored
+    expect((await call('transform', { token: 'tok-free', body: transformBody() })).body.usage).toMatchObject({ limit: 3 })
+    process.env.LEGACY_MONTHLY_LIMITS = 'not json'
+    db.state.profiles[PLUS.id].plan = 'wellness'
+    expect((await call('transform', { token: 'tok-plus', body: transformBody() })).body.code).toBe('limit_reached')
   })
 
   it('Español: same rules, the language reaches the model and comes back', async () => {
@@ -115,7 +129,7 @@ describe('/api/transform — who may generate, and what is counted', () => {
   })
 
   it('parallel requests cannot overshoot: one slot left, two requests, one recipe', async () => {
-    db.state.profiles[FREE.id].swaps_used = 4
+    db.state.profiles[FREE.id].swaps_used = 2
     let release; const hold = new Promise(r => { release = r })
     create.mockImplementation(async () => { await hold; return modelReply(recipe()) })
     const a = call('transform', { token: 'tok-free', body: transformBody() })
@@ -123,7 +137,7 @@ describe('/api/transform — who may generate, and what is counted', () => {
     const b = await call('transform', { token: 'tok-free', body: transformBody() })
     expect(b.body.code).toBe('limit_reached')
     release()
-    expect((await a).body.usage.used).toBe(5)
+    expect((await a).body.usage.used).toBe(3)
     expect(create).toHaveBeenCalledTimes(1)
   })
 
@@ -263,19 +277,19 @@ describe('/api/suggest and /api/sync-recipe', () => {
 
 describe('before the database migration is installed', () => {
   beforeEach(() => {
-    db = fakeSupabase({ ledgerInstalled: false, users: { 'tok-free': FREE }, profiles: { [FREE.id]: { plan: 'free', swaps_used: 4, swaps_month: month } } })
+    db = fakeSupabase({ ledgerInstalled: false, users: { 'tok-free': FREE }, profiles: { [FREE.id]: { plan: 'free', swaps_used: 2, swaps_month: month } } })
   })
   it('the routes keep working, the server (not the browser) counts, and the allowance still applies', async () => {
     const res = await call('transform', { token: 'tok-free', body: transformBody() })
     expect(res.statusCode).toBe(200)
-    expect(res.body.usage).toMatchObject({ used: 5, limit: 5 })
-    expect(db.state.profiles[FREE.id].swaps_used).toBe(5)
+    expect(res.body.usage).toMatchObject({ used: 3, limit: 3 })
+    expect(db.state.profiles[FREE.id].swaps_used).toBe(3)
     expect((await call('transform', { token: 'tok-free', body: transformBody() })).body.code).toBe('limit_reached')
   })
   it('a failed recipe is still not counted, and forged tokens are still refused', async () => {
     create.mockRejectedValueOnce(new Error('down'))
     await call('transform', { token: 'tok-free', body: transformBody() })
-    expect(db.state.profiles[FREE.id].swaps_used).toBe(4)
+    expect(db.state.profiles[FREE.id].swaps_used).toBe(2)
     expect((await call('transform', { token: 'forged', body: transformBody() })).statusCode).toBe(401)
   })
 })
