@@ -1,0 +1,16 @@
+export default {
+  'scan.button': 'Scan a recipe card',
+  'scan.addBack': 'Back of card',
+  'scan.read': 'Read My Recipe Card',
+  'scan.reading': 'Reading your card… about 15 seconds',
+  'scan.photoAlt': 'Recipe card photo {n}',
+  'scan.removePhoto': 'Remove photo {n}',
+  'scan.privacy': 'Your photos are used only to read the recipe. Old2New does not save them. Scanning does not use a Recipe Upgrade.',
+  'scan.review': 'Please check the recipe in the box above and fix anything that looks wrong before you transform it.',
+  'scan.uncertain': 'Words marked [?] were hard to read ({count}).',
+  'scan.undo': 'Undo and put back what I had',
+  'scan.err.photo': 'That photo could not be used. Please choose a JPEG or PNG picture.',
+  'scan.err.notRecipe': "We couldn't find a recipe in that photo. Try a closer, brighter photo of the card.",
+  'scan.err.generic': 'We could not read that photo. Please try again, or type the recipe instead.',
+  'scan.err.connect': 'Could not connect. Please check your internet connection and try again.',
+}

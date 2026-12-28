@@ -1459,6 +1459,7 @@ export default function App() {
             onWhatSoundsGood={() => setScreen('suggest')} isTWA={isTWA} showUpgrade={!isTWA || !!storeIAP}
             onViewReferences={goToReferences}
             servings={servingsChoice} onServingsChange={handleServingsChoice}
+            canScan={!!user}
           />
         )
       case 'results':

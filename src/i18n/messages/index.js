@@ -44,6 +44,8 @@ import en_loading from './en/loading.js'
 import es_loading from './es/loading.js'
 import en_keepsake from './en/keepsake.js'
 import es_keepsake from './es/keepsake.js'
+import en_scan from './en/scan.js'
+import es_scan from './es/scan.js'
 
 export const en = {
   ...en_common,
@@ -69,6 +71,7 @@ export const en = {
   ...en_servings,
   ...en_loading,
   ...en_keepsake,
+  ...en_scan,
 }
 
 export const es = {
@@ -95,5 +98,6 @@ export const es = {
   ...es_servings,
   ...es_loading,
   ...es_keepsake,
+  ...es_scan,
 }
 

@@ -3,6 +3,7 @@ import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
 import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 import ServingsPicker from './shared/ServingsPicker.jsx'
+import RecipeCardScan from './shared/RecipeCardScan.jsx'
 
 const DIETS = [
   { id: 'GLP-1 Friendly', labelKey: 'diets.glp1.label', icon: '💊' },
@@ -25,6 +26,7 @@ export default function HomeScreen({
   dietaryPreferences, onWhatSoundsGood, isTWA, showUpgrade,
   healthGoal, onHealthGoalChange, onViewReferences,
   servings, onServingsChange,
+  canScan = false,
 }) {
   // Upgrade controls: web always; iOS native via Apple IAP (showUpgrade);
   // Android TWA never (no Play Billing).
@@ -71,6 +73,11 @@ export default function HomeScreen({
           disabled={isLoading}
           rows={5}
         />
+
+        {/* Recipe-card photo → text in the box above, for the customer to check first. */}
+        {canScan && (
+          <RecipeCardScan currentText={recipeInput} onText={onRecipeChange} disabled={isLoading} />
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p className="diet-section-label" style={{ margin: 0 }}>
