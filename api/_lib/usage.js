@@ -49,7 +49,7 @@ export function bearerToken(req) {
   return m ? m[1] : null
 }
 
-function adminClient(env = process.env) {
+export function adminClient(env = process.env) {
   const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL
   const key = env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return null

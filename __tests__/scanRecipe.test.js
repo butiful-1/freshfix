@@ -45,6 +45,21 @@ describe('/api/scan-recipe', () => {
     expect(sent.system).toMatch(/Do NOT add, remove, improve/)
   })
 
+  it('a Spanish card gets Spanish section headings, the cook\'s words untouched', async () => {
+    const { localizeHeadings, readRecipeCard } = await import('../api/scan-recipe.js')
+    const es = 'Arroz con Leche de Mamá\n\nIngredients:\n- 1 taza de arroz\n\nInstructions:\n1. Hervir el arroz.'
+    expect(localizeHeadings(es, 'es')).toBe('Arroz con Leche de Mamá\n\nIngredientes:\n- 1 taza de arroz\n\nInstrucciones:\n1. Hervir el arroz.')
+    expect(localizeHeadings(es, 'en')).toBe(es)
+    expect(localizeHeadings('Ingredientes:\n- 1 taza', 'es')).toBe('Ingredientes:\n- 1 taza')
+    // A line that merely contains the word is never rewritten.
+    expect(localizeHeadings('Mix the dry Ingredients: then bake', 'es')).toBe('Mix the dry Ingredients: then bake')
+    const client = { messages: { create: async () => reply({ isRecipe: true, language: 'es', title: 'Arroz', text: es, uncertain: 0 }) } }
+    const r = await readRecipeCard({ images: [{ mediaType: 'image/jpeg', data: JPEG_B64 }], client })
+    expect(r.text).toContain('Ingredientes:')
+    expect(r.text).toContain('Instrucciones:')
+    expect(r.text).not.toMatch(/Ingredients:|Instructions:/)
+  })
+
   it('front and back of one card go in one request, in order', async () => {
     await call({ body: photos(2) })
     const content = create.mock.calls[0][0].messages[0].content

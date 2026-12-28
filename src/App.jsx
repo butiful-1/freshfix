@@ -25,7 +25,7 @@ import OnboardingScreen from './components/OnboardingScreen'
 import { fetchRecipeImage } from './recipeImage.js'
 import { apiFetch } from './apiAuth.js'
 import { createShareLink, stopSharingRecipe, stopSharing, listShares, existingShareUrl, shareSourceKey } from './shareClient.js'
-import { requestTransform, TRANSFORM_TIMEOUT_MS } from './transformRequest.js'
+import { requestTransform, recoverTransform, newRecoveryId, TRANSFORM_TIMEOUT_MS } from './transformRequest.js'
 import LoadingProgress from './components/shared/LoadingProgress.jsx'
 import { linkOnlyProblem } from './recipeLinks.js'
 import { useI18n } from './i18n/index.jsx'
@@ -984,27 +984,37 @@ export default function App() {
       controller.abort()
     }, TRANSFORM_TIMEOUT_MS)
 
+    // One id per tap: if the answer is lost on the way, the same recipe can be
+    // fetched again without a new generation or another Recipe Upgrade.
+    const recoveryId = newRecoveryId()
     try {
       let data
       try {
         data = await requestTransform(apiUrl('/api/transform'),
-          { recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage, servings: servingsChoice },
+          { recipe: recipeInput, diets: selectedDiets, dietaryPreferences, healthGoal, language: recipeLanguage, servings: servingsChoice, recoveryId },
           { signal: controller.signal })
       } catch (e) {
         if (e.name === 'AbortError') throw e
-        // The server enforces the plan. These answers arrive before any recipe is
-        // generated, so nothing was used.
-        if (e.code === 'limit_reached') {
-          if (e.usage) setSwapUsage(prev => ({ ...prev, count: e.usage.used }))
-          if (Number.isInteger(e.usage?.limit)) setServerLimit(e.usage.limit)
-          setShowUpgradeModal(true)
-          return
+        if (!e.recoverable) {
+          // The server enforces the plan. These answers arrive before any recipe is
+          // generated, so nothing was used.
+          if (e.code === 'limit_reached') {
+            if (e.usage) setSwapUsage(prev => ({ ...prev, count: e.usage.used }))
+            if (Number.isInteger(e.usage?.limit)) setServerLimit(e.usage.limit)
+            setShowUpgradeModal(true)
+            return
+          }
+          if (e.code === 'rate_limited') throw new Error(t('common.rateLimited'))
+          if (e.code === 'auth_required') throw new Error(t('common.sessionExpired'))
+          if (e.code === 'too_long') throw new Error(t('common.recipeTooLong'))
+          // Server messages are English; keep them for English, use translated text otherwise.
+          throw new Error(lang === 'en' && e.fromServer ? e.message : (e.status === 503 ? t('common.kitchenBusy') : (lang === 'en' ? t('common.transformFailed') : t('common.somethingWrong'))))
         }
-        if (e.code === 'rate_limited') throw new Error(t('common.rateLimited'))
-        if (e.code === 'auth_required') throw new Error(t('common.sessionExpired'))
-        if (e.code === 'too_long') throw new Error(t('common.recipeTooLong'))
-        // Server messages are English; keep them for English, use translated text otherwise.
-        throw new Error(lang === 'en' && e.fromServer ? e.message : (e.status === 503 ? t('common.kitchenBusy') : (lang === 'en' ? t('common.transformFailed') : t('common.somethingWrong'))))
+        // Connection dropped on the way. The server may have finished (and counted)
+        // the recipe: fetch that same recipe instead of making a new one. Free.
+        data = user ? await recoverTransform(apiUrl('/api/transform'), recoveryId, { signal: controller.signal }) : null
+        if (controller.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' })
+        if (!data) throw new Error(t('common.connectionLost'))
       }
       // `usage` is the server's count for this month; `usageId` ties image retries to this recipe.
       const { usage: serverUsage, ...recipeData } = data

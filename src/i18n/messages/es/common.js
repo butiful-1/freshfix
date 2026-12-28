@@ -6,6 +6,7 @@ export default {
   'common.linkOnlySocial': 'Old2New no puede abrir enlaces de Facebook, Instagram, TikTok ni de otras redes sociales. Copia los ingredientes y los pasos de la publicación y pégalos aquí, o escribe el nombre del platillo. No se usó ninguna mejora de receta.',
   'common.selectDiet': 'Elige una preferencia de dieta o escribe un objetivo de salud.',
   'common.transformFailed': 'No se pudo transformar la receta.',
+  'common.connectionLost': 'Se perdió la conexión antes de que llegara la receta. Revisa tu conexión e inténtalo de nuevo.',
   'common.transformTimeout': 'La transformación tardó demasiado. Revisa tu conexión e inténtalo de nuevo.',
   'common.kitchenBusy': '🌿 Nuestra cocina está un poco ocupada en este momento. ¡Inténtalo de nuevo en un momento!',
   'common.syncFailed': 'No se pudo sincronizar de forma segura la receta actualizada. Inténtalo de nuevo.',

@@ -6,6 +6,7 @@ export default {
   'common.linkOnlySocial': "Old2New can't open Facebook, Instagram, TikTok or other social media links. Please copy the recipe's ingredients and steps from the post and paste them here, or type the dish name. No Recipe Upgrade was used.",
   'common.selectDiet': 'Please select a diet preference or enter a health goal.',
   'common.transformFailed': 'Failed to transform recipe.',
+  'common.connectionLost': 'Your connection dropped before the recipe arrived. Please check your connection and try again.',
   'common.transformTimeout': 'The transformation timed out. Please check your connection and try again.',
   'common.kitchenBusy': '🌿 Our kitchen is a little busy right now. Please try again in a moment!',
   'common.syncFailed': 'Could not safely sync the updated recipe. Please try again.',

@@ -35,9 +35,23 @@ Respond ONLY with JSON:
 {
   "isRecipe": true or false,
   "title": "recipe title as written, or empty string",
-  "text": "the recipe as plain text: the title on the first line, then 'Ingredients:' with one ingredient per line starting with '- ', then 'Instructions:' with numbered steps. Include serving size, oven temperature, pan size and notes exactly as written.",
+  "language": "the language the card is written in, as a 2-letter code such as en or es",
+  "text": "the recipe as plain text: the title on the first line, then an ingredients heading with one ingredient per line starting with '- ', then an instructions heading with numbered steps. Write the two headings in the card's language: 'Ingredients:' and 'Instructions:' for English, 'Ingredientes:' and 'Instrucciones:' for Spanish. Include serving size, oven temperature, pan size and notes exactly as written.",
   "uncertain": number of [?] marks used
 }`
+
+// The two section headings we add (never the cook's own words) follow the
+// card's language. Deterministic, so a Spanish card never gets English headings.
+const HEADINGS = {
+  es: { ingredients: 'Ingredientes:', instructions: 'Instrucciones:' },
+}
+export function localizeHeadings(text, language) {
+  const h = HEADINGS[String(language || '').toLowerCase().slice(0, 2)]
+  if (!h || typeof text !== 'string') return text
+  return text
+    .replace(/^[ \t]*Ingredients:[ \t]*$/im, h.ingredients)
+    .replace(/^[ \t]*(Instructions|Directions):[ \t]*$/im, h.instructions)
+}
 
 function badRequest(res, error, code) {
   return res.status(400).json({ error, code })
@@ -72,7 +86,7 @@ export async function readRecipeCard({ images, client }) {
     messages: [{ role: 'user', content }],
   })
   const parsed = parseJsonResponse(message.content?.[0]?.text || '')
-  const text = typeof parsed.text === 'string' ? parsed.text.trim().slice(0, 8000) : ''
+  const text = typeof parsed.text === 'string' ? localizeHeadings(parsed.text.trim(), parsed.language).slice(0, 8000) : ''
   return {
     isRecipe: parsed.isRecipe !== false && text.length > 0,
     title: typeof parsed.title === 'string' ? parsed.title.trim().slice(0, 200) : '',

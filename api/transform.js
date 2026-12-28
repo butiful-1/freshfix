@@ -4,7 +4,8 @@ import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
-import { guardUsage, applyCors } from './_lib/usage.js'
+import { guardUsage, applyCors, isUuid } from './_lib/usage.js'
+import { keepForRecovery, handleRecover } from './_lib/transformRecovery.js'
 import { normalizeServings } from '../src/servings.js'
 import { linkOnlyProblem } from '../src/recipeLinks.js'
 
@@ -113,6 +114,8 @@ export default async function handler(req, res) {
   applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
+  // The app lost a finished recipe (connection dropped): give it back, free.
+  if (req.method === 'GET' && (req.query?.recover || /[?&]recover=/.test(req.url || ''))) return handleRecover(req, res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   // Long generations: after KEEPALIVE_AFTER_MS commit a 200 JSON response and send
@@ -149,6 +152,9 @@ export default async function handler(req, res) {
   // Optional: 1–12 servings chosen in the app. Anything else is ignored (older
   // apps send nothing, and the recipe keeps its natural serving size).
   const servings = normalizeServings((req.body || {}).servings)
+  // Random id the app makes per tap of "Transform"; lets it fetch this recipe
+  // again if the answer is lost on the way (see _lib/transformRecovery.js).
+  const recoveryId = isUuid((req.body || {}).recoveryId) ? req.body.recoveryId : null
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
@@ -264,6 +270,8 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     delivered = !clientGone
     const usage = await gate.finish(delivered)
     if (usage) result.usage = usage
+    // Counted → keep it briefly so a lost answer can be recovered without a new charge.
+    if (delivered && gate.user?.id && recoveryId) await keepForRecovery({ userId: gate.user.id, recoveryId, result })
     return respond(200, result)
   } catch (err) {
     console.error('Transform error:', err.message, JSON.stringify({ totalMs: Date.now() - t0 }))
