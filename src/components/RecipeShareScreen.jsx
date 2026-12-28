@@ -63,7 +63,7 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: 24, textAlign: 'center' }}>
         <div style={{ fontSize: 56, marginBottom: 16 }}>🍽️</div>
         <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>{t('share.notFoundTitle')}</h2>
-        <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 28 }}>{t('share.notFoundBody')}</p>
+        <p style={{ fontSize: 17, color: 'var(--text-muted)', marginBottom: 28 }}>{t('share.notFoundBody')}</p>
         <button className="btn btn-primary" onClick={onSignUp} style={{ maxWidth: 280, width: '100%' }}>
           {t('share.transformOwn')}
         </button>
@@ -86,10 +86,10 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
       <div style={{ background: 'linear-gradient(135deg, var(--green-pale), #F0FDF4)', borderBottom: '1px solid var(--green-light)', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
         <span style={{ fontSize: 22 }} aria-hidden="true">🌿</span>
         <div style={{ lineHeight: 1.15 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.3 }}>
+          <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.3 }}>
             Old<span style={{ color: 'var(--amber)' }}>2</span><span style={{ color: 'var(--green)' }}>New</span> <span style={{ fontWeight: 700, color: 'var(--text-secondary, #475569)' }}>Healthy Recipes</span>
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 600 }}>{t('share.tagline')} · old2new.app</div>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>{t('share.tagline')} · old2new.app</div>
         </div>
       </div>
 
@@ -116,7 +116,7 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
           {[['share.servings', tr.servings], ['share.prep', tr.prepTime], ['share.cook', tr.cookTime]].filter(([, v]) => v).map(([label, val]) => (
             <div key={label} style={{ textAlign: 'center', flex: 1 }}>
               <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)' }}>{val}</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t(label)}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t(label)}</div>
             </div>
           ))}
         </div>
@@ -128,25 +128,25 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
       {/* Nutrition */}
       {hasNutrition && (
         <div data-testid="public-nutrition" style={{ margin: '4px 16px 0', padding: '14px 14px 10px', border: '1px solid var(--gray-200)', borderRadius: 14 }}>
-          <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('share.nutritionTitle')}</p>
+          <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 10px' }}>{t('share.nutritionTitle')}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(54px, 1fr))', gap: 6 }}>
             {caloriesAfter != null && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--green-dark)' }}>{caloriesAfter}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('share.caloriesLabel')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('share.caloriesLabel')}</div>
               </div>
             )}
             {after && MACROS.filter(k => after[k] != null).map(k => (
               <div key={k} style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{after[k]} g</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t(`results.macro.${k}`)}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t(`results.macro.${k}`)}</div>
               </div>
             ))}
           </div>
           {caloriesBefore != null && caloriesAfter != null && caloriesBefore > caloriesAfter && (
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '10px 0 0', textAlign: 'center' }}>{t('share.originalCal', { cal: caloriesBefore })}</p>
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '10px 0 0', textAlign: 'center' }}>{t('share.originalCal', { cal: caloriesBefore })}</p>
           )}
-          <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 0', textAlign: 'center' }}>{t('share.estimateNote')}</p>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '6px 0 0', textAlign: 'center' }}>{t('share.estimateNote')}</p>
         </div>
       )}
 
@@ -154,7 +154,7 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
       <div style={{ display: 'flex', borderBottom: '1px solid var(--gray-200)', position: 'sticky', top: 0, zIndex: 10, background: 'white', marginTop: 14 }}>
         {[['recipe', t('share.recipeTab')], ...(ingredientSwaps.length ? [['swaps', t('share.swapsTab')]] : [])].map(([tab, label]) => (
           <button key={tab} onClick={() => setActiveTab(tab)} style={{
-            flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)',
+            flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, fontFamily: 'var(--font)',
             color: activeTab === tab ? 'var(--green-dark)' : 'var(--text-muted)',
             borderBottom: activeTab === tab ? '2px solid var(--green)' : '2px solid transparent', marginBottom: -1,
           }}>{label}</button>
@@ -225,11 +225,11 @@ export default function RecipeShareScreen({ recipeId, onSignUp, onLogin, initial
 
       {/* Invitation (sticky, compact) */}
       <div className="share-cta-bar" style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 430, boxSizing: 'border-box', background: 'white', borderTop: '1px solid var(--gray-200)', padding: '10px 16px calc(14px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 6, zIndex: 20 }}>
-        <p style={{ fontSize: 13, color: 'var(--text-secondary, #475569)', textAlign: 'center', margin: 0 }}>
+        <p style={{ fontSize: 15, color: 'var(--text-secondary, #475569)', textAlign: 'center', margin: 0 }}>
           <strong>{t('share.ctaTitle')}</strong> {t('share.ctaBody')}
         </p>
-        <button className="btn btn-primary" onClick={onSignUp} style={{ fontSize: 15 }}>{t('share.cta')}</button>
-        <button onClick={onLogin} style={{ background: 'none', border: 'none', fontSize: 12.5, color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}>
+        <button className="btn btn-primary" onClick={onSignUp} style={{ fontSize: 17 }}>{t('share.cta')}</button>
+        <button onClick={onLogin} style={{ background: 'none', border: 'none', fontSize: 14, color: 'var(--text-muted)', cursor: 'pointer', fontWeight: 600 }}>
           {t('share.signIn')}
         </button>
       </div>

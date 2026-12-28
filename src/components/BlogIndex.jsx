@@ -54,7 +54,7 @@ export default function BlogIndex({ onSignUp, onLogin }) {
                   padding: '28px 4px', borderBottom: '1px solid #EDE8E1',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#7D8E7F', marginBottom: 8, fontFamily: SF }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: '#7D8E7F', marginBottom: 8, fontFamily: SF }}>
                   {formatDate(post.date, lang)}
                 </div>
                 <h2 style={{ fontFamily: SRF, fontSize: 26, fontWeight: 700, color: T, letterSpacing: -0.5, marginBottom: 8, lineHeight: 1.25 }}>

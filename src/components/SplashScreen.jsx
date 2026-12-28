@@ -116,7 +116,7 @@ function ImgPh({ file, className, style }) {
         <circle cx="8.5" cy="8.5" r="1.5" fill="#5C4D3A" />
         <path d="M3 16l5-5 4 4 3-3 6 6" stroke="#5C4D3A" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span style={{ fontSize: 10, color: '#B8AFA3', letterSpacing: 1.8, textTransform: 'uppercase', fontFamily: SF }}>
+      <span style={{ fontSize: 13, color: '#B8AFA3', letterSpacing: 1.8, textTransform: 'uppercase', fontFamily: SF }}>
         {file}
       </span>
     </div>
@@ -163,7 +163,7 @@ function FaqItem({ q, a }) {
         }}>+</span>
       </button>
       {open && (
-        <p style={{ fontSize: 15, color: TM, lineHeight: 1.8, paddingBottom: 22, marginTop: -4, fontFamily: SF }}>
+        <p style={{ fontSize: 17, color: TM, lineHeight: 1.8, paddingBottom: 22, marginTop: -4, fontFamily: SF }}>
           {a}
         </p>
       )}
@@ -330,22 +330,22 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             {!isTWA && (
               <>
                 <a href="/recipes"
-                  style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
+                  style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
                 >{t('landing.nav.recipes')}</a>
                 <a href="/cookbooks"
-                  style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
+                  style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
                 >{t('cookbooks.nav')}</a>
                 <a href="/blog"
-                  style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
+                  style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
                 >{t('landing.nav.blog')}</a>
                 <a href="/about"
-                  style={{ fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
+                  style={{ fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s', textDecoration: 'none' }}
                   onMouseEnter={e => e.currentTarget.style.color = T}
                   onMouseLeave={e => e.currentTarget.style.color = TM}
                 >{t('landing.nav.about')}</a>
@@ -356,18 +356,18 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               { label: t('landing.nav.faq'), action: () => scrollTo(faqRef) },
             ].map(({ label, action }) => (
               <button key={label} onClick={action}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, transition: 'color 0.15s' }}
                 onMouseEnter={e => e.currentTarget.style.color = T}
                 onMouseLeave={e => e.currentTarget.style.color = TM}
               >{label}</button>
             ))}
             <button onClick={onLogin}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, marginLeft: 4, transition: 'color 0.15s' }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 500, color: TM, padding: '8px 16px', borderRadius: 5, fontFamily: SF, marginLeft: 4, transition: 'color 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.color = T}
               onMouseLeave={e => e.currentTarget.style.color = TM}
             >{t('landing.nav.signIn')}</button>
             <button onClick={onSignUp}
-              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '10px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: SF, marginLeft: 8, transition: 'background 0.15s' }}
+              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '10px 24px', fontSize: 16, fontWeight: 600, cursor: 'pointer', fontFamily: SF, marginLeft: 8, transition: 'background 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
             >{t('landing.nav.getStarted')}</button>
@@ -390,7 +390,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               </svg>
             </button>
             <button onClick={onSignUp}
-              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '9px 20px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: SF }}
+              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '9px 20px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: SF }}
             >{t('landing.nav.getStarted')}</button>
           </div>
         </div>
@@ -402,27 +402,27 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             {!isTWA && (
               <>
                 <a href="/recipes"
-                  style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
+                  style={{ display: 'block', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('landing.nav.recipes')}</a>
                 <a href="/cookbooks"
-                  style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
+                  style={{ display: 'block', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('cookbooks.nav')}</a>
                 <a href="/blog"
-                  style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
+                  style={{ display: 'block', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('landing.nav.blog')}</a>
                 <a href="/about"
-                  style={{ display: 'block', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
+                  style={{ display: 'block', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, textDecoration: 'none', borderBottom: '1px solid #F3EFE9' }}
                 >{t('landing.nav.about')}</a>
               </>
             )}
             <button onClick={() => closeMenuAndScrollTo(howRef)}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
             >{t('landing.nav.how')}</button>
             <button onClick={() => closeMenuAndScrollTo(faqRef)}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF, borderBottom: '1px solid #F3EFE9' }}
             >{t('landing.nav.faq')}</button>
             <button onClick={() => { setMobileMenuOpen(false); onLogin() }}
-              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontSize: 17, fontWeight: 500, color: T, padding: '16px 24px', fontFamily: SF }}
             >{t('landing.nav.signIn')}</button>
           </div>
         )}
@@ -448,7 +448,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
         </div>
 
         <div className="hp-hero-text">
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 28, fontFamily: SF }}>
+          <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 28, fontFamily: SF }}>
             {t('landing.hero.eyebrow')}
           </p>
           <h1 style={{ fontFamily: SRF, fontSize: 'clamp(40px, 5vw, 68px)', fontWeight: 700, color: T, letterSpacing: -2, lineHeight: 1.02, marginBottom: 18 }}>
@@ -459,12 +459,12 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
           </h2>
           <div className="hp-hero-btns">
             <button onClick={onSignUp}
-              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '15px 38px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s', whiteSpace: 'nowrap' }}
+              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '15px 38px', fontSize: 17, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s', whiteSpace: 'nowrap' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
             >{t('landing.hero.startFree')}</button>
             <button onClick={() => scrollTo(recipesRef)}
-              style={{ background: 'transparent', color: T, border: '1.5px solid #C2BAB0', borderRadius: 4, padding: '14px 32px', fontSize: 15, fontWeight: 500, cursor: 'pointer', fontFamily: SF, transition: 'border-color 0.15s', whiteSpace: 'nowrap' }}
+              style={{ background: 'transparent', color: T, border: '1.5px solid #C2BAB0', borderRadius: 4, padding: '14px 32px', fontSize: 17, fontWeight: 500, cursor: 'pointer', fontFamily: SF, transition: 'border-color 0.15s', whiteSpace: 'nowrap' }}
               onMouseEnter={e => e.currentTarget.style.borderColor = T}
               onMouseLeave={e => e.currentTarget.style.borderColor = '#C2BAB0'}
             >{t('landing.hero.browse')}</button>
@@ -525,7 +525,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                         style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3, display: 'block' }}
                       />
                       <figcaption style={{
-                        fontSize: 15, fontWeight: 600, color: T,
+                        fontSize: 17, fontWeight: 600, color: T,
                         marginTop: 16, lineHeight: 1.4, fontFamily: SF,
                       }}>
                         {r.title}
@@ -544,7 +544,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                 style={{
                   display: 'inline-block', background: 'transparent', color: T,
                   border: '1.5px solid #C2BAB0', borderRadius: 4, padding: '14px 32px',
-                  fontSize: 15, fontWeight: 500, fontFamily: SF, textDecoration: 'none',
+                  fontSize: 17, fontWeight: 500, fontFamily: SF, textDecoration: 'none',
                   transition: 'border-color 0.15s',
                 }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = T}
@@ -607,7 +607,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
 
         <FadeIn className="hp-editorial-text" style={{ position: 'relative', zIndex: 2, background: 'rgba(255,252,246,0.96)' }}>
           <div>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 24, fontFamily: SF }}>
+            <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 24, fontFamily: SF }}>
               {t('landing.story.eyebrow')}
             </p>
             <h2 style={{ fontFamily: SRF, fontSize: 'clamp(26px, 3.5vw, 44px)', fontWeight: 700, color: T, letterSpacing: -1.2, lineHeight: 1.15, marginBottom: 24 }}>
@@ -620,7 +620,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               style={{
                 background: 'transparent', color: GD,
                 border: '1.5px solid #22C55E', borderRadius: 4,
-                padding: '13px 30px', fontSize: 15, fontWeight: 600,
+                padding: '13px 30px', fontSize: 17, fontWeight: 600,
                 cursor: 'pointer', fontFamily: SF, transition: 'all 0.15s',
               }}
               onMouseEnter={e => { e.currentTarget.style.background = G; e.currentTarget.style.color = 'white'; e.currentTarget.style.borderColor = G }}
@@ -649,7 +649,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   </h3>
                   {item.paragraphs.map((p, j) => (
                     <p key={j} style={{
-                      fontSize: 15, color: TM, lineHeight: 1.95, fontFamily: SF,
+                      fontSize: 17, color: TM, lineHeight: 1.95, fontFamily: SF,
                       whiteSpace: 'pre-line',
                       marginBottom: j < item.paragraphs.length - 1 ? 18 : 0,
                     }}>
@@ -697,16 +697,16 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
 
             {/* Left: editorial intro */}
             <div className="hp-faq-intro">
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 20, fontFamily: SF }}>
+              <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: 2.5, color: '#7D8E7F', textTransform: 'uppercase', marginBottom: 20, fontFamily: SF }}>
                 {t('landing.faq.eyebrow')}
               </p>
               <h2 style={{ fontFamily: SRF, fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 700, color: T, letterSpacing: -1, lineHeight: 1.2, marginBottom: 20 }}>
                 {t('landing.faq.title')}
               </h2>
-              <p style={{ fontSize: 15, color: TM, lineHeight: 1.85, fontFamily: SF, marginBottom: 16 }}>
+              <p style={{ fontSize: 17, color: TM, lineHeight: 1.85, fontFamily: SF, marginBottom: 16 }}>
                 {t('landing.faq.intro1')}
               </p>
-              <p style={{ fontSize: 15, color: TM, lineHeight: 1.85, fontFamily: SF }}>
+              <p style={{ fontSize: 17, color: TM, lineHeight: 1.85, fontFamily: SF }}>
                 {t('landing.faq.intro2')}
               </p>
             </div>
@@ -751,12 +751,12 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 300, margin: '0 auto' }}>
             <button onClick={onSignUp}
-              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '17px 36px', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s' }}
+              style={{ background: G, color: 'white', border: 'none', borderRadius: 4, padding: '17px 36px', fontSize: 17, fontWeight: 600, cursor: 'pointer', fontFamily: SF, transition: 'background 0.15s' }}
               onMouseEnter={e => e.currentTarget.style.background = GD}
               onMouseLeave={e => e.currentTarget.style.background = G}
             >{t('landing.cta.startFree')}</button>
             <button onClick={onLogin}
-              style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: 14, cursor: 'pointer', fontFamily: SF, padding: '6px 0' }}
+              style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: 16, cursor: 'pointer', fontFamily: SF, padding: '6px 0' }}
             >
               {t('landing.cta.haveAccount')}{' '}
               <span style={{ color: 'white', fontWeight: 600 }}>{t('landing.cta.signIn')}</span>
@@ -783,7 +783,7 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
                   Old<span style={{ color: '#F59E0B' }}>2</span><span style={{ color: G }}>New</span>
                 </span>
               </button>
-              <p style={{ fontSize: 15, color: '#5A5A5A', fontFamily: SF, paddingLeft: 54 }}>
+              <p style={{ fontSize: 17, color: '#5A5A5A', fontFamily: SF, paddingLeft: 54 }}>
                 {t('landing.footer.tagline')}
               </p>
             </div>
@@ -812,22 +812,22 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
             {!isTWA && (
               <>
                 <a href="/recipes"
-                  style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
+                  style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
                 >{t('landing.nav.recipes')}</a>
                 <a href="/cookbooks"
-                  style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
+                  style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
                 >{t('cookbooks.nav')}</a>
                 <a href="/blog"
-                  style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
+                  style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
                 >{t('landing.nav.blog')}</a>
                 <a href="/about"
-                  style={{ fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
+                  style={{ fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4, textDecoration: 'none' }}
                   onMouseEnter={e => e.target.style.color = G}
                   onMouseLeave={e => e.target.style.color = '#2B2B2B'}
                 >{t('landing.nav.about')}</a>
@@ -838,20 +838,20 @@ export default function SplashScreen({ onSignUp, onLogin, isTWA }) {
               { label: t('landing.nav.faq'), action: () => scrollTo(faqRef) },
             ].map(({ label, action }) => (
               <button key={label} onClick={action}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4 }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 15, color: '#2B2B2B', fontFamily: SF, padding: '4px 10px', borderRadius: 4 }}
                 onMouseEnter={e => e.currentTarget.style.color = G}
                 onMouseLeave={e => e.currentTarget.style.color = '#2B2B2B'}
               >{label}</button>
             ))}
-            <span style={{ color: '#D1C9BE', fontSize: 13, padding: '0 2px' }}>·</span>
-            <a href="/privacy.html" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.privacy')}</a>
-            <a href="/terms.html"   style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.terms')}</a>
+            <span style={{ color: '#D1C9BE', fontSize: 15, padding: '0 2px' }}>·</span>
+            <a href="/privacy.html" style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.privacy')}</a>
+            <a href="/terms.html"   style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.terms')}</a>
             {/* /contact is a web-only public page (full reload, no app chrome) — hidden in-app. */}
-            {!isTWA && <a href="/contact" style={{ fontSize: 13, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.contact')}</a>}
+            {!isTWA && <a href="/contact" style={{ fontSize: 15, color: '#2B2B2B', textDecoration: 'none', padding: '4px 10px' }} onMouseEnter={e => e.target.style.color = G} onMouseLeave={e => e.target.style.color = '#2B2B2B'}>{t('landing.footer.contact')}</a>}
           </div>
 
           {/* Legal */}
-          <p style={{ fontSize: 11, color: '#666666', textAlign: 'center', lineHeight: 1.8, fontFamily: SF }}>
+          <p style={{ fontSize: 13, color: '#666666', textAlign: 'center', lineHeight: 1.8, fontFamily: SF }}>
             {t('landing.footer.legal')}
           </p>
 

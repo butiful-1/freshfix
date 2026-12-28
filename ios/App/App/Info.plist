@@ -37,6 +37,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Old2New uses the camera only when you choose to photograph a recipe card or a cover photo for your cookbook. Photos are not saved by Old2New.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Old2New opens your photos only when you choose a recipe card or a cover photo for your cookbook. Photos are not saved by Old2New.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

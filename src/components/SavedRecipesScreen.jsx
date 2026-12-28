@@ -4,6 +4,8 @@ import { useI18n } from '../i18n/index.jsx'
 import { dietLabel } from '../recipeText.js'
 import { existingShareUrl, shareSourceKey } from '../shareClient.js'
 import { copyText } from './shared/ShareActions.jsx'
+import { buildCookbookPdf } from '../cookbook/buildCookbook.jsx'
+import CookbookOptionsSheet from './CookbookOptionsSheet.jsx'
 
 const DIET_EMOJI = {
   'GLP-1 Friendly': '💊', Keto: '🥑', Mediterranean: '🫒',
@@ -25,23 +27,19 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
   const [copiedId,    setCopiedId]    = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [downloadErr, setDownloadErr] = useState('')
+  const [showOptions, setShowOptions] = useState(false)
+  const [progress, setProgress] = useState(null)
 
-  // Temporary for Google Play closed testing — free testers get cookbook downloads
-  // through July 31, 2026, then this automatically reverts to the paid-plan-only check.
-  const cookbookTestingWindowOpen = new Date() < new Date('2026-08-01T00:00:00Z')
-  const isPaid = plan === 'wellness' || plan === 'family' || cookbookTestingWindowOpen
+  // The personal cookbook is included with a membership (and existing Premium).
+  const isPaid = plan === 'wellness' || plan === 'family'
 
-  const handleDownload = async () => {
+  const handleDownload = async (options) => {
     if (!isPaid || downloading || recipes.length === 0) return
     setDownloading(true)
     setDownloadErr('')
     try {
-      const [{ pdf }, { default: CookbookPDF }] = await Promise.all([
-        import('@react-pdf/renderer'),
-        import('./CookbookPDF'),
-      ])
-      const date = new Date().toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', year: 'numeric' })
-      const blob = await pdf(<CookbookPDF recipes={recipes} generatedDate={date} lang={lang} />).toBlob()
+      const blob = await buildCookbookPdf({ recipes, lang, options, onStage: setProgress })
+      setShowOptions(false)
       if (isNativeApp()) {
         // The iOS WebView ignores <a download>. Write the PDF to the app's
         // cache and hand it to the system share sheet (Save to Files, AirDrop,
@@ -73,8 +71,10 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
       if (/cancel/i.test(String(e?.message || e))) return
       console.error('[Old2New] Cookbook download failed:', e)
       setDownloadErr(t('saved.downloadFailed'))
+      setShowOptions(false)
     } finally {
       setDownloading(false)
+      setProgress(null)
     }
   }
 
@@ -116,15 +116,15 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
   }
   const sharedLinksSection = looseShares.length > 0 && (
     <div data-testid="shared-links" style={{ margin: '4px 16px 16px', padding: 12, border: '1px solid var(--gray-200)', borderRadius: 14 }}>
-      <p style={{ fontSize: 14, fontWeight: 800, margin: '0 0 2px', color: 'var(--text-primary)' }}>{t('saved.sharedLinksTitle')}</p>
-      <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('saved.sharedLinksNote')}</p>
+      <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 2px', color: 'var(--text-primary)' }}>{t('saved.sharedLinksTitle')}</p>
+      <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('saved.sharedLinksNote')}</p>
       {looseShares.map(sh => (
         <div key={sh.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderTop: '1px solid var(--gray-100)' }}>
           {sh.imageUrl ? <img src={sh.imageUrl} alt="" style={{ width: 36, height: 36, borderRadius: 8, objectFit: 'cover' }} /> : <span style={{ fontSize: 24 }}>🥗</span>}
-          <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sh.name || t('saved.defaultName')}</span>
-          <a href={sh.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-dark)' }}>{t('saved.openLink')}</a>
+          <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sh.name || t('saved.defaultName')}</span>
+          <a href={sh.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, fontWeight: 700, color: 'var(--green-dark)' }}>{t('saved.openLink')}</a>
           <button type="button" onClick={() => stopLoose(sh.id)} disabled={stoppingId === sh.id}
-            style={{ fontSize: 12, fontWeight: 700, background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)' }}>
+            style={{ fontSize: 14, fontWeight: 700, background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'var(--font)' }}>
             {stoppingId === sh.id ? t('share.working') : t('saved.stopSharing')}
           </button>
         </div>
@@ -161,7 +161,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
           <div className="header-logo-icon">🌿</div>
           <span className="header-logo-text">Old<span style={{color:'var(--amber)'}}>2</span><span>New</span></span>
         </div>
-        <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600 }}>
+        <span style={{ fontSize: 15, color: 'var(--text-muted)', fontWeight: 600 }}>
           {t(recipes.length === 1 ? 'saved.countOne' : 'saved.countOther', { count: recipes.length })}
         </span>
       </div>
@@ -170,7 +170,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
         <p style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>
           {t('saved.title')}
         </p>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 4 }}>
+        <p style={{ fontSize: 16, color: 'var(--text-muted)', marginTop: 4 }}>
           {t('saved.subtitle')}
         </p>
       </div>
@@ -180,17 +180,27 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
         {isPaid ? (
           <div>
             <button
-              onClick={handleDownload}
-              disabled={downloading}
+              onClick={() => { setDownloadErr(''); setShowOptions(true) }}
+              disabled={downloading || recipes.length === 0}
               className="btn btn-primary"
+              data-testid="cookbook-open"
               style={{ width: '100%', gap: 8, background: downloading ? 'var(--gray-300)' : undefined }}
             >
               {downloading
                 ? <><div className="spinner" /> {t('saved.generating')}</>
                 : <>📖 {t('saved.download')}</>}
             </button>
+            {showOptions && (
+              <CookbookOptionsSheet
+                recipeCount={recipes.length}
+                busy={downloading}
+                progress={progress}
+                onMake={handleDownload}
+                onClose={() => setShowOptions(false)}
+              />
+            )}
             {downloadErr && (
-              <p style={{ fontSize: 13, color: 'var(--red, #EF4444)', marginTop: 6, textAlign: 'center' }}>
+              <p style={{ fontSize: 15, color: 'var(--red, #EF4444)', marginTop: 6, textAlign: 'center' }}>
                 {downloadErr}
               </p>
             )}
@@ -207,10 +217,10 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
           }}>
             <span style={{ fontSize: 20 }}>📖</span>
             <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 1 }}>
+              <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 1 }}>
                 {t('saved.download')}
               </p>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>
                 {t(onUpgrade ? 'saved.planRequiredTap' : 'saved.planRequired')}
               </p>
             </div>
@@ -219,7 +229,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
         ) : null}
       </div>
 
-      {shareErr && <p role="alert" style={{ margin: '0 16px 10px', fontSize: 13, color: 'var(--red, #DC2626)' }}>{shareErr}</p>}
+      {shareErr && <p role="alert" style={{ margin: '0 16px 10px', fontSize: 15, color: 'var(--red, #DC2626)' }}>{shareErr}</p>}
       {sharedLinksSection}
 
       <div className="saved-grid">
@@ -250,7 +260,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
                   <span style={{ fontSize: 38 }}>{emoji}</span>
                 )}
                 {isShared && (
-                  <span data-testid="shared-badge" style={{ position: 'absolute', left: 6, bottom: 6, fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 8, background: 'rgba(255,255,255,0.92)', color: 'var(--green-dark)' }}>
+                  <span data-testid="shared-badge" style={{ position: 'absolute', left: 6, bottom: 6, fontSize: 13, fontWeight: 800, padding: '2px 7px', borderRadius: 8, background: 'rgba(255,255,255,0.92)', color: 'var(--green-dark)' }}>
                     🔗 {t('saved.sharedBadge')}
                   </span>
                 )}
@@ -271,7 +281,7 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
                     style={{
                       width: 26, height: 26, borderRadius: 8,
                       background: 'rgba(255,255,255,0.85)', border: 'none',
-                      cursor: 'pointer', fontSize: 12, fontWeight: 700,
+                      cursor: 'pointer', fontSize: 14, fontWeight: 700,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       color: 'var(--green-dark)',
                     }}

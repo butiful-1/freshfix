@@ -60,7 +60,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
         <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
-          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
+          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 15, color: TM, fontFamily: SF }}>
             <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
             <li><a href="/recipes" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.chrome.recipes')}</a></li>
@@ -74,7 +74,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
             {(recipe.healthGoals || [recipe.healthGoal]).map(goal => (
               <span key={goal} style={{
-                display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: 1,
+                display: 'inline-block', fontSize: 13, fontWeight: 700, letterSpacing: 1,
                 textTransform: 'uppercase', color: GD, background: 'var(--green-pale)',
                 borderRadius: 20, padding: '4px 12px', fontFamily: SF,
               }}>
@@ -99,7 +99,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
           />
           <div style={{
             position: 'absolute', bottom: 8, left: 28, padding: '5px 12px',
-            background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 12,
+            background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 14,
             color: 'white', fontWeight: 600, fontFamily: SF,
           }}>
             {t('publicpages.recipe.created')}
@@ -109,7 +109,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
         {/* Intro */}
         <div style={{ padding: '0 20px' }}>
           {isPlaceholder(recipe.summary) ? (
-            <p style={{ fontSize: 15, color: TM, fontStyle: 'italic' }}>
+            <p style={{ fontSize: 17, color: TM, fontStyle: 'italic' }}>
               {t('publicpages.recipe.introPending')}
             </p>
           ) : (
@@ -128,7 +128,7 @@ export default function PublicRecipePage({ slug, onSignUp, onLogin }) {
             <div className="compare-label">{t('publicpages.recipe.before')}</div>
             <div className="compare-name">{recipe.originalTitle}</div>
             {recipe.originalRecipeUrl && (
-              <a href={recipe.originalRecipeUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: TM }}>
+              <a href={recipe.originalRecipeUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: TM }}>
                 {t('publicpages.recipe.originalLink')}
               </a>
             )}
@@ -194,7 +194,7 @@ function CtaBlock({ onSignUp, title, sub, showGoals }) {
       <h3 style={{ fontFamily: SRF, fontSize: 22, fontWeight: 700, color: T, marginBottom: 8, letterSpacing: -0.5 }}>
         {title}
       </h3>
-      <p style={{ fontSize: 15, color: TM, lineHeight: 1.65, marginBottom: showGoals ? 18 : 22, fontFamily: SF }}>
+      <p style={{ fontSize: 17, color: TM, lineHeight: 1.65, marginBottom: showGoals ? 18 : 22, fontFamily: SF }}>
         {sub}
       </p>
       {showGoals && (
@@ -207,7 +207,7 @@ function CtaBlock({ onSignUp, title, sub, showGoals }) {
       <button className="btn btn-primary" style={{ width: 'auto', padding: '15px 32px' }} onClick={onSignUp}>
         {t('publicpages.recipe.ctaButton')}
       </button>
-      <p style={{ fontSize: 12.5, color: TM, marginTop: 10, fontFamily: SF }}>
+      <p style={{ fontSize: 14, color: TM, marginTop: 10, fontFamily: SF }}>
         {t('publicpages.recipe.ctaNote')}
       </p>
     </section>

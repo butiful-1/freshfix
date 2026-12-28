@@ -56,15 +56,15 @@ export default function ShoppingListScreen({ result, onBack }) {
       {/* Progress */}
       <div style={{ padding: '12px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}>
             {transformedRecipe?.name || t('shopping.title')}
             {servingsLine(result, lang) && (
-              <span data-testid="shopping-servings" style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', marginTop: 2 }}>
+              <span data-testid="shopping-servings" style={{ display: 'block', fontSize: 15, fontWeight: 500, color: 'var(--text-muted)', marginTop: 2 }}>
                 {servingsLine(result, lang)}
               </span>
             )}
           </span>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 15, color: 'var(--text-muted)' }}>
             {t('shopping.progress', { checked: checkedCount, total: totalItems })}
           </span>
         </div>
@@ -100,7 +100,7 @@ export default function ShoppingListScreen({ result, onBack }) {
                   onKeyDown={e => e.key === ' ' && toggleItem(key)}
                 >
                   <div className={`checkbox-circle ${done ? 'checked' : ''}`}>
-                    {done && <span style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>✓</span>}
+                    {done && <span style={{ color: 'white', fontSize: 15, fontWeight: 700 }}>✓</span>}
                   </div>
                   <span className="shopping-text">{item}</span>
                 </div>

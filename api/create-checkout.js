@@ -11,10 +11,10 @@ const RETURN_ORIGINS = [
   'http://localhost:4173',
 ]
 
-const PLAN_PRICES = {
-  wellness: process.env.STRIPE_WELLNESS_PRICE_ID,
-  family:   process.env.STRIPE_FAMILY_PRICE_ID,
-}
+// 2027 pricing: Old2New Membership ('wellness') is the only plan sold to new
+// customers. Premium ('family') stays recognised for existing subscribers
+// (api/_lib/entitlement.js) but can no longer be bought.
+export const SELLABLE_PLANS = ['wellness']
 
 export default async function handler(req, res) {
   applyCors(req, res)
@@ -23,8 +23,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({error: 'Method not allowed'})
 
   const {plan, language} = req.body || {}
-  if (!['wellness', 'family'].includes(plan)) {
-    return res.status(400).json({error: 'Invalid plan. Must be wellness or family.'})
+  if (!SELLABLE_PLANS.includes(plan)) {
+    return res.status(400).json({error: 'That plan is not available. Please choose Old2New Membership.', code: 'plan_unavailable'})
   }
 
   // The account that pays is the account that is signed in — taken from the
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   if (!who.user) return res.status(401).json({error: 'Please sign in to subscribe.', code: 'auth_required'})
   const user = who.user
 
-  const priceId = PLAN_PRICES[plan]
+  const priceId = process.env.STRIPE_WELLNESS_PRICE_ID
   if (!priceId || !process.env.STRIPE_SECRET_KEY) {
     console.error(`Stripe checkout is not configured for plan "${plan}"`)
     return res.status(500).json({error: 'Checkout is not available right now. Please try again later.'})

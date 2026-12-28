@@ -167,8 +167,16 @@ export async function liveStripePlanForEmail(stripe, email, priceToPlan) {
   return best
 }
 
+// Price id → plan. The current prices come from STRIPE_WELLNESS_PRICE_ID /
+// STRIPE_FAMILY_PRICE_ID. Earlier prices that existing subscriptions may still
+// be on are listed in STRIPE_LEGACY_PRICE_IDS ("price_a:wellness,price_b:family"),
+// so changing the current price never drops anyone's plan.
 export function stripePriceToPlanMap(env = process.env) {
   const map = {}
+  for (const pair of String(env.STRIPE_LEGACY_PRICE_IDS || '').split(',')) {
+    const [id, plan] = pair.split(':').map(s => s?.trim())
+    if (id && isPaidPlan(plan)) map[id] = plan
+  }
   if (env.STRIPE_WELLNESS_PRICE_ID) map[env.STRIPE_WELLNESS_PRICE_ID] = 'wellness'
   if (env.STRIPE_FAMILY_PRICE_ID)   map[env.STRIPE_FAMILY_PRICE_ID]   = 'family'
   return map

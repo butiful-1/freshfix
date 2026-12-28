@@ -62,7 +62,7 @@ export default function BlogPostPage({ slug, onSignUp, onLogin }) {
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
         <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
-          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
+          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 15, color: TM, fontFamily: SF }}>
             <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
             <li><a href="/blog" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.chrome.blog')}</a></li>
@@ -73,7 +73,7 @@ export default function BlogPostPage({ slug, onSignUp, onLogin }) {
 
         {/* Title + date */}
         <header style={{ padding: '20px 20px 0' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#7D8E7F', marginBottom: 10, fontFamily: SF }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: '#7D8E7F', marginBottom: 10, fontFamily: SF }}>
             {formatDate(post.date, lang)}
           </div>
           <h1 style={{

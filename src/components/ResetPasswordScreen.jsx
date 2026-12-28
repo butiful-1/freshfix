@@ -49,7 +49,7 @@ export default function ResetPasswordScreen({ onSuccess }) {
         <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.8 }}>
           {t('auth.reset.title')}
         </h1>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6 }}>
+        <p style={{ fontSize: 16, color: 'var(--text-muted)', marginTop: 6 }}>
           {t('auth.reset.subtitle')}
         </p>
       </div>
@@ -64,7 +64,7 @@ export default function ResetPasswordScreen({ onSuccess }) {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
               {t('auth.reset.newPassword')}
             </label>
             <PasswordInput
@@ -79,7 +79,7 @@ export default function ResetPasswordScreen({ onSuccess }) {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
               {t('auth.reset.confirmPassword')}
             </label>
             <PasswordInput
@@ -103,7 +103,7 @@ export default function ResetPasswordScreen({ onSuccess }) {
         </form>
       </div>
 
-      <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', marginTop: 28, maxWidth: 300, lineHeight: 1.6 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 28, maxWidth: 300, lineHeight: 1.6 }}>
         {t('auth.disclaimer.notMedical')}
       </p>
     </div>

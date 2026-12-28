@@ -25,11 +25,12 @@ describe('Google Play product configuration', () => {
   it('keeps the same prices and limits as the Apple products', () => {
     for (const plan of ['wellness', 'family']) {
       expect(GOOGLE_IAP_PRODUCTS[plan].fallbackPrice).toBe(IAP_PRODUCTS[plan].fallbackPrice)
-      expect(GOOGLE_IAP_PRODUCTS[plan].savedRecipes).toBe(IAP_PRODUCTS[plan].savedRecipes)
+      expect(GOOGLE_IAP_PRODUCTS[plan].legacy).toBe(IAP_PRODUCTS[plan].legacy)
       expect(GOOGLE_IAP_PRODUCTS[plan].monthlyTransformations).toBe(IAP_PRODUCTS[plan].monthlyTransformations)
     }
-    expect(GOOGLE_IAP_PRODUCTS.wellness.fallbackPrice).toBe('$14.99')
-    expect(GOOGLE_IAP_PRODUCTS.family.fallbackPrice).toBe('$24.99')
+    expect(GOOGLE_IAP_PRODUCTS.wellness.fallbackPrice).toBe('$7.99')
+    expect(GOOGLE_IAP_PRODUCTS.wellness.monthlyTransformations).toBe(20)
+    expect(GOOGLE_IAP_PRODUCTS.family.legacy).toBe(true)        // existing subscribers only
   })
   it('product ids are valid Google Play product ids', () => {
     for (const id of GOOGLE_IAP_PRODUCT_IDS) expect(id).toMatch(/^[a-z0-9][a-z0-9_.]*$/)

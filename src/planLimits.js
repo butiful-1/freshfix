@@ -6,7 +6,12 @@
 // shopbutiful@gmail.com, 2026-12). The old email key is kept so nothing changes
 // for app versions or code paths that only know the email.
 
-export const PLAN_LIMITS = { free: 5, wellness: 50, family: 150 }
+// 2027 pricing (Kim, 2026-12-28): Free 3, Old2New Membership ('wellness') 20.
+// 'family' (Premium) is no longer sold to new customers; existing Premium and
+// complimentary accounts keep 150. Members who subscribed before the change keep
+// their purchased allowance through LEGACY_MONTHLY_LIMITS on the server
+// (api/_lib/usage.js), so no customer IDs are shipped in the app bundle.
+export const PLAN_LIMITS = { free: 3, wellness: 20, family: 150 }
 
 const INTERNAL_LIMITS_BY_USER_ID = {
   'dda9b514-a5da-4349-ae1f-bddee9e47ecd': 250, // Kim (owner test account)

@@ -76,7 +76,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
             />
             <div style={{
               position: 'absolute', bottom: 12, left: 20, padding: '5px 12px',
-              background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 12,
+              background: 'rgba(0,0,0,0.55)', borderRadius: 20, fontSize: 14,
               color: 'white', fontWeight: 600, fontFamily: SF,
             }}>
               {t('saved.quick.created')}
@@ -88,7 +88,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
               {(recipe.healthGoals || [recipe.healthGoal]).map(goal => (
                 <span key={goal} style={{
-                  display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: 1,
+                  display: 'inline-block', fontSize: 13, fontWeight: 700, letterSpacing: 1,
                   textTransform: 'uppercase', color: GD, background: 'var(--green-pale)',
                   borderRadius: 20, padding: '4px 12px', fontFamily: SF,
                 }}>
@@ -107,7 +107,7 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
 
             {/* Short description */}
             {isPlaceholder(recipe.summary) ? (
-              <p style={{ fontSize: 14, color: TM, fontStyle: 'italic', marginBottom: 8 }}>
+              <p style={{ fontSize: 16, color: TM, fontStyle: 'italic', marginBottom: 8 }}>
                 {t('saved.quick.placeholder')}
               </p>
             ) : (
@@ -125,14 +125,14 @@ export default function RecipeQuickViewModal({ recipe, onClose, onSignUp }) {
               }}>
                 <div style={{ textAlign: 'center', flex: 1 }}>
                   <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--gray-700)' }}>{recipe.caloriesBefore}</div>
-                  <div style={{ fontSize: 10, color: TM }}>{t('saved.quick.before')}</div>
+                  <div style={{ fontSize: 13, color: TM }}>{t('saved.quick.before')}</div>
                 </div>
                 <div style={{ fontSize: 20, color: G, fontWeight: 800 }}>→</div>
                 <div style={{ textAlign: 'center', flex: 1 }}>
                   <div style={{ fontSize: 20, fontWeight: 800, color: GD }}>{recipe.caloriesAfter}</div>
-                  <div style={{ fontSize: 10, color: TM }}>{t('saved.quick.after')}</div>
+                  <div style={{ fontSize: 13, color: TM }}>{t('saved.quick.after')}</div>
                   {calSaved > 0 && (
-                    <div style={{ fontSize: 11, color: GD, fontWeight: 700, marginTop: 2 }}>
+                    <div style={{ fontSize: 13, color: GD, fontWeight: 700, marginTop: 2 }}>
                       ↓ {calSaved} cal{calPct !== null ? ` (${calPct}%)` : ''}
                     </div>
                   )}

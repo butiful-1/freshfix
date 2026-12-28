@@ -57,7 +57,7 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
               <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
                 {t('results.report.received')}
               </h2>
-              <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 {t('results.report.thanks')}
               </p>
             </div>
@@ -79,7 +79,7 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
               <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
                 {t('results.report.title')}
               </h2>
-              <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                 {t('results.report.intro')}
               </p>
             </div>
@@ -112,7 +112,7 @@ export default function ReportRecipeModal({ recipeName, recipeId, onClose }) {
               className="btn btn-ghost"
               onClick={onClose}
               disabled={submitting}
-              style={{ width: '100%', color: 'var(--text-muted)', fontSize: 13 }}
+              style={{ width: '100%', color: 'var(--text-muted)', fontSize: 15 }}
             >
               {t('results.report.cancel')}
             </button>

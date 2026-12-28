@@ -1,0 +1,16 @@
+export default {
+  'scan.button': 'Escanear una tarjeta de receta',
+  'scan.addBack': 'Reverso',
+  'scan.read': 'Leer mi tarjeta de receta',
+  'scan.reading': 'Leyendo tu tarjeta… unos 15 segundos',
+  'scan.photoAlt': 'Foto de la tarjeta de receta {n}',
+  'scan.removePhoto': 'Quitar foto {n}',
+  'scan.privacy': 'Tus fotos solo se usan para leer la receta. Old2New no las guarda. Escanear no usa una mejora de receta.',
+  'scan.review': 'Revisa la receta en el cuadro de arriba y corrige lo que se vea mal antes de transformarla.',
+  'scan.uncertain': 'Las palabras marcadas con [?] eran difíciles de leer ({count}).',
+  'scan.undo': 'Deshacer y volver a lo que tenía',
+  'scan.err.photo': 'No se pudo usar esa foto. Elige una imagen JPEG o PNG.',
+  'scan.err.notRecipe': 'No encontramos una receta en esa foto. Prueba con una foto más cercana y con más luz.',
+  'scan.err.generic': 'No pudimos leer esa foto. Inténtalo de nuevo o escribe la receta.',
+  'scan.err.connect': 'No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.',
+}

@@ -19,9 +19,8 @@ export const IAP_PRODUCTS = {
     plan: 'wellness',
     name: 'Plus',
     referenceName: 'Old2New Plus Monthly',
-    fallbackPrice: '$14.99',          // shown only until StoreKit returns the localized price
-    monthlyTransformations: 50,
-    savedRecipes: 50,
+    fallbackPrice: '$7.99',           // shown only until StoreKit returns the localized price
+    monthlyTransformations: 20,       // saving recipes is unlimited on every plan
   },
   family: {
     productId: 'app.old2new.ios.premium.monthly',
@@ -30,7 +29,7 @@ export const IAP_PRODUCTS = {
     referenceName: 'Old2New Premium Monthly',
     fallbackPrice: '$24.99',
     monthlyTransformations: 150,
-    savedRecipes: 150,
+    legacy: true,                     // existing subscribers only; not offered to new customers (2027)
   },
 }
 

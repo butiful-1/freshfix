@@ -57,7 +57,7 @@ export default function PublicRecipesIndex({ onSignUp, onLogin }) {
                       />
                       <figcaption style={{ marginTop: 16 }}>
                         <span style={{
-                          display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: 1,
+                          display: 'inline-block', fontSize: 13, fontWeight: 700, letterSpacing: 1,
                           textTransform: 'uppercase', color: '#7D8E7F', marginBottom: 6, fontFamily: SF,
                         }}>
                           {recipe.healthGoal}

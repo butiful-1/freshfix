@@ -21,9 +21,8 @@ export const GOOGLE_IAP_PRODUCTS = {
     basePlanId: 'monthly',
     plan: 'wellness',
     name: 'Plus',
-    fallbackPrice: '$14.99',          // shown only until Google Play returns the localized price
-    monthlyTransformations: 50,
-    savedRecipes: 50,
+    fallbackPrice: '$7.99',           // shown only until Google Play returns the localized price
+    monthlyTransformations: 20,       // saving recipes is unlimited on every plan
   },
   family: {
     productId: 'old2new_premium_monthly',
@@ -32,7 +31,7 @@ export const GOOGLE_IAP_PRODUCTS = {
     name: 'Premium',
     fallbackPrice: '$24.99',
     monthlyTransformations: 150,
-    savedRecipes: 150,
+    legacy: true,                     // existing subscribers only; not offered to new customers (2027)
   },
 }
 

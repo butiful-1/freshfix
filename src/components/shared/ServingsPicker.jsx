@@ -22,7 +22,7 @@ export default function ServingsPicker({ value, onChange, extraOption = null, ti
   return (
     <div role="group" aria-labelledby={headingId} data-testid={testId} style={{ margin: '0 0 16px' }}>
       <p id={headingId} className="home-label" style={{ marginBottom: hint ? 4 : 8 }}>{title || t('servings.question')}</p>
-      {hint && <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '0 0 10px', lineHeight: 1.45 }}>{hint}</p>}
+      {hint && <p style={{ fontSize: 16, color: 'var(--text-muted)', margin: '0 0 10px', lineHeight: 1.45 }}>{hint}</p>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         {options.map(n => {
           const selected = value === n
@@ -47,7 +47,7 @@ export default function ServingsPicker({ value, onChange, extraOption = null, ti
               <span aria-hidden="true" style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.1, color: selected ? 'var(--green-dark)' : 'var(--text-primary)' }}>
                 {selected ? '✓ ' : ''}{n}
               </span>
-              <span aria-hidden="true" style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: 'var(--text-secondary)' }}>
+              <span aria-hidden="true" style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: 'var(--text-secondary)' }}>
                 {label(n)}
               </span>
             </button>

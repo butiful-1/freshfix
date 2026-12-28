@@ -76,7 +76,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             onClick={() => setActiveTab(tab.id)}
             style={{
               flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)',
+              fontSize: 15, fontWeight: 600, fontFamily: 'var(--font)',
               color: activeTab === tab.id ? 'var(--green-dark)' : 'var(--text-muted)',
               borderBottom: activeTab === tab.id ? '2px solid var(--green)' : '2px solid transparent',
               marginBottom: -1, transition: 'all 0.15s',
@@ -99,15 +99,15 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
             <div style={{ display: 'flex', gap: 16, padding: '14px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.servings || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.prepTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{recipe.cookTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
               </div>
             </div>
 
@@ -130,7 +130,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
                 <ComingSoon />
               )}
               {recipe.ingredientNotes?.length > 0 && (
-                <ul style={{ marginTop: 10, paddingLeft: 18, fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                <ul style={{ marginTop: 10, paddingLeft: 18, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6 }}>
                   {recipe.ingredientNotes.map((n, i) => <li key={i}>{n}</li>)}
                 </ul>
               )}
@@ -161,7 +161,7 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
               <button className="btn btn-outline" style={{ width: '100%' }} onClick={onSignUp}>
                 🛒 {t('results.createShopping')}
               </button>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8 }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', marginTop: 8 }}>
                 {t('results.freeAccount')}
               </p>
             </div>
@@ -235,12 +235,12 @@ export default function RecipeResultTabs({ recipe, onSignUp, onViewReferences })
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--gray-700)' }}>{recipe.caloriesBefore}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
+                        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
                       </div>
                       <div style={{ fontSize: 24, color: 'var(--green)', alignSelf: 'center', fontWeight: 800 }}>→</div>
                       <div style={{ textAlign: 'center' }}>
                         <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--green-dark)' }}>{recipe.caloriesAfter}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
+                        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
                       </div>
                     </div>
                   </div>
@@ -276,7 +276,7 @@ function ComingSoon() {
   return (
     <div style={{
       padding: '18px 16px', background: 'var(--gray-50)', border: '1px dashed var(--gray-300)',
-      borderRadius: 'var(--radius-sm)', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6,
+      borderRadius: 'var(--radius-sm)', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6,
     }}>
       {t('results.comingSoon')}
     </div>

@@ -27,7 +27,7 @@ export default function Old2NewCTA() {
       </h3>
 
       <p style={{
-        fontSize: 15.5, color: TM, lineHeight: 1.7, maxWidth: 480,
+        fontSize: 17, color: TM, lineHeight: 1.7, maxWidth: 480,
         margin: '0 auto 28px', fontFamily: SF,
       }}>
         {t('publicpages.cta.body')}
@@ -53,7 +53,7 @@ export default function Old2NewCTA() {
         </div>
       </div>
 
-      <p style={{ fontSize: 13, color: TM, fontFamily: SF, fontStyle: 'italic' }}>
+      <p style={{ fontSize: 15, color: TM, fontFamily: SF, fontStyle: 'italic' }}>
         {t('publicpages.cta.tagline')}
       </p>
     </section>

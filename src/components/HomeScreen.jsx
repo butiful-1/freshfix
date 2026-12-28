@@ -3,6 +3,7 @@ import { HEALTH_GOALS, topicsForGoals } from '../data/healthGoals.js'
 import { useI18n } from '../i18n/index.jsx'
 import LanguageSwitcher from '../i18n/LanguageSwitcher.jsx'
 import ServingsPicker from './shared/ServingsPicker.jsx'
+import RecipeCardScan from './shared/RecipeCardScan.jsx'
 
 const DIETS = [
   { id: 'GLP-1 Friendly', labelKey: 'diets.glp1.label', icon: '💊' },
@@ -25,6 +26,7 @@ export default function HomeScreen({
   dietaryPreferences, onWhatSoundsGood, isTWA, showUpgrade,
   healthGoal, onHealthGoalChange, onViewReferences,
   servings, onServingsChange,
+  canScan = false,
 }) {
   // Upgrade controls: web always; iOS native via Apple IAP (showUpgrade);
   // Android TWA never (no Play Billing).
@@ -53,7 +55,7 @@ export default function HomeScreen({
 
       <div className="home-inner">
         <div style={{ marginBottom: 14 }}>
-          <p style={{ fontSize: 12, fontWeight: 700, color: '#6B7280', margin: '0 0 6px', textAlign: 'center' }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: '#6B7280', margin: '0 0 6px', textAlign: 'center' }}>
             {t('language.settingsLabel')}
           </p>
           <LanguageSwitcher label={false} compact />
@@ -71,6 +73,11 @@ export default function HomeScreen({
           disabled={isLoading}
           rows={5}
         />
+
+        {/* Recipe-card photo → text in the box above, for the customer to check first. */}
+        {canScan && (
+          <RecipeCardScan currentText={recipeInput} onText={onRecipeChange} disabled={isLoading} />
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p className="diet-section-label" style={{ margin: 0 }}>
@@ -114,7 +121,7 @@ export default function HomeScreen({
           disabled={isLoading}
           style={{ marginBottom: 6 }}
         />
-        <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 12px' }}>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 12px' }}>
           {t('home.inputHelp')}
         </p>
 
@@ -123,7 +130,7 @@ export default function HomeScreen({
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '8px 12px', marginBottom: 8,
             background: 'var(--amber-pale)', border: '1px solid #FCD34D',
-            borderRadius: 10, fontSize: 13, color: 'var(--amber-dark)',
+            borderRadius: 10, fontSize: 15, color: 'var(--amber-dark)',
           }}>
             <span>🔒</span>
             <span style={{ fontWeight: 600 }}>
@@ -154,7 +161,7 @@ export default function HomeScreen({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 16 }}>{atLimit ? '🔒' : '💡'}</span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: atLimit ? 'var(--red)' : 'var(--green-dark)' }}>
+              <span style={{ fontSize: 15, fontWeight: 600, color: atLimit ? 'var(--red)' : 'var(--green-dark)' }}>
                 {atLimit
                   ? t('home.remainingNone', { limit: transformLimit })
                   : swapsLeft === 1
@@ -167,7 +174,7 @@ export default function HomeScreen({
               <button
                 onClick={onUpgrade}
                 style={{
-                  fontSize: 12, fontWeight: 700, color: 'white',
+                  fontSize: 14, fontWeight: 700, color: 'white',
                   background: atLimit ? 'var(--red)' : 'var(--green)',
                   border: 'none', borderRadius: 10, padding: '4px 10px', cursor: 'pointer',
                 }}
@@ -197,14 +204,14 @@ export default function HomeScreen({
         </div>
 
         {selectedDiets.length === 0 && healthGoal.trim().length === 0 && recipeInput.trim().length > 0 && (
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>
+          <p style={{ fontSize: 15, color: 'var(--text-muted)', textAlign: 'center', marginTop: 6 }}>
             {t('home.selectPref')}
           </p>
         )}
         {atLimit && canUpgrade && (
-          <p style={{ fontSize: 13, color: 'var(--red)', textAlign: 'center', marginTop: 6 }}>
+          <p style={{ fontSize: 15, color: 'var(--red)', textAlign: 'center', marginTop: 6 }}>
             {t('home.upgradeMore')}{' '}
-            <button onClick={onUpgrade} style={{ background: 'none', border: 'none', color: 'var(--red)', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', fontSize: 13 }}>
+            <button onClick={onUpgrade} style={{ background: 'none', border: 'none', color: 'var(--red)', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', fontSize: 15 }}>
               {t('home.viewPlans')}
             </button>
           </p>
@@ -219,7 +226,7 @@ export default function HomeScreen({
           style={{
             width: '100%', padding: '13px 20px', borderRadius: 14,
             border: '1.5px solid var(--green)', background: 'var(--green-pale)',
-            color: 'var(--green-dark)', fontSize: 15, fontWeight: 700,
+            color: 'var(--green-dark)', fontSize: 17, fontWeight: 700,
             cursor: isLoading ? 'not-allowed' : 'pointer', fontFamily: 'var(--font)',
           }}
         >
@@ -266,7 +273,7 @@ export default function HomeScreen({
 
       <div className="footer-disclaimer" style={{ marginTop: 16 }}>
         <p>{t('legal.shortDisclaimer')}{' '}
-          {onViewReferences && <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font)' }}>{t('home.sourcesRefs')}</button>}
+          {onViewReferences && <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 13, fontFamily: 'var(--font)' }}>{t('home.sourcesRefs')}</button>}
         </p>
       </div>
     </div>

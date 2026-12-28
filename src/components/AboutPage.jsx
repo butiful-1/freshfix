@@ -74,7 +74,7 @@ export default function AboutPage({ onSignUp, onLogin }) {
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 0 40px' }}>
         {/* Breadcrumb */}
         <nav aria-label={t('publicpages.breadcrumb.label')} style={{ padding: '20px 20px 0' }}>
-          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 13, color: TM, fontFamily: SF }}>
+          <ol style={{ display: 'flex', flexWrap: 'wrap', gap: 6, listStyle: 'none', fontSize: 15, color: TM, fontFamily: SF }}>
             <li><a href="/" style={{ color: TM, textDecoration: 'none' }}>{t('publicpages.breadcrumb.home')}</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" style={{ color: T, fontWeight: 600 }}>{t('publicpages.about.crumb')}</li>
@@ -113,7 +113,7 @@ export default function AboutPage({ onSignUp, onLogin }) {
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {CONTINUE_LINKS.map(({ href, key }) => (
               <li key={href}>
-                <a href={href} style={{ color: 'var(--green-dark, #16A34A)', fontWeight: 600, fontSize: 15.5, textDecoration: 'underline', fontFamily: SF }}>
+                <a href={href} style={{ color: 'var(--green-dark, #16A34A)', fontWeight: 600, fontSize: 17, textDecoration: 'underline', fontFamily: SF }}>
                   {t(key)}
                 </a>
               </li>

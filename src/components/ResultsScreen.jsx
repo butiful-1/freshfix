@@ -92,7 +92,7 @@ export default function ResultsScreen({
           className="back-btn"
           onClick={onStartOver}
           aria-label={t('results.backAria')}
-          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 700 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 700, width: 'auto', minWidth: 44, padding: '0 10px' }}
         >
           <span>←</span>
           <span>{t('results.home')}</span>
@@ -109,7 +109,7 @@ export default function ResultsScreen({
           {!imageReady && (imageStatus === 'failed' || imgBroken || (!result.imageUrl && imageStatus !== 'loading')) ? (
             <div role="alert" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, textAlign: 'center' }}>
               <div style={{ fontSize: 36 }}>🍽️</div>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 500 }}>
                 {t('results.image.failed')}
               </p>
               <button className="btn btn-secondary" data-testid="retry-image" onClick={() => { setImgBroken(false); onRetryImage?.() }}>
@@ -119,7 +119,7 @@ export default function ResultsScreen({
           ) : (!result.imageUrl || !imageReady) && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <div style={{ fontSize: 36 }}>🍽️</div>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 500 }}>
                 {result.imageUrl ? t('results.image.loading') : t('results.image.preparing')}
               </p>
               <div className="loading-dots" style={{ transform: 'scale(0.65)' }}><span /><span /><span /></div>
@@ -136,7 +136,7 @@ export default function ResultsScreen({
                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: imageReady ? 1 : 0, transition: 'opacity 0.5s ease' }}
               />
               {imageReady && (
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '28px 12px 10px', background: 'linear-gradient(transparent, rgba(0,0,0,0.45))', fontSize: 11, color: 'rgba(255,255,255,0.8)', fontWeight: 500, textAlign: 'center', letterSpacing: 0.4 }}>
+                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '28px 12px 10px', background: 'linear-gradient(transparent, rgba(0,0,0,0.45))', fontSize: 13, color: 'rgba(255,255,255,0.8)', fontWeight: 500, textAlign: 'center', letterSpacing: 0.4 }}>
                   {t('results.image.createdWith')}
                 </div>
               )}
@@ -148,7 +148,7 @@ export default function ResultsScreen({
       {/* Encouragement */}
       {encouragement && (
         <div style={{ padding: '12px 16px 0', animation: 'fadeUp 0.4s 0.1s ease both', opacity: 0, animationFillMode: 'forwards' }}>
-          <div style={{ background: 'linear-gradient(135deg, var(--green-pale), #F9FBE7)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 'var(--radius)', padding: '12px 14px', fontSize: 14, color: 'var(--text-secondary)', fontStyle: 'italic', lineHeight: 1.5 }}>
+          <div style={{ background: 'linear-gradient(135deg, var(--green-pale), #F9FBE7)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 'var(--radius)', padding: '12px 14px', fontSize: 16, color: 'var(--text-secondary)', fontStyle: 'italic', lineHeight: 1.5 }}>
             ✨ {encouragement}
           </div>
         </div>
@@ -181,7 +181,7 @@ export default function ResultsScreen({
 
       {/* AI notice + how values are estimated */}
       <div style={{ padding: '0 16px 10px', display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
-        <p style={{ flex: 1, minWidth: 180, fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
+        <p style={{ flex: 1, minWidth: 180, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
           {t('results.aiNotice')}
         </p>
         <SourcesLink
@@ -196,7 +196,7 @@ export default function ResultsScreen({
 
       {/* Applied restrictions (older recipes have none) */}
       {restrictions && (
-        <div role="note" style={{ margin: '0 16px 12px', padding: '10px 12px', background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: 10, fontSize: 12.5, color: '#78350F', lineHeight: 1.5 }}>
+        <div role="note" style={{ margin: '0 16px 12px', padding: '10px 12px', background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: 10, fontSize: 14, color: '#78350F', lineHeight: 1.5 }}>
           <strong>{restrictions.avoid}</strong> {restrictions.check}
         </div>
       )}
@@ -230,7 +230,7 @@ export default function ResultsScreen({
             onClick={() => setActiveTab(tab)}
             style={{
               flex: 1, padding: '12px 0', background: 'none', border: 'none', cursor: 'pointer',
-              fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)',
+              fontSize: 15, fontWeight: 600, fontFamily: 'var(--font)',
               color: activeTab === tab ? 'var(--green-dark)' : 'var(--text-muted)',
               borderBottom: activeTab === tab ? '2px solid var(--green)' : '2px solid transparent',
               marginBottom: -1, transition: 'all 0.15s'
@@ -248,15 +248,15 @@ export default function ResultsScreen({
             <div style={{ display: 'flex', gap: 16, padding: '14px 16px', background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)' }}>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.servings}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.servings')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.prepTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.prep')}</div>
               </div>
               <div style={{ textAlign: 'center', flex: 1 }}>
                 <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{transformedRecipe.cookTime || '—'}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.cook')}</div>
               </div>
             </div>
           )}
@@ -304,7 +304,7 @@ export default function ResultsScreen({
 
             {/* Rescaled recipe: where the amounts came from + kitchen guidance. */}
             {scalable && servingsNow !== baseServings && (
-              <div role="note" data-testid="servings-notes" style={{ marginTop: 12, padding: '12px 14px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 10, fontSize: 15, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+              <div role="note" data-testid="servings-notes" style={{ marginTop: 12, padding: '12px 14px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 10, fontSize: 17, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
                 <p style={{ margin: '0 0 6px', fontWeight: 700 }}>
                   {baseServings === 1 ? t('servings.scaledFromOne') : t('servings.scaledFrom', { base: baseServings })}
                 </p>
@@ -324,7 +324,7 @@ export default function ResultsScreen({
                 placeholder={t('results.addPlaceholder')}
                 style={{
                   flex: 1, padding: '8px 12px', border: '1px solid var(--gray-200)',
-                  borderRadius: 8, fontSize: 13, fontFamily: 'var(--font)',
+                  borderRadius: 8, fontSize: 15, fontFamily: 'var(--font)',
                   color: 'var(--text-primary)', outline: 'none',
                 }}
               />
@@ -333,7 +333,7 @@ export default function ResultsScreen({
                 disabled={!newIngredient.trim()}
                 style={{
                   padding: '8px 14px', border: 'none', borderRadius: 8,
-                  background: 'var(--green)', color: 'white', fontSize: 13,
+                  background: 'var(--green)', color: 'white', fontSize: 15,
                   fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font)',
                   opacity: newIngredient.trim() ? 1 : 0.45,
                 }}
@@ -348,10 +348,10 @@ export default function ResultsScreen({
                 background: '#FFFBEB', border: '1px solid #FCD34D',
                 borderRadius: 10,
               }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#92400E', marginBottom: 4 }}>
+                <p style={{ fontSize: 15, fontWeight: 700, color: '#92400E', marginBottom: 4 }}>
                   📝 {t('results.headsUp')}
                 </p>
-                <p style={{ fontSize: 13, color: '#78350F', lineHeight: 1.5, marginBottom: 10 }}>
+                <p style={{ fontSize: 15, color: '#78350F', lineHeight: 1.5, marginBottom: 10 }}>
                   {t('results.modifiedNote')}
                 </p>
                 <textarea
@@ -361,7 +361,7 @@ export default function ResultsScreen({
                   rows={3}
                   style={{
                     width: '100%', padding: '8px 10px', border: '1px solid #FCD34D',
-                    borderRadius: 8, fontSize: 13, fontFamily: 'var(--font)',
+                    borderRadius: 8, fontSize: 15, fontFamily: 'var(--font)',
                     color: 'var(--text-primary)', background: 'white',
                     resize: 'vertical', outline: 'none', boxSizing: 'border-box',
                   }}
@@ -428,12 +428,12 @@ export default function ResultsScreen({
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--gray-700)' }}>{caloriesBefore}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosBefore')}</div>
               </div>
               <div style={{ fontSize: 24, color: 'var(--green)', alignSelf: 'center', fontWeight: 800 }}>→</div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--green-dark)' }}>{caloriesAfter}</div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{t('results.macrosAfter')}</div>
               </div>
             </div>
           </div>
@@ -467,7 +467,7 @@ export default function ResultsScreen({
         <span className="disclaimer-badge-icon">⚕️</span>
         <p>{t('results.healthDisclaimer')}{' '}
           {onViewReferences && (
-            <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 12, fontFamily: 'var(--font)' }}>
+            <button type="button" onClick={onViewReferences} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--green-dark)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 14, fontFamily: 'var(--font)' }}>
               {t('results.sourcesRefs')}
             </button>
           )}
@@ -503,7 +503,7 @@ export default function ResultsScreen({
         <button
           className="btn btn-ghost"
           onClick={() => setShowReport(true)}
-          style={{ color: 'var(--text-muted)', fontSize: 13 }}
+          style={{ color: 'var(--text-muted)', fontSize: 15 }}
         >
           {t('results.report')}
         </button>

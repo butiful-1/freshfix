@@ -28,6 +28,18 @@ import { rateLimit, clientIp } from './rateLimit.js'
 import { PLAN_LIMITS, monthlyLimitFor } from '../../src/planLimits.js'
 export { PLAN_LIMITS, monthlyLimitFor }
 
+// Purchase commitments made before the 2027 pricing change: members who bought
+// a paid plan with a larger allowance keep it while that paid plan stays active.
+// LEGACY_MONTHLY_LIMITS is a server-only JSON map {"<user id>": <limit>}; it
+// never applies to a free account (a lapsed subscription falls back to Free).
+export function legacyLimitFor(plan, user, env = process.env) {
+  if (!user?.id || !plan || plan === 'free') return null
+  let map
+  try { map = JSON.parse(env.LEGACY_MONTHLY_LIMITS || '{}') } catch { return null }
+  const n = Number(map?.[user.id])
+  return Number.isInteger(n) && n > 0 && n <= 1000 ? n : null
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 export const isUuid = (v) => typeof v === 'string' && UUID.test(v)
 
@@ -37,7 +49,7 @@ export function bearerToken(req) {
   return m ? m[1] : null
 }
 
-function adminClient(env = process.env) {
+export function adminClient(env = process.env) {
   const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL
   const key = env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) return null
@@ -104,7 +116,7 @@ export async function guardUsage(req, kind, { parentId = null, env = process.env
       return { ok: false, ...deny(503, 'usage_unavailable', 'We could not check your plan just now. Please try again.') }
     }
     profile = data
-    limit = monthlyLimitFor(data?.plan, user)
+    limit = legacyLimitFor(data?.plan, user, env) ?? monthlyLimitFor(data?.plan, user)
   }
 
   const requestId = randomUUID()

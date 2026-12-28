@@ -62,30 +62,30 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
         <h3 style={{ fontSize: 19, fontWeight: 800, color: 'var(--text-primary)', textAlign: 'center', margin: '0 0 12px' }}>
           {t('account.del.title')}
         </h3>
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 8px' }}>
+        <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 8px' }}>
           {t('account.del.introBefore')}<strong>{email}</strong>{t('account.del.introAfter')}
         </p>
-        <ul style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 14px', paddingLeft: 20 }}>
+        <ul style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 14px', paddingLeft: 20 }}>
           <li>{t('account.del.item1')}</li>
           <li>{t('account.del.item2')}</li>
           <li>{t('account.del.item3')}</li>
         </ul>
         {hasAppleSubscription && (
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
+          <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
             <strong>{t('account.del.appleLabel')}</strong> {t('account.del.appleBody')}
           </p>
         )}
         {hasGoogleSubscription && (
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
+          <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.55, margin: '0 0 14px', background: 'var(--amber-pale, #FFFBEB)', border: '1px solid #FCD34D', borderRadius: 10, padding: '10px 12px' }}>
             <strong>{t('account.del.googleLabel')}</strong> {t('account.del.googleBody')}
           </p>
         )}
-        <p style={{ fontSize: 13, color: 'var(--red)', fontWeight: 600, lineHeight: 1.5, margin: '0 0 18px' }}>
+        <p style={{ fontSize: 15, color: 'var(--red)', fontWeight: 600, lineHeight: 1.5, margin: '0 0 18px' }}>
           {t('account.del.cannotUndo')}
         </p>
 
         {error && (
-          <p role="alert" style={{ fontSize: 13, color: 'var(--red)', background: 'var(--red-bg)', borderRadius: 10, padding: '10px 12px', margin: '0 0 14px', lineHeight: 1.5 }}>
+          <p role="alert" style={{ fontSize: 15, color: 'var(--red)', background: 'var(--red-bg)', borderRadius: 10, padding: '10px 12px', margin: '0 0 14px', lineHeight: 1.5 }}>
             {error}
           </p>
         )}
@@ -95,7 +95,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
           disabled={deleting}
           style={{
             width: '100%', background: 'var(--red)', color: 'white', border: 'none',
-            borderRadius: 12, padding: '13px', fontSize: 15, fontWeight: 700,
+            borderRadius: 12, padding: '13px', fontSize: 17, fontWeight: 700,
             cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.7 : 1,
           }}
         >
@@ -107,7 +107,7 @@ function DeleteAccountModal({ email, onCancel, onConfirmed, hasAppleSubscription
           style={{
             width: '100%', marginTop: 10, background: 'none', color: 'var(--text-secondary)',
             border: '1px solid var(--gray-200)', borderRadius: 12, padding: '12px',
-            fontSize: 15, fontWeight: 600, cursor: deleting ? 'default' : 'pointer',
+            fontSize: 17, fontWeight: 600, cursor: deleting ? 'default' : 'pointer',
           }}
         >
           {t('account.del.cancel')}
@@ -148,7 +148,7 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
   return (
     <div className="about-section">
       <h3>{t('account.prefs.title')}</h3>
-      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
         {t('account.prefs.intro')}
       </p>
 
@@ -171,15 +171,15 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
             />
             <span style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{t(label)}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t(desc)}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>{t(label)}</div>
+              <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t(desc)}</div>
             </div>
           </label>
         ))}
       </div>
 
       <div style={{ marginBottom: 12 }}>
-        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
+        <label style={{ display: 'block', fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
           {t('account.prefs.custom')}
         </label>
         <input
@@ -188,7 +188,7 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
           onChange={e => { setPrefs(prev => ({ ...prev, custom: e.target.value })); setSaved(false) }}
           placeholder={t('account.prefs.customPlaceholder')}
           style={{
-            width: '100%', padding: '10px 12px', fontSize: 14,
+            width: '100%', padding: '10px 12px', fontSize: 16,
             border: '1px solid var(--gray-200)', borderRadius: 10,
             fontFamily: 'var(--font)', color: 'var(--text-primary)',
             outline: 'none', background: 'white',
@@ -199,7 +199,7 @@ function DietaryPreferencesSection({ dietaryPreferences, onSave }) {
       <button
         onClick={handleSave}
         className="btn btn-primary"
-        style={{ width: '100%', fontSize: 14 }}
+        style={{ width: '100%', fontSize: 16 }}
       >
         {saved ? t('account.prefs.saved') : t('account.prefs.save')}
       </button>
@@ -226,11 +226,11 @@ function MarketingConsentSection({ marketingEmailConsent, onSave }) {
           onChange={e => onSave(e.target.checked)}
           style={{ width: 18, height: 18, accentColor: 'var(--green)', cursor: 'pointer', flexShrink: 0 }}
         />
-        <span style={{ fontSize: 14, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+        <span style={{ fontSize: 16, color: 'var(--text-primary)', lineHeight: 1.5 }}>
           {t('legal.marketingConsentLabel')}
         </span>
       </label>
-      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>
+      <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8 }}>
         {t('account.email.off')}
       </p>
     </div>
@@ -282,7 +282,7 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {/* Language / Idioma */}
         <div className="about-section" data-testid="settings-language">
           <h3>{t('language.settingsLabel')}</h3>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 15, color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.5 }}>
             {t('language.settingsHint')}
           </p>
           <LanguageSwitcher label={false} testId="language-switcher-settings" />
@@ -318,15 +318,15 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
                   width: 36, height: 36, borderRadius: '50%',
                   background: 'var(--green)', color: 'white',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 15, fontWeight: 800, flexShrink: 0,
+                  fontSize: 17, fontWeight: 800, flexShrink: 0,
                 }}>
                   {s.n}
                 </div>
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
                     {s.icon} {t(s.title)}
                   </div>
-                  <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     {t(s.desc)}
                   </div>
                 </div>
@@ -350,10 +350,10 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {DIETS.map(d => (
-              <span key={d} className="badge badge-green" style={{ fontSize: 13, padding: '5px 12px' }}>{t(d)}</span>
+              <span key={d} className="badge badge-green" style={{ fontSize: 15, padding: '5px 12px' }}>{t(d)}</span>
             ))}
           </div>
-          <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 10, lineHeight: 1.5 }}>
             {t('account.diets.note')}
           </p>
         </div>
@@ -362,7 +362,7 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {onViewReferences && (
           <div className="about-section">
             <h3>{t('account.refs.title')}</h3>
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
               {t('account.refs.body')}
             </p>
             <button className="btn btn-outline" style={{ width: '100%', marginTop: 10 }} onClick={onViewReferences}>
@@ -411,36 +411,36 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
           <div className="about-section">
             <h3>{t('account.sub.title')}</h3>
             <div style={{ padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.sub.current')}</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.sub.current')}</div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--green-dark)', marginTop: 2 }}>
                 {planDisplayName(subscription.plan, t)}
               </div>
               {subscription.plan !== 'free' && subscription.source === 'stripe' && (
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {t('account.sub.stripe')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'manual' && (
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {t('account.sub.manual')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'apple' && (
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {subscription.store === 'google'
                     ? t('account.sub.apple.onGoogle')
                     : t('account.sub.apple')}
                 </p>
               )}
               {subscription.plan !== 'free' && subscription.source === 'google' && (
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.5 }}>
                   {subscription.store === 'apple'
                     ? t('account.sub.google.onApple')
                     : t('account.sub.google')}
                 </p>
               )}
               {subscription.message && (
-                <p role="status" style={{ fontSize: 12.5, color: 'var(--green-dark)', marginTop: 6, fontWeight: 600 }}>{subscription.message}</p>
+                <p role="status" style={{ fontSize: 14, color: 'var(--green-dark)', marginTop: 6, fontWeight: 600 }}>{subscription.message}</p>
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
@@ -463,10 +463,10 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {user && (
           <div className="about-section">
             <h3>{t('account.acct.title')}</h3>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.acct.signedInAs')}</div>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>{user.email}</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.acct.signedInAs')}</div>
+                <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 2, overflowWrap: 'anywhere' }}>{user.email}</div>
               </div>
               <button
                 type="button"
@@ -476,7 +476,7 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
                 style={{
                   background: 'var(--red-bg)', color: 'var(--red)', border: 'none', borderRadius: 10,
                   // Same look; taller hit area (Apple HIG 44pt minimum) and no tap delay.
-                  padding: '8px 14px', minHeight: 44, minWidth: 88, fontSize: 13, fontWeight: 700,
+                  padding: '8px 14px', minHeight: 44, minWidth: 88, fontSize: 15, fontWeight: 700,
                   cursor: signingOut ? 'default' : 'pointer', opacity: signingOut ? 0.6 : 1,
                   touchAction: 'manipulation', flexShrink: 0, fontFamily: 'var(--font)',
                 }}
@@ -486,11 +486,11 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
             </div>
             <button
               onClick={() => setShowDeleteModal(true)}
-              style={{ marginTop: 12, width: '100%', background: 'none', color: 'var(--red)', border: '1px solid var(--red)', borderRadius: 10, padding: '11px 14px', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+              style={{ marginTop: 12, width: '100%', background: 'none', color: 'var(--red)', border: '1px solid var(--red)', borderRadius: 10, padding: '11px 14px', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
             >
               {t('account.acct.delete')}
             </button>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>
               {t('account.acct.deleteNote')}
             </p>
           </div>
@@ -512,13 +512,13 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
                 color: 'var(--green-dark)',
                 border: '1px solid var(--green-light)',
                 borderRadius: 12, padding: '10px 20px',
-                fontSize: 15, fontWeight: 700, textDecoration: 'none',
+                fontSize: 17, fontWeight: 700, textDecoration: 'none',
                 cursor: 'pointer',
               }}
             >
               ✉️ admin@old2new.app
             </a>
-            <p style={{ marginTop: 14, color: 'var(--text-muted)', fontSize: 13 }}>
+            <p style={{ marginTop: 14, color: 'var(--text-muted)', fontSize: 15 }}>
               {t('account.contact.independent')}
             </p>
           </div>

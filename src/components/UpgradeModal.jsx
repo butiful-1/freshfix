@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { apiUrl } from '../apiBase'
 import { supabase } from '../supabase'
 import { IAP_PRODUCTS } from '../iap/products.js'
+import { PLAN_LIMITS } from '../planLimits.js'
 import { useI18n } from '../i18n/index.jsx'
 
 // Shown when the monthly transformation quota is used up.
@@ -15,7 +16,7 @@ const STORE_COPY = {
   google: { name: 'Google Play', disclosure: 'pricing.upgrade.google.disclosure' },
 }
 
-export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, appleIAP, storeIAP, onApplePurchase, onRestorePurchases, appleProducts }) {
+export default function UpgradeModal({ onClose, onViewPlans, swapUsage, plan = 'free', isTWA, appleIAP, storeIAP, onApplePurchase, onRestorePurchases, appleProducts }) {
   const { t, lang } = useI18n()
   const [loading, setLoading] = useState(null)
   const [error, setError] = useState('')
@@ -73,7 +74,12 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
     }
   }
 
-  const noPurchases = isTWA && !inApp
+  // Members who reach their monthly allowance are not sold anything: there is
+  // one paid plan and no credit packs (2027 pricing). They see when it resets.
+  const isMember = !!plan && plan !== 'free'
+  const noPurchases = (isTWA && !inApp) || isMember
+  const limit = swapUsage?.limit ?? PLAN_LIMITS[plan] ?? PLAN_LIMITS.free
+  const vars = { limit, member: PLAN_LIMITS.wellness }
   const opening = inApp ? t('pricing.opening', { store: STORE_COPY[store].name }) : t('pricing.upgrade.redirecting')
 
   return (
@@ -91,12 +97,14 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
             🌿
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: -0.5 }}>
-            {t('pricing.upgrade.title')}
+            {t('pricing.upgrade.title', vars)}
           </h2>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            {noPurchases
-              ? t('pricing.upgrade.bodyNoPurchase')
-              : t('pricing.upgrade.body')}
+          <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            {isMember
+              ? t('pricing.upgrade.memberBody', vars)
+              : noPurchases
+                ? t('pricing.upgrade.bodyNoPurchase', vars)
+                : t('pricing.upgrade.body', vars)}
           </p>
         </div>
 
@@ -107,7 +115,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
           </div>
         )}
         {notice && (
-          <div role="status" style={{ fontSize: 13, color: 'var(--green-dark)', background: 'var(--green-pale)', border: '1px solid var(--green-light)', borderRadius: 10, padding: '10px 12px', marginBottom: 12, lineHeight: 1.5 }}>
+          <div role="status" style={{ fontSize: 15, color: 'var(--green-dark)', background: 'var(--green-pale)', border: '1px solid var(--green-light)', borderRadius: 10, padding: '10px 12px', marginBottom: 12, lineHeight: 1.5 }}>
             {notice}
           </div>
         )}
@@ -127,24 +135,12 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                 className="btn btn-primary"
                 onClick={() => handleSubscribe('wellness')}
                 disabled={!!loading}
-                style={{ position: 'relative' }}
+                style={{ position: 'relative', whiteSpace: 'normal', lineHeight: 1.3, padding: '12px 16px', height: 'auto' }}
               >
                 {loading === 'wellness' ? (
                   <><div className="spinner" /> {opening}</>
                 ) : (
-                  <>{t('pricing.upgrade.plus', { price: priceFor('wellness'), count: 50 })}</>
-                )}
-              </button>
-
-              <button
-                className="btn btn-outline"
-                onClick={() => handleSubscribe('family')}
-                disabled={!!loading}
-              >
-                {loading === 'family' ? (
-                  <><div className="spinner spinner-green" style={{ borderTopColor: 'var(--green)' }} /> {opening}</>
-                ) : (
-                  <>{t('pricing.upgrade.premium', { price: priceFor('family'), count: 150 })}</>
+                  <>{t('pricing.upgrade.plus', { price: priceFor('wellness'), count: PLAN_LIMITS.wellness })}</>
                 )}
               </button>
 
@@ -161,7 +157,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
                   className="btn btn-ghost"
                   onClick={onRestorePurchases}
                   disabled={!!loading}
-                  style={{ width: '100%', fontSize: 13 }}
+                  style={{ width: '100%', fontSize: 15 }}
                 >
                   {t('pricing.restore')}
                 </button>
@@ -169,7 +165,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
             </div>
 
             {inApp && (
-              <p style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5, marginBottom: 10 }}>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5, marginBottom: 10 }}>
                 {t(STORE_COPY[store].disclosure)}
               </p>
             )}
@@ -177,7 +173,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, isTWA, a
             <button
               className="btn btn-ghost"
               onClick={onClose}
-              style={{ width: '100%', color: 'var(--text-muted)', fontSize: 13 }}
+              style={{ width: '100%', color: 'var(--text-muted)', fontSize: 15 }}
               disabled={!!loading}
             >
               {t('pricing.upgrade.notNow')}

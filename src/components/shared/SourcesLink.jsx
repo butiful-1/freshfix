@@ -38,7 +38,7 @@ export default function SourcesLink({ topics = [], label, title, intro, showMeth
         className="sources-link"
         style={{
           background: 'none', border: '1px solid var(--green-light)', color: 'var(--green-dark)',
-          borderRadius: 999, padding: compact ? '2px 9px' : '4px 11px', fontSize: compact ? 11 : 12, fontWeight: 700,
+          borderRadius: 999, padding: compact ? '6px 10px' : '6px 12px', minHeight: 36, fontSize: compact ? 13 : 14, fontWeight: 700,
           cursor: 'pointer', fontFamily: 'var(--font)', display: 'inline-flex', alignItems: 'center', gap: 4,
           lineHeight: 1.3, ...style,
         }}
@@ -80,35 +80,35 @@ export function SourcesSheet({ topics, title, intro, showMethodology, onClose, o
         </div>
 
         {intro && (
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 12, whiteSpace: 'pre-line' }}>{intro}</p>
+          <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 12, whiteSpace: 'pre-line' }}>{intro}</p>
         )}
 
         {showMethodology && (
           <div style={{ background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
-            <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 6 }}>{t('results.sources.methodHeading')}</p>
+            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 6 }}>{t('results.sources.methodHeading')}</p>
             {NUTRITION_METHODOLOGY.map((_line, i) => (
-              <p key={i} style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 6 }}>{t(`results.methodology.${i + 1}`)}</p>
+              <p key={i} style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 6 }}>{t(`results.methodology.${i + 1}`)}</p>
             ))}
           </div>
         )}
 
-        <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+        <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
           {topics.filter(k => SOURCE_TOPICS[k]).map(k => localizedTopic(k, t)).join(' · ')}
         </p>
 
         <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {sources.map(s => (
             <li key={s.id} style={{ border: '1px solid var(--gray-200)', borderRadius: 12, padding: '10px 12px', background: 'white' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 2 }}>{s.org}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 2 }}>{s.org}</div>
               <a
                 href={s.url}
                 onClick={(e) => { e.preventDefault(); openExternal(s.url) }}
-                style={{ fontSize: 14, fontWeight: 700, color: 'var(--green-dark)', textDecoration: 'underline', lineHeight: 1.4 }}
+                style={{ fontSize: 16, fontWeight: 700, color: 'var(--green-dark)', textDecoration: 'underline', lineHeight: 1.4 }}
               >
                 {s.title} ↗
               </a>
-              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.45, marginTop: 4 }}>{localizedSubject(s, t)}</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{t('results.sources.accessed', { date: s.accessed })}</div>
+              <div style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.45, marginTop: 4 }}>{localizedSubject(s, t)}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>{t('results.sources.accessed', { date: s.accessed })}</div>
             </li>
           ))}
         </ul>

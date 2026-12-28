@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiUrl } from '../apiBase'
 import { apiFetch } from '../apiAuth.js'
 import { useI18n } from '../i18n/index.jsx'
+import { PLAN_LIMITS } from '../planLimits.js'
 
 const PLAN_LABELS = {
   wellness: { nameKey: 'pricing.plan.plus',    emoji: '💚', taglineKey: 'pricing.success.plus.tagline' },
@@ -80,9 +81,9 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
             {t('pricing.success.welcome', { name: t(planInfo.nameKey) })}
           </h1>
           <p style={{ fontSize: 17, color: 'var(--green-dark)', fontWeight: 600, marginBottom: 8 }}>
-            {t(planInfo.taglineKey)}
+            {t(planInfo.taglineKey, { count: PLAN_LIMITS.wellness })}
           </p>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
+          <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 36 }}>
             {t('pricing.success.active')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>
@@ -97,7 +98,7 @@ export default function PaymentSuccessScreen({ sessionId, onPlanUpdate, onContin
           <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 10 }}>
             {t('pricing.success.received')}
           </h1>
-          <p style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 28 }}>
+          <p style={{ fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: 300, marginBottom: 28 }}>
             {t('pricing.success.activating')}
           </p>
           <button className="btn btn-primary" style={{ maxWidth: 320, width: '100%' }} onClick={onContinue}>

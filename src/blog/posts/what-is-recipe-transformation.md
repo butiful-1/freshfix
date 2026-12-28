@@ -132,7 +132,7 @@ A healthy recipe is designed from scratch to meet nutritional goals. Recipe tran
 
 ### Is Old2New free to use?
 
-Old2New offers a free trial. Subscription plans start at $14.99/month. Download Old2New on Google Play or try it at [old2new.app](https://old2new.app).
+Yes. Old2New is free to try with 3 Recipe Upgrades every month. Old2New Membership is $7.99/month for 20 Recipe Upgrades, and saving recipes is unlimited on every plan. Download Old2New on Google Play or try it at [old2new.app](https://old2new.app).
 
 ## Continue Your Recipe Transformation Journey
 

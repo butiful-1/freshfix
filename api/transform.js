@@ -4,8 +4,10 @@ import { CLAIM_LANGUAGE_RULES } from './_lib/claimRules.js'
 import { guardTransformResult } from './_lib/claimGuard.js'
 import { normalizeLanguage, languageInstruction } from './_lib/language.js'
 import { parseDietaryText, restrictionFlags, activeRestrictionIds } from './_lib/dietaryText.js'
-import { guardUsage, applyCors } from './_lib/usage.js'
+import { guardUsage, applyCors, isUuid } from './_lib/usage.js'
+import { keepForRecovery, handleRecover } from './_lib/transformRecovery.js'
 import { normalizeServings } from '../src/servings.js'
+import { linkOnlyProblem } from '../src/recipeLinks.js'
 
 // Production logs (2026-12-01) showed Spanish transforms running past the old 55 s
 // limit (Vercel killed them with a 504 while the phone had already given up at 50 s).
@@ -112,6 +114,8 @@ export default async function handler(req, res) {
   applyCors(req, res)
 
   if (req.method === 'OPTIONS') return res.status(200).end()
+  // The app lost a finished recipe (connection dropped): give it back, free.
+  if (req.method === 'GET' && (req.query?.recover || /[?&]recover=/.test(req.url || ''))) return handleRecover(req, res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   // Long generations: after KEEPALIVE_AFTER_MS commit a 200 JSON response and send
@@ -148,6 +152,9 @@ export default async function handler(req, res) {
   // Optional: 1–12 servings chosen in the app. Anything else is ignored (older
   // apps send nothing, and the recipe keeps its natural serving size).
   const servings = normalizeServings((req.body || {}).servings)
+  // Random id the app makes per tap of "Transform"; lets it fetch this recipe
+  // again if the answer is lost on the way (see _lib/transformRecovery.js).
+  const recoveryId = isUuid((req.body || {}).recoveryId) ? req.body.recoveryId : null
 
   const trimmedGoal = typeof healthGoal === 'string' ? healthGoal.trim() : ''
   if (!recipe || !diets || !Array.isArray(diets) || (diets.length === 0 && !trimmedGoal)) {
@@ -156,6 +163,17 @@ export default async function handler(req, res) {
   if (typeof recipe !== 'string' || recipe.length > MAX_RECIPE_CHARS || trimmedGoal.length > MAX_GOAL_CHARS
       || diets.length > 20 || diets.some(d => typeof d !== 'string' || d.length > 100)) {
     return respond(400, { error: 'That recipe is too long. Please shorten it and try again.', code: 'too_long' })
+  }
+  // A link on its own cannot be read (and social sites block it): ask for the
+  // recipe text instead of guessing, before the allowance is touched.
+  const linkProblem = linkOnlyProblem(recipe)
+  if (linkProblem) {
+    return respond(400, {
+      error: language === 'es'
+        ? 'Old2New no puede abrir enlaces. Copia los ingredientes y los pasos de la receta y pégalos aquí. No se usó ninguna mejora de receta.'
+        : "Old2New can't open links. Please copy the recipe's ingredients and steps and paste them here. No Recipe Upgrade was used.",
+      code: 'link_only', social: linkProblem.social,
+    })
   }
 
   // Allergies/restrictions and goals typed in English or Spanish (e.g. "Tengo
@@ -252,6 +270,8 @@ Transform it according to the diet preferences${restrictionLines.length > 0 ? ' 
     delivered = !clientGone
     const usage = await gate.finish(delivered)
     if (usage) result.usage = usage
+    // Counted → keep it briefly so a lost answer can be recovered without a new charge.
+    if (delivered && gate.user?.id && recoveryId) await keepForRecovery({ userId: gate.user.id, recoveryId, result })
     return respond(200, result)
   } catch (err) {
     console.error('Transform error:', err.message, JSON.stringify({ totalMs: Date.now() - t0 }))
