@@ -6,9 +6,9 @@
 // - The optional personal photo is read from the file the customer picks, used
 //   only to build the PDF in memory, and never uploaded or stored by Old2New.
 
-export const RECIPE_IMAGE_PX = 900
+export const RECIPE_IMAGE_PX = 720
 export const PERSONAL_PHOTO_PX = 1400
-export const JPEG_QUALITY = 0.8
+export const JPEG_QUALITY = 0.75
 const LOAD_TIMEOUT_MS = 15000
 
 function loadImage(src) {
@@ -44,7 +44,9 @@ export async function toJpegDataUrl(src, maxPx = RECIPE_IMAGE_PX, quality = JPEG
     ctx.fillStyle = '#FFFFFF'               // PNG transparency → white, not black
     ctx.fillRect(0, 0, width, height)
     ctx.drawImage(img, 0, 0, width, height)
-    return canvas.toDataURL('image/jpeg', quality)
+    const url = canvas.toDataURL('image/jpeg', quality)
+    canvas.width = 0; canvas.height = 0       // hand the bitmap memory back right away (iPhone WebView)
+    return url
   } catch {
     return null
   }
@@ -62,7 +64,7 @@ export async function fileToJpegDataUrl(file, maxPx = PERSONAL_PHOTO_PX) {
 }
 
 // Prepares every recipe photo with limited parallelism. Returns { [key]: dataUrl }.
-export async function prepareRecipeImages(recipes, { concurrency = 4, onProgress } = {}) {
+export async function prepareRecipeImages(recipes, { concurrency = 2, onProgress } = {}) {
   const out = {}
   let done = 0
   const queue = recipes.map((r, i) => ({ key: recipeKey(r, i), url: r.imageUrl }))
@@ -72,6 +74,7 @@ export async function prepareRecipeImages(recipes, { concurrency = 4, onProgress
       if (job.url) out[job.key] = await toJpegDataUrl(job.url)
       done++
       onProgress?.(done, recipes.length)
+      await new Promise(r => setTimeout(r, 0))      // let the page breathe between photos
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker))

@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n/index.jsx'
 import { fileToJpegDataUrl } from '../cookbook/cookbookImages.js'
 import { loadCookbookSettings, saveCookbookSettings } from '../cookbook/buildCookbook.jsx'
+import { pickerEntries, filterEntries, setMany } from '../cookbook/recipePicker.js'
 
 const TEMPLATE_SWATCHES = {
   heirloom: { bg: '#FBF6EC', ink: '#3B2A20', accent: '#7A3E2B', font: 'Georgia, "Times New Roman", serif' },
@@ -11,9 +12,16 @@ const TEMPLATE_SWATCHES = {
 
 // Personal cookbook options (members). Title, author, dedication and cover are
 // remembered on this device; the photo is read locally and never uploaded.
-export default function CookbookOptionsSheet({ recipeCount, busy, progress, onMake, onClose }) {
+export default function CookbookOptionsSheet({ recipes = [], busy, progress, error, onMake, onClose }) {
   const { t } = useI18n()
   const saved = loadCookbookSettings()
+  const entries = useMemo(() => pickerEntries(recipes, t('saved.pdf.recipeFallback')), [recipes, t])
+  const [selected, setSelected] = useState(() => new Set(entries.map(e => e.key)))   // everything starts chosen
+  const [query, setQuery] = useState('')
+  const shown = useMemo(() => filterEntries(entries, query), [entries, query])
+  const searching = query.trim().length > 0
+  const selectedCount = selected.size
+  const toggle = (key) => setSelected(prev => setMany(prev, [key], !prev.has(key)))
   const [template, setTemplate] = useState(saved.template in TEMPLATE_SWATCHES ? saved.template : 'heirloom')
   const [title, setTitle] = useState(saved.title)
   const [author, setAuthor] = useState(saved.author)
@@ -33,10 +41,19 @@ export default function CookbookOptionsSheet({ recipeCount, busy, progress, onMa
   }
 
   function make() {
+    if (selectedCount === 0) return
     const opts = { template, title: title.trim(), author: author.trim(), dedication: dedication.trim() }
     saveCookbookSettings(opts)
-    onMake({ ...opts, photo })
+    onMake({ ...opts, photo, selectedKeys: Array.from(selected) })
   }
+
+  // One readable line for what is happening right now (also announced to screen readers).
+  const stage = progress?.stage
+  const pct = stage === 'images' && progress.total ? Math.round((progress.done / progress.total) * 70)
+    : stage === 'layout' ? 80 : stage === 'saving' ? 95 : 0
+  const stageText = stage === 'images' ? t('keepsake.sheet.preparing', { done: progress.done, total: progress.total })
+    : stage === 'layout' ? t('keepsake.sheet.laying')
+    : stage === 'saving' ? t('keepsake.progress.saving') : t('keepsake.progress.starting')
 
   const label = { display: 'block', fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }
   const input = { width: '100%', minHeight: 48, fontSize: 17, padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--gray-300)', fontFamily: 'var(--font)', color: 'var(--text-primary)', background: 'white' }
@@ -115,13 +132,69 @@ export default function CookbookOptionsSheet({ recipeCount, busy, progress, onMa
           <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.5 }}>🔒 {t('keepsake.sheet.photoPrivacy')}</p>
         </div>
 
-        <p style={{ fontSize: 15, color: 'var(--text-secondary)', marginBottom: 10 }}>{t('keepsake.sheet.recipes', { count: recipeCount })}</p>
-        <button type="button" className="btn btn-primary" style={{ width: '100%', minHeight: 52, fontSize: 18 }} disabled={busy} onClick={make} data-testid="keepsake-make">
+        {/* Choose recipes */}
+        <section aria-labelledby="keepsake-pick-title" style={{ marginBottom: 18 }}>
+          <h3 id="keepsake-pick-title" style={{ ...label, fontSize: 18, marginBottom: 8 }}>{t('keepsake.pick.title')}</h3>
+          <p role="status" aria-live="polite" data-testid="keepsake-count" style={{ fontSize: 18, fontWeight: 800, color: selectedCount === 0 ? 'var(--red)' : 'var(--green-dark)', marginBottom: 10 }}>
+            {t('keepsake.pick.count', { selected: selectedCount, total: entries.length })}
+          </p>
+          <label htmlFor="keepsake-search" style={{ ...label, fontSize: 15, fontWeight: 600 }}>{t('keepsake.pick.searchLabel')}</label>
+          <input
+            id="keepsake-search" type="search" style={{ ...input, marginBottom: 10 }}
+            value={query} placeholder={t('keepsake.pick.search')} autoComplete="off" disabled={busy}
+            onChange={e => setQuery(e.target.value)}
+          />
+          <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
+            <button type="button" className="btn btn-outline" data-testid="keepsake-select-all" disabled={busy || shown.length === 0}
+              style={{ flex: 1, minHeight: 52, fontSize: 17, padding: '8px 10px' }}
+              onClick={() => setSelected(prev => setMany(prev, shown.map(e => e.key), true))}>
+              {searching ? t('keepsake.pick.selectShown') : t('keepsake.pick.selectAll')}
+            </button>
+            <button type="button" className="btn btn-outline" data-testid="keepsake-deselect-all" disabled={busy || shown.length === 0}
+              style={{ flex: 1, minHeight: 52, fontSize: 17, padding: '8px 10px' }}
+              onClick={() => setSelected(prev => setMany(prev, shown.map(e => e.key), false))}>
+              {searching ? t('keepsake.pick.deselectShown') : t('keepsake.pick.deselectAll')}
+            </button>
+          </div>
+          <div role="group" aria-label={t('keepsake.pick.title')} data-testid="keepsake-list"
+            style={{ maxHeight: 300, overflowY: 'auto', border: '1.5px solid var(--gray-300)', borderRadius: 12, background: 'white', WebkitOverflowScrolling: 'touch' }}>
+            {shown.length === 0 && (
+              <p style={{ fontSize: 16, color: 'var(--text-secondary)', padding: 16 }}>{t('keepsake.pick.noMatches', { query: query.trim() })}</p>
+            )}
+            {shown.map(e => {
+              const on = selected.has(e.key)
+              return (
+                <label key={e.key} data-testid="keepsake-row"
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, minHeight: 60, padding: '10px 14px', borderBottom: '1px solid var(--gray-200)', cursor: busy ? 'default' : 'pointer', background: on ? 'var(--green-bg)' : 'white' }}>
+                  <input type="checkbox" checked={on} disabled={busy} onChange={() => toggle(e.key)}
+                    style={{ width: 30, height: 30, flexShrink: 0, accentColor: 'var(--green-dark)' }} />
+                  <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{e.title}</span>
+                </label>
+              )
+            })}
+          </div>
+          {selectedCount === 0 && <p role="alert" style={{ fontSize: 16, color: 'var(--red)', marginTop: 8, fontWeight: 600 }}>{t('keepsake.pick.none')}</p>}
+        </section>
+
+        {busy && (
+          <div role="status" aria-live="polite" data-testid="keepsake-progress" style={{ marginBottom: 14, padding: 14, borderRadius: 12, background: 'var(--green-bg)', border: '1.5px solid var(--green-dark)' }}>
+            <p style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>{stageText}</p>
+            <div aria-hidden="true" style={{ height: 14, borderRadius: 7, background: 'white', overflow: 'hidden', border: '1px solid var(--gray-300)' }}>
+              <div style={{ width: `${Math.max(pct, 4)}%`, height: '100%', background: 'var(--green-dark)', transition: 'width .4s' }} />
+            </div>
+            <p style={{ fontSize: 15, color: 'var(--text-secondary)', marginTop: 8, lineHeight: 1.45 }}>{t('keepsake.progress.keepOpen')}</p>
+          </div>
+        )}
+        {error && !busy && (
+          <p role="alert" data-testid="keepsake-error" style={{ fontSize: 16, color: 'var(--red)', fontWeight: 600, lineHeight: 1.45, marginBottom: 12 }}>{error}</p>
+        )}
+
+        <button type="button" className="btn btn-primary" style={{ width: '100%', minHeight: 56, fontSize: 19 }} disabled={busy || selectedCount === 0} onClick={make} data-testid="keepsake-make">
           {busy
-            ? <><div className="spinner" /> {progress?.stage === 'images' ? t('keepsake.sheet.preparing', { done: progress.done, total: progress.total }) : t('keepsake.sheet.laying')}</>
-            : t('keepsake.sheet.make')}
+            ? <><div className="spinner" /> {stageText}</>
+            : (error ? t('keepsake.sheet.tryAgain') : (selectedCount === 1 ? t('keepsake.sheet.makeOne') : t('keepsake.sheet.makeCount', { count: selectedCount })))}
         </button>
-        <button type="button" className="btn btn-ghost" style={{ width: '100%', marginTop: 8, minHeight: 48, fontSize: 16 }} disabled={busy} onClick={onClose}>
+        <button type="button" className="btn btn-ghost" style={{ width: '100%', marginTop: 8, minHeight: 52, fontSize: 17 }} disabled={busy} onClick={onClose}>
           {t('keepsake.sheet.cancel')}
         </button>
       </div>
