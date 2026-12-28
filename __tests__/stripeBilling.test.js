@@ -62,13 +62,19 @@ describe('/api/create-checkout', () => {
     expect(stripe.checkout.sessions.create).not.toHaveBeenCalled()
   })
   it('binds the checkout to the signed-in account, whatever the body claims', async () => {
-    const res = await call('create-checkout', { token: 'tok-ana', body: { plan: 'family', userId: BEN.id, language: 'es' } })
+    const res = await call('create-checkout', { token: 'tok-ana', body: { plan: 'wellness', userId: BEN.id, language: 'es' } })
     expect(res.body.url).toMatch(/^https:/)
     const args = stripe.created[0]
     expect(args.client_reference_id).toBe(ANA.id)
-    expect(args.subscription_data.metadata).toEqual({ plan: 'family', userId: ANA.id })
-    expect(args.line_items).toEqual([{ price: 'price_premium', quantity: 1 }])     // price unchanged, server-side
+    expect(args.subscription_data.metadata).toEqual({ plan: 'wellness', userId: ANA.id })
+    expect(args.line_items).toEqual([{ price: 'price_plus', quantity: 1 }])        // price chosen server-side
     expect(args.locale).toBe('es')
+  })
+  it('Premium is no longer sold to new customers (2027 pricing)', async () => {
+    const res = await call('create-checkout', { token: 'tok-ana', body: { plan: 'family' } })
+    expect(res.statusCode).toBe(400)
+    expect(res.body.code).toBe('plan_unavailable')
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled()
   })
   it('works with only a token (the upgrade pop-up never sent a user id)', async () => {
     await call('create-checkout', { token: 'tok-ana', body: { plan: 'wellness', language: 'en' } })
@@ -110,6 +116,18 @@ describe('/api/verify-session (returning from Stripe)', () => {
     const res = await verify('tok-ana')
     expect(res.body).toMatchObject({ plan: 'wellness', active: true, renews: false })
     expect(ana().plan).toBe('wellness')
+  })
+  it('after the price change, subscriptions on earlier prices keep their plan (STRIPE_LEGACY_PRICE_IDS)', async () => {
+    process.env.STRIPE_WELLNESS_PRICE_ID = 'price_member_799'
+    process.env.STRIPE_LEGACY_PRICE_IDS = 'price_plus:wellness, price_old_premium:family, junk, price_x:notaplan'
+    stripe.theSub = sub({ metadata: {}, items: { data: [{ price: { id: 'price_plus' } }] } })
+    await verify('tok-ana')
+    expect(ana().plan).toBe('wellness')
+    stripe.theSub = sub({ metadata: {}, items: { data: [{ price: { id: 'price_old_premium' } }] } })
+    await verify('tok-ana')
+    expect(ana().plan).toBe('family')
+    const { stripePriceToPlanMap } = await import('../api/_lib/entitlement.js')
+    expect(stripePriceToPlanMap(process.env)).toEqual({ price_plus: 'wellness', price_old_premium: 'family', price_member_799: 'wellness', price_premium: 'family' })
   })
   it('the plan comes from the subscription price, not from metadata the browser could influence', async () => {
     stripe.theSession = session({ metadata: { plan: 'family' } })
