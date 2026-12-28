@@ -463,10 +463,10 @@ export default function AboutScreen({ user, onLogout, signingOut = false, onAcco
         {user && (
           <div className="about-section">
             <h3>{t('account.acct.title')}</h3>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
-              <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 14, border: '1px solid var(--gray-200)' }}>
+              <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{t('account.acct.signedInAs')}</div>
-                <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 2 }}>{user.email}</div>
+                <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 2, overflowWrap: 'anywhere' }}>{user.email}</div>
               </div>
               <button
                 type="button"

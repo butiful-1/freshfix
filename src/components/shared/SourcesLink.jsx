@@ -38,7 +38,7 @@ export default function SourcesLink({ topics = [], label, title, intro, showMeth
         className="sources-link"
         style={{
           background: 'none', border: '1px solid var(--green-light)', color: 'var(--green-dark)',
-          borderRadius: 999, padding: compact ? '2px 9px' : '4px 11px', fontSize: compact ? 11 : 12, fontWeight: 700,
+          borderRadius: 999, padding: compact ? '6px 10px' : '6px 12px', minHeight: 36, fontSize: compact ? 13 : 14, fontWeight: 700,
           cursor: 'pointer', fontFamily: 'var(--font)', display: 'inline-flex', alignItems: 'center', gap: 4,
           lineHeight: 1.3, ...style,
         }}

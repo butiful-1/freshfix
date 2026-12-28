@@ -135,7 +135,7 @@ export default function UpgradeModal({ onClose, onViewPlans, swapUsage, plan = '
                 className="btn btn-primary"
                 onClick={() => handleSubscribe('wellness')}
                 disabled={!!loading}
-                style={{ position: 'relative' }}
+                style={{ position: 'relative', whiteSpace: 'normal', lineHeight: 1.3, padding: '12px 16px', height: 'auto' }}
               >
                 {loading === 'wellness' ? (
                   <><div className="spinner" /> {opening}</>

@@ -92,7 +92,7 @@ export default function ResultsScreen({
           className="back-btn"
           onClick={onStartOver}
           aria-label={t('results.backAria')}
-          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 700 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 15, fontWeight: 700, width: 'auto', minWidth: 44, padding: '0 10px' }}
         >
           <span>←</span>
           <span>{t('results.home')}</span>
