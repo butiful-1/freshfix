@@ -31,6 +31,13 @@ describe('ops/google-defer', () => {
   it('does nothing in production', async () => {
     expect((await call('tok-owner', { VERCEL_ENV: 'production' })).statusCode).toBe(404)
   })
+  it('refuses to change billing unless the write switch is set', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('../api/ops/google-defer.js', import.meta.url), 'utf8')
+    const lock = src.indexOf("OPS_GOOGLE_DEFER_WRITE !== 'approved'")
+    expect(lock).toBeGreaterThan(0)
+    expect(lock).toBeLessThan(src.indexOf('play.defer('))
+  })
   it('answers only the owner account', async () => {
     expect((await call('tok-other', { VERCEL_ENV: 'preview' })).statusCode).toBe(403)
   })

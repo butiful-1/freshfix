@@ -73,6 +73,10 @@ export default async function handler(req, res) {
   if (req.method === 'GET') return res.json({ dryRun: true, ...report })
 
   if (req.method !== 'POST') return res.status(405).end()
+  // Read-only unless Kim has approved the change and the switch is set on purpose.
+  if (process.env.OPS_GOOGLE_DEFER_WRITE !== 'approved') {
+    return res.status(403).json({ error: 'Read-only: billing changes are locked until approved.', ...report })
+  }
   if (String(req.body?.expectedExpiryMs) !== String(expiryMs)) {
     return res.status(409).json({ error: 'Expiry changed since the dry run; run the dry run again.', ...report })
   }
