@@ -19,11 +19,13 @@ export async function buildCookbookPdf({ recipes, lang, options, onStage }) {
   const record = (key, page) => {
     if (!tocPages[key] || page < tocPages[key]) tocPages[key] = page
   }
-  const props = { recipes, generatedDate, lang, options, images }
-  // Pass 1: lay out and record where each recipe starts.
-  await pdf(<CookbookPDF {...props} onRecipePage={record} />).toBlob()
-  // Pass 2: same structure, with the page numbers in the contents.
-  return pdf(<CookbookPDF {...props} tocPages={{ ...tocPages }} />).toBlob()
+  const props = { recipes, generatedDate, lang, options }
+  // Pass 1: lay out and record where each recipe starts. Photos have a fixed
+  // height, so leaving them out gives the same page numbers and uses far less
+  // memory (the iPhone WebView was running out on large cookbooks).
+  await pdf(<CookbookPDF {...props} images={{}} onRecipePage={record} />).toBlob()
+  // Pass 2: same structure, with the photos and the page numbers in the contents.
+  return pdf(<CookbookPDF {...props} images={images} tocPages={{ ...tocPages }} />).toBlob()
 }
 
 const SETTINGS_KEY = 'old2new_cookbook_settings'

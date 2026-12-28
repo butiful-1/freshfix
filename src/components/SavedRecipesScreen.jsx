@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { isNativeApp } from '../authRedirect'
 import { useI18n } from '../i18n/index.jsx'
 import { dietLabel } from '../recipeText.js'
 import { existingShareUrl, shareSourceKey } from '../shareClient.js'
 import { copyText } from './shared/ShareActions.jsx'
 import { buildCookbookPdf } from '../cookbook/buildCookbook.jsx'
+import { chooseRecipes } from '../cookbook/recipePicker.js'
+import { writePdfInChunks, withStallGuard } from '../cookbook/saveCookbook.js'
 import CookbookOptionsSheet from './CookbookOptionsSheet.jsx'
 
 const DIET_EMOJI = {
@@ -33,48 +35,63 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
   // The personal cookbook is included with a membership (and existing Premium).
   const isPaid = plan === 'wellness' || plan === 'family'
 
+  const runRef = useRef(0)   // a late result from an abandoned run is ignored
+
   const handleDownload = async (options) => {
     if (!isPaid || downloading || recipes.length === 0) return
+    // Only the recipes the customer ticked go into the book.
+    const chosen = chooseRecipes(recipes, options.selectedKeys || [])
+    if (chosen.length === 0) { setDownloadErr(t('keepsake.pick.none')); return }
+    const run = ++runRef.current
+    const live = () => runRef.current === run
     setDownloading(true)
     setDownloadErr('')
+    setProgress({ stage: 'starting' })
     try {
-      const blob = await buildCookbookPdf({ recipes, lang, options, onStage: setProgress })
-      setShowOptions(false)
-      if (isNativeApp()) {
-        // The iOS WebView ignores <a download>. Write the PDF to the app's
-        // cache and hand it to the system share sheet (Save to Files, AirDrop,
-        // Mail, Books…), which is the native equivalent of a download.
-        const [{ Filesystem, Directory }, { Share }] = await Promise.all([
-          import('@capacitor/filesystem'),
-          import('@capacitor/share'),
-        ])
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onload = () => resolve(String(reader.result).split(',')[1])
-          reader.onerror = () => reject(new Error('Could not read the PDF'))
-          reader.readAsDataURL(blob)
+      // Build (and, in the iPhone app, save) with a watchdog so the screen can
+      // never sit on "working…" forever.
+      const result = await withStallGuard(async (touch) => {
+        const blob = await buildCookbookPdf({
+          recipes: chosen, lang, options,
+          onStage: (p) => { touch(); if (live()) setProgress(p) },
         })
-        const file = await Filesystem.writeFile({ path: 'my-old2new-cookbook.pdf', data: base64, directory: Directory.Cache })
-        await Share.share({ title: t('saved.shareSheetTitle'), url: file.uri, dialogTitle: t('saved.shareSheetDialog') })
+        touch()
+        if (!isNativeApp()) return { blob }
+        // The iOS WebView ignores <a download>. Write the PDF to the app's
+        // cache (in small pieces) and hand it to the system share sheet (Save
+        // to Files, AirDrop, Mail, Books…), the native equivalent of a download.
+        if (live()) setProgress({ stage: 'saving' })
+        const { Filesystem, Directory } = await import('@capacitor/filesystem')
+        const uri = await writePdfInChunks(blob, { fs: Filesystem, directory: Directory.Cache, onProgress: touch })
+        return { blob, uri }
+      }, { quietMs: 120000 })
+      if (!live()) return
+      setShowOptions(false)
+      // The cookbook is ready: stop showing "working" now, even while the share sheet is open.
+      setDownloading(false)
+      setProgress(null)
+      if (result.uri) {
+        const { Share } = await import('@capacitor/share')
+        await Share.share({ title: t('saved.shareSheetTitle'), url: result.uri, dialogTitle: t('saved.shareSheetDialog') })
         return
       }
-      const url  = URL.createObjectURL(blob)
+      const url  = URL.createObjectURL(result.blob)
       const a    = document.createElement('a')
       a.href     = url
       a.download = 'my-old2new-cookbook.pdf'
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
     } catch (e) {
       // Dismissing the iOS share sheet rejects with a "canceled" error — not a failure.
       if (/cancel/i.test(String(e?.message || e))) return
+      if (!live()) return
       console.error('[Old2New] Cookbook download failed:', e)
-      setDownloadErr(t('saved.downloadFailed'))
-      setShowOptions(false)
+      // Stay on the sheet so the choices are kept and the customer can try again or pick fewer recipes.
+      setDownloadErr(t(String(e?.message) === 'stalled' ? 'keepsake.error.stalled' : 'keepsake.error.generic'))
     } finally {
-      setDownloading(false)
-      setProgress(null)
+      if (live()) { setDownloading(false); setProgress(null) }
     }
   }
 
@@ -192,14 +209,15 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
             </button>
             {showOptions && (
               <CookbookOptionsSheet
-                recipeCount={recipes.length}
+                recipes={recipes}
                 busy={downloading}
                 progress={progress}
+                error={downloadErr}
                 onMake={handleDownload}
                 onClose={() => setShowOptions(false)}
               />
             )}
-            {downloadErr && (
+            {downloadErr && !showOptions && (
               <p style={{ fontSize: 15, color: 'var(--red, #EF4444)', marginTop: 6, textAlign: 'center' }}>
                 {downloadErr}
               </p>
