@@ -86,5 +86,11 @@ export function makePlayClient({ env = process.env, fetchImpl = fetch } = {}) {
     // Acknowledge a purchased subscription (required within 3 days or Google refunds it).
     acknowledge: (productId, purchaseToken) =>
       call('POST', `/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`, {}),
+    // Defers the next charge (Google's official way to give free time). Google
+    // rejects the call unless expectedExpiryTimeMillis matches the current expiry.
+    defer: (productId, purchaseToken, expectedExpiryTimeMillis, desiredExpiryTimeMillis) =>
+      call('POST', `/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:defer`, {
+        deferralInfo: { expectedExpiryTimeMillis: String(expectedExpiryTimeMillis), desiredExpiryTimeMillis: String(desiredExpiryTimeMillis) },
+      }),
   }
 }

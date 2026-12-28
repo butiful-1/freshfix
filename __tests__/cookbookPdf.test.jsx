@@ -3,7 +3,7 @@
 // dedication and photo work, and the sources/disclaimer page is kept.
 import { describe, it, expect } from 'vitest'
 import React from 'react'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToBuffer } from '@react-pdf/renderer'
 import CookbookPDF, { TEMPLATE_IDS } from '../src/components/CookbookPDF.jsx'
@@ -11,7 +11,11 @@ import { scaledSize, recipeKey } from '../src/cookbook/cookbookImages.js'
 import { en } from '../src/i18n/messages/index.js'
 import { es } from '../src/i18n/messages/index.js'
 
-const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+// COOKBOOK_PHOTO=<path to a .jpg> renders a real photo (cover and recipe images) for a visual check.
+const PNG = process.env.COOKBOOK_PHOTO
+  ? `data:image/jpeg;base64,${readFileSync(process.env.COOKBOOK_PHOTO).toString('base64')}`
+  : TINY_PNG
 const OUT = process.env.COOKBOOK_PDF_OUT // set to a folder to keep the PDFs for a visual check
 
 function recipe(i, steps = 6) {
