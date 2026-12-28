@@ -4,6 +4,8 @@ import { useI18n } from '../i18n/index.jsx'
 import { dietLabel } from '../recipeText.js'
 import { existingShareUrl, shareSourceKey } from '../shareClient.js'
 import { copyText } from './shared/ShareActions.jsx'
+import { buildCookbookPdf } from '../cookbook/buildCookbook.jsx'
+import CookbookOptionsSheet from './CookbookOptionsSheet.jsx'
 
 const DIET_EMOJI = {
   'GLP-1 Friendly': '💊', Keto: '🥑', Mediterranean: '🫒',
@@ -25,23 +27,19 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
   const [copiedId,    setCopiedId]    = useState(null)
   const [downloading, setDownloading] = useState(false)
   const [downloadErr, setDownloadErr] = useState('')
+  const [showOptions, setShowOptions] = useState(false)
+  const [progress, setProgress] = useState(null)
 
-  // Temporary for Google Play closed testing — free testers get cookbook downloads
-  // through July 31, 2026, then this automatically reverts to the paid-plan-only check.
-  const cookbookTestingWindowOpen = new Date() < new Date('2026-08-01T00:00:00Z')
-  const isPaid = plan === 'wellness' || plan === 'family' || cookbookTestingWindowOpen
+  // The personal cookbook is included with a membership (and existing Premium).
+  const isPaid = plan === 'wellness' || plan === 'family'
 
-  const handleDownload = async () => {
+  const handleDownload = async (options) => {
     if (!isPaid || downloading || recipes.length === 0) return
     setDownloading(true)
     setDownloadErr('')
     try {
-      const [{ pdf }, { default: CookbookPDF }] = await Promise.all([
-        import('@react-pdf/renderer'),
-        import('./CookbookPDF'),
-      ])
-      const date = new Date().toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', year: 'numeric' })
-      const blob = await pdf(<CookbookPDF recipes={recipes} generatedDate={date} lang={lang} />).toBlob()
+      const blob = await buildCookbookPdf({ recipes, lang, options, onStage: setProgress })
+      setShowOptions(false)
       if (isNativeApp()) {
         // The iOS WebView ignores <a download>. Write the PDF to the app's
         // cache and hand it to the system share sheet (Save to Files, AirDrop,
@@ -73,8 +71,10 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
       if (/cancel/i.test(String(e?.message || e))) return
       console.error('[Old2New] Cookbook download failed:', e)
       setDownloadErr(t('saved.downloadFailed'))
+      setShowOptions(false)
     } finally {
       setDownloading(false)
+      setProgress(null)
     }
   }
 
@@ -180,15 +180,25 @@ export default function SavedRecipesScreen({ recipes, onView, onDelete, shares =
         {isPaid ? (
           <div>
             <button
-              onClick={handleDownload}
-              disabled={downloading}
+              onClick={() => { setDownloadErr(''); setShowOptions(true) }}
+              disabled={downloading || recipes.length === 0}
               className="btn btn-primary"
+              data-testid="cookbook-open"
               style={{ width: '100%', gap: 8, background: downloading ? 'var(--gray-300)' : undefined }}
             >
               {downloading
                 ? <><div className="spinner" /> {t('saved.generating')}</>
                 : <>📖 {t('saved.download')}</>}
             </button>
+            {showOptions && (
+              <CookbookOptionsSheet
+                recipeCount={recipes.length}
+                busy={downloading}
+                progress={progress}
+                onMake={handleDownload}
+                onClose={() => setShowOptions(false)}
+              />
+            )}
             {downloadErr && (
               <p style={{ fontSize: 15, color: 'var(--red, #EF4444)', marginTop: 6, textAlign: 'center' }}>
                 {downloadErr}

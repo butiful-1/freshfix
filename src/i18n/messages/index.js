@@ -42,6 +42,8 @@ import en_servings from './en/servings.js'
 import es_servings from './es/servings.js'
 import en_loading from './en/loading.js'
 import es_loading from './es/loading.js'
+import en_keepsake from './en/keepsake.js'
+import es_keepsake from './es/keepsake.js'
 
 export const en = {
   ...en_common,
@@ -66,6 +68,7 @@ export const en = {
   ...en_cookbooks,
   ...en_servings,
   ...en_loading,
+  ...en_keepsake,
 }
 
 export const es = {
@@ -91,5 +94,6 @@ export const es = {
   ...es_cookbooks,
   ...es_servings,
   ...es_loading,
+  ...es_keepsake,
 }
 

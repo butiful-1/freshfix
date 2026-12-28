@@ -12,7 +12,7 @@ export default {
   "share.sourcesLabel": "Sources & how we estimate nutrition",
   "share.sourcesTitle": "Sources",
   "share.cta": "✨ Create Your Own Healthier Recipe →",
-  "share.free": "Free to try • Transform up to 5 recipes",
+  "share.free": "Free to try • 3 Recipe Upgrades every month",
   "share.signIn": "Already have an account? Sign In",
   "share.sectionTitle": "Share this recipe",
   "share.shareRecipe": "📣 Share Recipe",
