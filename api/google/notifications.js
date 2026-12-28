@@ -13,8 +13,14 @@
 import { makePlayClient, GooglePlayApiError } from '../_lib/googlePlayClient.js'
 import { applyGooglePurchase, supabaseAdmin, stripeClient, RTDN } from '../_lib/googleEntitlement.js'
 import { GOOGLE_PACKAGE_NAME } from '../_lib/googleProducts.js'
+import { verifyPubsubPush } from '../_lib/pubsubPushAuth.js'
 
 export const config = { maxDuration: 15 }
+
+// Authenticated push (OIDC): audience is the endpoint URL; the service account
+// is the one chosen on the Pub/Sub subscription. Both can be overridden by env.
+export const RTDN_PUSH_AUDIENCE = 'https://old2new.app/api/google/notifications'
+export const RTDN_PUSH_SA_DEFAULT = 'old2new-play-billing@old2new-500713.iam.gserviceaccount.com'
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') return req.body
@@ -35,9 +41,24 @@ export function makeHandler({ play: injectedPlay, admin: injectedAdmin, stripe: 
   return async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).end()
 
+    // Two ways in: the shared token in the URL (original setup), or a
+    // Google-signed OIDC token from the Pub/Sub push service account
+    // (preferred: no secret in the subscription URL).
     const expected = env.GOOGLE_PLAY_RTDN_TOKEN
     const supplied = (req.query && req.query.token) || new URL(req.url || '/', 'http://x').searchParams.get('token')
-    if (expected && supplied !== expected) return res.status(401).json({ error: 'Unauthorized' })
+    const authRequired = !!expected || !!env.GOOGLE_PLAY_RTDN_PUSH_SA
+    const tokenOk = !!expected && supplied === expected
+    if (authRequired && !tokenOk) {
+      const push = await verifyPubsubPush(req.headers?.authorization, {
+        audience: env.GOOGLE_PLAY_RTDN_AUDIENCE || RTDN_PUSH_AUDIENCE,
+        allowedEmails: String(env.GOOGLE_PLAY_RTDN_PUSH_SA || RTDN_PUSH_SA_DEFAULT).toLowerCase().split(',').map(s => s.trim()).filter(Boolean),
+        fetchImpl: env.__fetch || fetch,
+      })
+      if (!push.ok) {
+        console.warn(`[google/notifications] unauthorized push (${push.reason})`)
+        return res.status(401).json({ error: 'Unauthorized' })
+      }
+    }
 
     let body
     try { body = await readJsonBody(req) } catch { return res.status(400).json({ error: 'Invalid JSON' }) }
