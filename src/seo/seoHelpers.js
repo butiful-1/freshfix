@@ -273,6 +273,17 @@ export function cookbookProductJsonLd(book) {
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
       url: absUrl(`/cookbooks/${book.slug}`),
+      // Digital PDF delivered by download: no physical shipping, no cost, immediate.
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'USD' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        },
+      },
     },
   }
 }
